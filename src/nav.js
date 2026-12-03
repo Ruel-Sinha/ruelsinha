@@ -1,0 +1,15 @@
+// Each section has its own URL hash: #projects points to the section with id "projects".
+// Old links like /#/projects still work.
+
+export const hrefFor = (id) => `#${id}`;
+
+// The URL shown while reading a section. The top of the page has no hash.
+export const urlFor = (id) => (id === 'about' ? window.location.pathname : `#${id}`);
+
+export function idFromLocation(ids) {
+	const id = window.location.hash.replace(/^#\/?/, '');
+	return ids.includes(id) ? id : ids[0];
+}
+
+// Follows the CSS scroll-behavior, so it is smooth unless the user prefers reduced motion.
+export const scrollToSection = (id) => document.getElementById(id)?.scrollIntoView();

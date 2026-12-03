@@ -1,41 +1,33 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- <link rel="icon" type="image/png" href="/favicon.png" />   leave favicon out for now -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="canonical" href="https://ruelsinha.com" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=0.75" />
-  <link rel="icon" type="image/png" />
+    <title>Ruel Sinha</title>
+    <meta name="description" content="Ruel Sinha, Software Engineering student at the University of Waterloo. Projects, experience and resume." />
+    <meta name="author" content="Ruel Sinha" />
+    <meta name="theme-color" content="#0ea5e9" />
 
-  <title>Ruel Sinha</title>
-  <meta name="description"
-    content="Portfolio of Ruel Sinha" />
-  <meta name="keywords"
-    content="Ruel Sinha, Software Engineer, University of Waterloo" />
-  <meta name="author" content="Ruel Sinha" />
+    <meta property="og:title" content="Ruel Sinha" />
+    <meta property="og:description" content="Software Engineering student at the University of Waterloo. Projects, experience and resume." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ruelsinha.com" />
 
-  <meta property="og:title" content="Ruel Sinha" />
-  <meta property="og:description"
-    content="Portfolio of Ruel Sinha, a researcher at the intersection of EECS and Medical Innovation. Featuring 100% STEM mastery, 2nd-order ODE physics modeling, and 360+ hours of clinical simulation at VGH." />
-  <meta property="og:type" content="website" />
+    <script>
+      // Set the theme before the page paints. App.jsx keeps it in sync afterwards.
+      {
+        const theme = localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      }
+    </script>
+  </head>
 
-  <!-- <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ruel Sinha" />
-  <meta name="twitter:description"
-    content="Portfolio of Ruel Sinha" />
-  <meta name="twitter:image" content="/assets/Ruel-1-min.jpg" /> -->
-
-  <link rel="canonical" href="https://ruelsinha.com" />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0ea5e9" />
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
-</head>
-
-<body>
-  <div id="root"></div>
-  <script src="//instant.page/5.2.0" type="module"
-    integrity="sha384-jnZyxPjiipYXnSU0ygqeac2q7CVYMbh84q0uHVRRxEtvFPiQYbXWUorga2aqZJ0z"></script>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
-
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

@@ -1,125 +1,55 @@
-import { memo, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { Sun, Moon, Menu, Home, GraduationCap, Music2, FolderKanban, BriefcaseBusiness} from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Moon, Sun } from 'lucide-react';
+import SectionLink from './SectionLink';
 
-import { Link, useLocation } from 'react-router-dom';
+export default function Header({ sections, active, theme, toggleTheme }) {
+	// Sections without a tab (like Design Team) highlight the tab before them.
+	const activeIndex = sections.findIndex((s) => s.id === active);
+	const activeTab = sections.slice(0, activeIndex + 1).findLast((s) => s.label)?.id;
 
-const headerVariants = {
-  hidden: { y: -100, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 120,
-      damping: 20,
-    },
-  },
-};
+	// On narrow screens the tabs scroll sideways; keep the active one in view.
+	const navRef = useRef(null);
+	useEffect(() => {
+		const nav = navRef.current;
+		const tab = nav.querySelector('[aria-current]');
+		if (tab) nav.scrollTo({ left: tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+	}, [activeTab]);
 
-const navLinks = [
-  { to: '/about', label: 'About' },
-  { to: '/academics', label: 'Academics' },
-  // { to: '/skills', label: 'Skills' },
-  { to: '/projects', label: 'Projects' },
-  { to: '/work', label: 'Work' },
-  // { to: '/music', label: 'Music' }
-];
+	return (
+		<header className="fixed inset-x-0 top-0 z-50 border-b border-neutral-900/10 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/60">
+			<div className="flex w-full items-center gap-2 px-4 py-2.5 sm:px-6">
+				<SectionLink id="about" className="mr-auto hidden shrink-0 text-2xl font-bold md:block">
+					Ruel Sinha
+				</SectionLink>
 
-const Header = memo(({ toggleTheme, currentTheme, onHamburgerClick }) => {
-  const location = useLocation();
+				<nav ref={navRef} className="relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] md:flex-none">
+					{sections
+						.filter((s) => s.label)
+						.map(({ id, label }) => (
+							<SectionLink
+								key={id}
+								id={id}
+								aria-current={activeTab === id ? 'location' : undefined}
+								className={`shrink-0 rounded-md px-2 py-1.5 text-sm font-medium transition-colors sm:px-3 sm:text-base ${
+									activeTab === id
+										? 'bg-neutral-900/10 text-neutral-900 dark:bg-white/15 dark:text-white'
+										: 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+								}`}
+							>
+								{label}
+							</SectionLink>
+						))}
+				</nav>
 
-  const handleThemeToggle = useCallback(
-    (e) => {
-      toggleTheme();
-      e.currentTarget.blur();
-    },
-    [toggleTheme]
-  );
-
-  const ThemeIcon = useMemo(() => (currentTheme === 'light' ? Moon : Sun), [currentTheme]);
-  const themeAriaLabel = useMemo(() => `Switch to ${currentTheme === 'light' ? 'dark' : 'light'} mode`, [currentTheme]);
-
-  return (
-    <motion.header
-      variants={headerVariants}
-      initial="hidden"
-      animate="visible"
-      className="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-4 sm:px-8 py-2.5 bg-muted/70 dark:bg-muted/50 backdrop-blur-md shadow-md border-b border-border/40"
-      style={{ willChange: 'transform', transform: 'translate3d(0, 0, 0)' }}
-    >
-      <Link
-        to="/"
-        className="text-2xl sm:text-3xl font-bold text-primary tracking-wid select-none hover:opacity-80 transition"
-      >
-        Ruel Sinha
-      </Link>
-
-      <nav className="hidden min-[535px]:flex gap-2 sm:gap-4 md:gap-6 items-center">
-        {navLinks.map((link) => {
-          const isActive = location.pathname === link.to || (link.to === '/about' && location.pathname === '/');
-          return (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={`px-3 py-1.5 rounded-sm text-base font-medium transition-colors duration-150
-                ${
-                  isActive
-                    ? 'text-primary bg-primary/10 dark:bg-primary/20'
-                    : 'text-muted-foreground hover:text-primary hover:bg-primary/5'
-                }`}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
-        <button
-          onClick={handleThemeToggle}
-          type="button"
-          className="ml-0 p-2 rounded-sm text-muted-foreground hover:text-primary transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
-          aria-label={themeAriaLabel}
-        >
-          <ThemeIcon className="w-6 h-6" />
-        </button>
-      </nav>
-
-      <div className="max-[534px]:flex hidden items-center gap-1 overflow-x-auto no-scrollbar mask-gradient pr-2">
-        {[
-          { to: '/about', Icon: Home, label: 'Home' },
-          { to: '/academics', Icon: GraduationCap, label: 'Academics' },
-          // { to: '/skills', Icon: Briefcase, label: 'Skills' },
-          { to: '/projects', Icon: FolderKanban, label: 'Projects' },
-          { to: '/work', Icon: BriefcaseBusiness, label: 'Work' },
-          // { to: '/music', Icon: Music2, label: 'Music' }
-        ].map(({ to, Icon, label }) => {
-           const isActive = location.pathname === to || (to === '/about' && location.pathname === '/');
-           return (
-            <Link
-              key={to}
-              to={to}
-              aria-label={label}
-              className={`p-2 rounded-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 shrink-0 ${
-                isActive ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-primary'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-            </Link>
-          );
-        })}
-        <div className="w-px h-6 bg-border mx-1 shrink-0" />
-        <button
-          onClick={handleThemeToggle}
-          type="button"
-          className="p-2 rounded-sm text-muted-foreground hover:text-primary transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer shrink-0"
-          aria-label={themeAriaLabel}
-        >
-          <ThemeIcon className="w-5 h-5" />
-        </button>
-      </div>
-    </motion.header>
-  );
-});
-
-Header.displayName = 'Header';
-
-export default Header;
+				<button
+					type="button"
+					onClick={toggleTheme}
+					aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+					className="shrink-0 cursor-pointer p-2 text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+				>
+					{theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+				</button>
+			</div>
+		</header>
+	);
+}
