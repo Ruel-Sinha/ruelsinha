@@ -1,8 +1,8 @@
 import { EDUCATION } from '../data';
-import Section, { CARD, Chip, ExternalLink, Logo, MUTED, Stack } from './Section';
+import Section, { CARD, Chip, ExternalLink, Logo, MUTED } from './Section';
 
 export default function Education({ id, title }) {
-	const uw = EDUCATION.main;
+	const [uw, ...schools] = EDUCATION;
 
 	return (
 		<Section id={id} title={title}>
@@ -37,18 +37,16 @@ export default function Education({ id, title }) {
 				</div>
 			</article>
 
-			<Stack count={EDUCATION.more.length} preview={<School {...EDUCATION.more[0]} />}>
-				{EDUCATION.more.map((school) => (
-					<School key={school.name} {...school} />
-				))}
-			</Stack>
+			{schools.map((school) => (
+				<School key={school.name} {...school} />
+			))}
 		</Section>
 	);
 }
 
 function School({ name, url, degree, date, logo, text }) {
 	return (
-		<article className={`flex gap-5 p-6 ${CARD}`}>
+		<article className={`mt-6 flex gap-5 p-6 ${CARD}`}>
 			<Logo logo={logo} />
 			<div className="flex-1">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-4">

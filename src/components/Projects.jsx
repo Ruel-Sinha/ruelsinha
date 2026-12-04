@@ -1,87 +1,77 @@
-import { ArrowUpRight, Images } from 'lucide-react';
-import { LINKS, PROJECTS } from '../data';
-import Section, { BUTTON, CARD, Chip, Logo, MUTED, Stack } from './Section';
+import { ArrowUpRight } from 'lucide-react';
+import { PROJECTS } from '../data';
+import Section, { CARD, Chip, Logo, MUTED } from './Section';
 
 export default function Projects({ id, title }) {
-	const mediaLink = (
-		<a href={LINKS.media} target="_blank" rel="noopener noreferrer" className={BUTTON}>
-			<Images className="h-5 w-5" />
-			Photos & videos
-		</a>
-	);
+	// const mediaLink = (
+	// 	<a href={LINKS.media} target="_blank" rel="noopener noreferrer" className={BUTTON}>
+	// 		<Images className="h-5 w-5" />
+	// 		Photos & videos
+	// 	</a>
+	// );
 
 	return (
-		<Section id={id} title={title} action={mediaLink}>
+		<Section id={id} title={title}>
 			<div className="grid gap-6 md:grid-cols-2">
-				{PROJECTS.main.map((p) => (
+				{PROJECTS.map((p) => (
 					<Project key={p.title} {...p} />
 				))}
 			</div>
-
-			<Stack count={PROJECTS.more.length} preview={<Project {...PROJECTS.more[0]} small />}>
-				<div className="grid gap-4 md:grid-cols-3">
-					{PROJECTS.more.map((p) => (
-						<Project key={p.title} {...p} small />
-					))}
-				</div>
-			</Stack>
 		</Section>
 	);
 }
 
-// A card with a soft light that follows the cursor.
-// The featured card spans the full width; the equation card spans two rows so the cards beside it stack.
-function Project({ title, context, tags, date, icon, featured, equation, link, text, small }) {
-	const onMouseMove = (e) => {
-		const r = e.currentTarget.getBoundingClientRect();
-		e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`);
-		e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`);
-	};
-
+// Featured and wide cards span the full width, with the text beside the title.
+// The equation card spans two rows so the cards beside it stack.
+function Project({ title, context, tags, date, icon, featured, wide, equation, link, text }) {
+	const full = featured || wide;
 	return (
 		<article
-			onMouseMove={onMouseMove}
-			className={`spotlight group relative flex flex-col overflow-hidden ${small ? 'p-5' : 'p-6'} ${CARD} ${
-				featured ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : equation ? 'md:row-span-2' : ''
+			className={`relative flex flex-col overflow-hidden p-6 ${CARD} ${
+				full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : equation ? 'md:row-span-2' : ''
 			}`}
 		>
 			<div>
 				<div className="flex items-start justify-between gap-4">
-					<Logo icon={icon} size={small ? 'h-10 w-10' : 'h-12 w-12'} />
+					<Logo icon={icon} size="h-12 w-12" />
 					<span className={`text-sm ${MUTED}`}>{date}</span>
 				</div>
-				<h3 className={`mt-4 font-semibold ${featured ? 'text-2xl' : small ? 'text-base' : 'text-lg'}`}>{title}</h3>
+				<h3 className={`mt-4 font-semibold ${featured ? 'text-2xl' : 'text-lg'}`}>{title}</h3>
 				{context && <p className="text-neutral-600 dark:text-neutral-400">{context}</p>}
-				<div className="mt-3 flex flex-wrap gap-2">
-					{tags.map((t) => (
-						<Chip key={t}>{t}</Chip>
-					))}
+				{/* Tags on the left, the link (if any) on the right. */}
+				<div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+					<div className="flex flex-wrap gap-2">
+						{tags.map((t) => (
+							<Chip key={t}>{t}</Chip>
+						))}
+					</div>
+					{link && <ProjectLink {...link} />}
 				</div>
 			</div>
 
 			<div className="flex flex-1 flex-col">
-				<div className={`mt-4 space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300 ${small ? 'text-sm' : ''} ${featured ? 'md:mt-0' : ''}`}>
+				<div className={`mt-4 space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300 ${full ? 'md:mt-0' : ''}`}>
 					{text.map((t) => (
 						<p key={t}>{t}</p>
 					))}
 				</div>
 				{equation && <Equation />}
-				{link && <ProjectLink {...link} className="mt-auto self-start pt-5" />}
 			</div>
 		</article>
 	);
 }
 
-function ProjectLink({ label, url, className }) {
+// An outlined button the height of a tag, so it lines up with them.
+function ProjectLink({ label, url }) {
 	return (
 		<a
 			href={url}
 			target="_blank"
 			rel="noopener noreferrer"
-			className={`inline-flex items-center gap-1 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-100 ${className}`}
+			className="group/link ml-auto inline-flex items-center gap-1 border-2 border-sky-700/25 py-px pl-2.5 pr-2 text-xs font-semibold text-sky-800 transition-colors hover:border-sky-700/50 hover:bg-sky-500/10 dark:border-sky-300/25 dark:text-sky-200 dark:hover:border-sky-300/50"
 		>
 			{label}
-			<ArrowUpRight className="h-4 w-4" />
+			<ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:-translate-y-px group-hover/link:translate-x-px" />
 		</a>
 	);
 }
@@ -104,7 +94,7 @@ function Equation() {
 	);
 
 	return (
-		<div className="mt-4 space-y-3 overflow-x-auto rounded-lg bg-white/60 px-4 py-3 text-lg text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10">
+		<div className="mt-4 space-y-3 overflow-x-auto bg-white/60 px-4 py-3 text-lg text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10">
 			<math display="block">
 				<mi>m</mi>
 				{second('x')}

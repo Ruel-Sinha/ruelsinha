@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { AWARDS } from '../data';
-import Section, { CARD, Chip, ExternalLink, Logo, MUTED, Stack } from './Section';
+import Section, { CARD, Chip, ExternalLink, Logo, MUTED } from './Section';
 
 export default function Awards({ id, title }) {
 	const { contests, sat } = AWARDS;
@@ -47,13 +47,13 @@ export default function Awards({ id, title }) {
 									<span>{label}</span>
 									<span className={MUTED}>{score}</span>
 								</div>
-								<div className="mt-1 h-2 overflow-hidden rounded-full bg-neutral-900/10 dark:bg-white/10">
+								<div className="mt-1 h-2 overflow-hidden bg-neutral-900/10 dark:bg-white/10">
 									<motion.div
 										initial={{ width: 0 }}
 										whileInView={{ width: `${(score / 800) * 100}%` }}
 										viewport={{ once: true }}
 										transition={{ duration: 1, ease: 'easeOut' }}
-										className="h-full rounded-full bg-linear-to-r from-sky-500 to-emerald-500"
+										className="h-full bg-linear-to-r from-sky-500 to-emerald-500"
 									/>
 								</div>
 							</div>
@@ -62,12 +62,10 @@ export default function Awards({ id, title }) {
 				</article>
 			</div>
 
-			<Stack count={2} preview={<AP />}>
-				<div className="grid gap-6 md:grid-cols-2">
-					<AP />
-					<Graduation />
-				</div>
-			</Stack>
+			<div className="mt-6 grid gap-6 md:grid-cols-2">
+				<AP />
+				<Graduation />
+			</div>
 		</Section>
 	);
 }

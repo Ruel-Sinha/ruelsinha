@@ -17,10 +17,10 @@ import Awards from './components/Awards';
 // Page order. `label` gives a section a header tab; the id is its URL hash (#projects).
 const SECTIONS = [
 	{ id: 'about', label: 'About', title: 'About', Component: About },
-	{ id: 'education', label: 'Education', title: 'Education', Component: Education },
-	{ id: 'design-team', title: 'Design Team', Component: DesignTeam },
 	{ id: 'projects', label: 'Projects', title: 'Projects', Component: Projects },
+	{ id: 'design-team', title: 'Design Team', Component: DesignTeam },
 	{ id: 'skills', label: 'Skills', title: 'Skills', Component: Skills },
+	{ id: 'education', label: 'Education', title: 'Education', Component: Education },
 	{ id: 'experience', label: 'Experience', title: 'Experience', Component: Experience },
 	{ id: 'awards', label: 'Awards', title: 'Contests, Exams & Awards', Component: Awards },
 	// { id: 'music', label: 'Music', title: 'Music', Component: Music },

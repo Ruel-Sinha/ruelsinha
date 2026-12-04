@@ -22,7 +22,7 @@ export default function DesignTeam({ id, title }) {
 					{team.work.map(({ icon: Icon, title, text }) => (
 						<div
 							key={title}
-							className="rounded-lg bg-white/60 p-4 ring-1 ring-neutral-900/5 transition hover:-translate-y-0.5 hover:ring-sky-500/30 dark:bg-white/5 dark:ring-white/10 dark:hover:ring-sky-300/30"
+							className="bg-white/60 p-4 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:ring-white/10"
 						>
 							<div className="flex items-center gap-2">
 								<Icon className="h-5 w-5 text-sky-700 dark:text-sky-300" />
