@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, FileText, Github, Linkedin, Mail, MoveLeft } from 'lucide-react';
 import { LINKS } from '../data';
 import { BUTTON } from './Section';
@@ -11,9 +12,19 @@ const BUTTONS = [
 	{ label: 'Email', href: LINKS.email, Icon: Mail },
 ];
 
+const HINT_KEY = 'snake-hint-seen';
+
 const QUICK_LINK = 'inline-flex items-center gap-1 text-lg text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white';
 
 export default function About({ id }) {
+	// The first-visit hint (like the one in Skills): an arrow pointing at the snake, which glows until the area is hovered.
+	const [hint, setHint] = useState(() => !localStorage.getItem(HINT_KEY));
+	const seen = () => {
+		if (!hint) return;
+		setHint(false);
+		localStorage.setItem(HINT_KEY, '1');
+	};
+
 	return (
 		<motion.section
 			id={id}
@@ -58,18 +69,27 @@ export default function About({ id }) {
 						href="/snake/"
 						data-dot-snake
 						aria-label="Play Multiplayer Snake"
+						data-glow={hint || undefined}
+						onPointerEnter={seen}
+						onFocus={seen}
 						className="relative block h-72 w-full outline-offset-4 focus-visible:outline-2 focus-visible:outline-emerald-500 md:size-80 lg:size-88 xl:size-104"
 					>
-						{/* An arrow pointing at the snake, like the one in Skills. */}
-						<motion.span
-							aria-hidden
-							animate={{ x: [6, 0, 6] }}
-							transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
-							className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 text-sm font-medium text-red-500"
-						>
-							<MoveLeft className="h-6 w-6" />
-							click
-						</motion.span>
+						<AnimatePresence>
+							{hint && (
+								<motion.span
+									key="arrow"
+									aria-hidden
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1, x: [3, 0, 3] }}
+									exit={{ opacity: 0 }}
+									transition={{ x: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } }}
+									className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 text-sm font-medium text-red-500 lg:-right-11"
+								>
+									<MoveLeft className="h-6 w-6" />
+									click
+								</motion.span>
+							)}
+						</AnimatePresence>
 					</a>
 				</div>
 				<SectionLink id="projects" className={QUICK_LINK}>

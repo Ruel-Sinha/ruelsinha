@@ -5,7 +5,7 @@
 const LENGTH = 9; // dots
 const STEP_MS = 250; // time to move one dot
 const TURN_CHANCE = 1 / 5; // per move
-const HIDDEN_MS = 700; // after running into itself, before it starts again in the middle
+const HIDDEN_MS = 600; // after running into itself, before it starts again in the middle
 const WIDTH = 12; // px
 const DIRS = [
 	[1, 0],
@@ -57,7 +57,8 @@ export function createDotSnake(spacing) {
 	};
 
 	// Draws the snake in `rect` (the area's position on screen) at time `now`, moving it on first.
-	return function draw(ctx, rect, now, color, eyeColor) {
+	// `glow` adds a pulsing red glow, like the one behind the first skill's logo in Skills.jsx.
+	return function draw(ctx, rect, now, color, eyeColor, glow) {
 		const cols = Math.floor(rect.width / spacing);
 		const rows = Math.floor(rect.height / spacing);
 		if (cols < 4 || rows < 4 || now < hiddenUntil) return;
@@ -87,7 +88,12 @@ export function createDotSnake(spacing) {
 		ctx.moveTo(...tail);
 		points.slice(1).forEach((p) => ctx.lineTo(...p));
 		ctx.lineTo(...head);
+		if (glow) {
+			ctx.shadowColor = `rgb(239 68 68 / ${0.9 * (0.75 + 0.25 * Math.cos((now / 2000) * 2 * Math.PI))})`;
+			ctx.shadowBlur = 20;
+		}
 		ctx.stroke();
+		ctx.shadowBlur = 0;
 
 		// Two eyes, side by side across the head.
 		const [dx, dy] = DIRS[dir];

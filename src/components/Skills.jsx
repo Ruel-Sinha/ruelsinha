@@ -318,7 +318,7 @@ function Skill({ name, icon: Icon, code, index, column, onShow, hint }) {
 								key="arrow"
 								aria-hidden
 								initial={{ opacity: 0 }}
-								animate={{ opacity: 1, x: [-6, 0, -6] }}
+								animate={{ opacity: 1, x: [-3, 0, -3] }}
 								exit={{ opacity: 0 }}
 								transition={{ x: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } }}
 								className="absolute right-full top-1/2 mr-2 -translate-y-1/2 text-red-500"

@@ -8,7 +8,7 @@ const FADE = 7 * SPACING; // px past the highlighted area where its green fades 
 // A fixed dot grid behind the page. Two slow waves move across it and interfere,
 // so bands of dots brighten and fade; dots near the cursor glow too.
 // Dots behind an element marked `data-dot-highlight` (around the snake area at the top) are green, fading out around it,
-// and a snake wanders along the dots inside the element marked `data-dot-snake` (see dotSnake.js).
+// and a snake wanders along the dots inside the element marked `data-dot-snake` (see dotSnake.js). It glows while that element has `data-glow`.
 export default function Background({ theme }) {
 	const canvasRef = useRef(null);
 	const snakeRef = useRef(null);
@@ -20,7 +20,7 @@ export default function Background({ theme }) {
 		const highlight = theme === 'dark' ? [110, 231, 183] : [5, 150, 105]; // emerald-300 or emerald-600
 		const [base, peak] = theme === 'dark' ? [0.07, 0.5] : [0.06, 0.28];
 		const areaBase = theme === 'dark' ? 0.32 : 0.22; // green dots never fade out completely
-		const [snakeColor, eyeColor] = theme === 'dark' ? ['#f5f5f5', '#000000'] : ['#000000', '#ffffff']; // light on the dark theme, so it shows
+		const [snakeColor, eyeColor] = theme === 'dark' ? ['#382a91', '#999999'] : ['#a69be8', '#444444']; // light blue (sky-200) on the dark theme, so it shows
 		const drawSnake = (snakeRef.current ??= createDotSnake(SPACING));
 		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const pointer = { x: -1e4, y: -1e4 };
@@ -56,8 +56,8 @@ export default function Background({ theme }) {
 					ctx.fill();
 				}
 			}
-			const snakeArea = document.querySelector('[data-dot-snake]')?.getBoundingClientRect();
-			if (snakeArea) drawSnake(ctx, snakeArea, ms, snakeColor, eyeColor);
+			const snakeArea = document.querySelector('[data-dot-snake]');
+			if (snakeArea) drawSnake(ctx, snakeArea.getBoundingClientRect(), ms, snakeColor, eyeColor, snakeArea.hasAttribute('data-glow'));
 		};
 
 		const loop = (ms) => {
