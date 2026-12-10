@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- <link rel="icon" type="image/png" href="/favicon.png" />   leave favicon out for now -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="canonical" href="https://ruelsinha.com/snake/" />
+
+    <title>Multiplayer Snake | Ruel Sinha</title>
+    <meta name="description" content="A two-player snake game by Ruel Sinha, written in C++ and compiled to WebAssembly." />
+    <meta name="author" content="Ruel Sinha" />
+    <meta name="theme-color" content="#0ea5e9" />
+
+    <meta property="og:title" content="Multiplayer Snake | Ruel Sinha" />
+    <meta property="og:description" content="A two-player snake game by Ruel Sinha, written in C++ and compiled to WebAssembly." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ruelsinha.com/snake/" />
+
+    <script>
+      // Set the theme before the page paints. App.jsx keeps it in sync afterwards.
+      {
+        const theme = localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/snake-DYvdsgF4.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/Page-CZm-p0he.js">
+    <link rel="stylesheet" crossorigin href="/assets/Page-JTBCi9Eu.css">
+  </head>
+
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

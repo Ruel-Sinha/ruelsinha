@@ -1,30 +1,8 @@
 import { useEffect, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
 import { idFromLocation, urlFor } from './nav';
-import Background from './components/Background';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import About from './components/About';
-import Education from './components/Education';
-import DesignTeam from './components/DesignTeam';
-import Projects from './components/Projects';
-import Skills from './components/Skills';
-import Experience from './components/Experience';
-import Awards from './components/Awards';
-// Hidden for now. To show it, uncomment this import and its line in SECTIONS.
-// import Music from './components/Music';
+import { SECTIONS } from './sections';
+import Page from './components/Page';
 
-// Page order. `label` gives a section a header tab; the id is its URL hash (#projects).
-const SECTIONS = [
-	{ id: 'about', label: 'About', title: 'About', Component: About },
-	{ id: 'projects', label: 'Projects', title: 'Projects', Component: Projects },
-	{ id: 'design-team', title: 'Design Team', Component: DesignTeam },
-	{ id: 'skills', label: 'Skills', title: 'Skills', Component: Skills },
-	{ id: 'education', label: 'Education', title: 'Education', Component: Education },
-	{ id: 'experience', label: 'Experience', title: 'Experience', Component: Experience },
-	{ id: 'awards', label: 'Awards', title: 'Contests, Exams & Awards', Component: Awards },
-	// { id: 'music', label: 'Music', title: 'Music', Component: Music },
-];
 const IDS = SECTIONS.map((s) => s.id);
 
 // Tracks which section is crossing the upper third of the screen.
@@ -43,6 +21,7 @@ function useActiveSection(initial) {
 	return active;
 }
 
+// The main page: every section in one scroll.
 export default function App() {
 	const [initialId] = useState(() => idFromLocation(IDS));
 
@@ -68,25 +47,20 @@ export default function App() {
 		window.history.replaceState(null, '', urlFor(active));
 	}, [active]);
 
-	// index.html sets the initial class before React loads, to avoid a flash of the wrong theme.
-	const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
-
-	useEffect(() => {
-		document.documentElement.classList.toggle('dark', theme === 'dark');
-		localStorage.setItem('theme', theme);
-	}, [theme]);
-
 	return (
-		// reducedMotion="user" turns off animations for people who ask their system for less motion.
-		<MotionConfig reducedMotion="user">
-			<Background theme={theme} />
-			<Header sections={SECTIONS} active={active} theme={theme} toggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
-			<main className="pt-16">
-				{SECTIONS.map(({ Component, ...section }) => (
-					<Component key={section.id} {...section} />
-				))}
-			</main>
-			<Footer />
-		</MotionConfig>
+		<Page active={active}>
+			{SECTIONS.map(({ Component, ...section }) => (
+				<Component key={section.id} {...section} />
+			))}
+
+			{/* Hidden for now, with the music page (see vite.config.js and Header.jsx).
+			<div className="flex justify-center px-4 pb-4">
+				<a href="/music/" className={BUTTON}>
+					<Music className="h-5 w-5" />
+					Music
+					<ArrowRight className="h-5 w-5" />
+				</a>
+			</div> */}
+		</Page>
 	);
 }

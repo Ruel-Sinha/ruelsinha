@@ -10,9 +10,21 @@ const tabClass = (current) =>
 		current ? 'bg-neutral-900/10 text-neutral-900 dark:bg-white/15 dark:text-white' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
 	}`;
 
+// Tabs for the separate pages, after the main page's sections. The music page is hidden for now.
+const PAGES = [{ id: 'snake', label: 'Snake' } /* , { id: 'music', label: 'Music' } */];
+
+// A tab: a section of the main page, or a separate page (/snake/, /music/).
+// On the main page section tabs scroll; on the other pages they go back to the main page.
+function TabLink({ id, page, ...props }) {
+	if (id === 'snake' || id === 'music') return <a href={`/${id}/`} {...props} />;
+	if (page === 'home') return <SectionLink id={id} {...props} />;
+	return <a href={id === 'about' ? '/' : `/#${id}`} {...props} />;
+}
+
+// `active` is the section being read, or the page's id on a separate page.
 // Sections without a tab (like Design Team) highlight no tab.
-export default function Header({ sections, active, theme, toggleTheme }) {
-	const tabs = sections.filter((s) => s.label);
+export default function Header({ sections, page, active, theme, toggleTheme }) {
+	const tabs = [...sections.filter((s) => s.label), ...PAGES];
 	const [collapsed, setCollapsed] = useState(false);
 	const [open, setOpen] = useState(false);
 
@@ -44,9 +56,9 @@ export default function Header({ sections, active, theme, toggleTheme }) {
 		<>
 			<header className="fixed inset-x-0 top-0 z-50 border-b-2 border-neutral-900/10 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/60">
 				<div ref={rowRef} className="relative mx-4 flex items-center gap-2 py-2.5 sm:mx-6">
-					<SectionLink id="about" ref={nameRef} className="mr-auto shrink-0 text-2xl font-bold">
+					<TabLink id="about" page={page} ref={nameRef} className="mr-auto shrink-0 text-2xl font-bold">
 						Ruel Sinha
-					</SectionLink>
+					</TabLink>
 
 					<nav
 						ref={tabsRef}
@@ -54,9 +66,9 @@ export default function Header({ sections, active, theme, toggleTheme }) {
 						className={`flex w-max shrink-0 items-center gap-1 ${collapsed ? 'invisible absolute right-0' : ''}`}
 					>
 						{tabs.map(({ id, label }) => (
-							<SectionLink key={id} id={id} aria-current={active === id ? 'location' : undefined} className={tabClass(active === id)}>
+							<TabLink key={id} id={id} page={page} aria-current={active === id ? 'location' : undefined} className={tabClass(active === id)}>
 								{label}
-							</SectionLink>
+							</TabLink>
 						))}
 					</nav>
 
@@ -79,12 +91,12 @@ export default function Header({ sections, active, theme, toggleTheme }) {
 			</header>
 
 			{/* Outside the header: its backdrop blur would trap fixed elements inside it. */}
-			<AnimatePresence>{sidebarOpen && <Sidebar tabs={tabs} active={active} close={close} />}</AnimatePresence>
+			<AnimatePresence>{sidebarOpen && <Sidebar tabs={tabs} page={page} active={active} close={close} />}</AnimatePresence>
 		</>
 	);
 }
 
-function Sidebar({ tabs, active, close }) {
+function Sidebar({ tabs, page, active, close }) {
 	const closeRef = useRef(null);
 
 	useEffect(() => {
@@ -115,9 +127,9 @@ function Sidebar({ tabs, active, close }) {
 					<X className="h-5 w-5" />
 				</button>
 				{tabs.map(({ id, label }) => (
-					<SectionLink key={id} id={id} onClick={close} aria-current={active === id ? 'location' : undefined} className={`text-lg ${tabClass(active === id)}`}>
+					<TabLink key={id} id={id} page={page} onClick={close} aria-current={active === id ? 'location' : undefined} className={`text-lg ${tabClass(active === id)}`}>
 						{label}
-					</SectionLink>
+					</TabLink>
 				))}
 			</motion.nav>
 		</>

@@ -1,4 +1,4 @@
-// Hidden for now: not listed in SECTIONS in App.jsx.
+// Not used yet: the embedded videos, kept for the music page (src/music.jsx).
 import { MUSIC_VIDEOS } from '../data';
 import Section from './Section';
 

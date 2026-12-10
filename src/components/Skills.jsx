@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion';
+import { MoveRight } from 'lucide-react';
 import { SKILLS } from '../data';
 import Section from './Section';
 
@@ -20,12 +21,17 @@ const REPEL_RADIUS = 150;
 const REPEL_DISTANCE = 22;
 const DragPoint = createContext(null);
 
+// Until a language is first tried, an arrow and a red glow point at the first one, remembered across visits.
+const HINT_KEY = 'skills-hint-seen';
+
 // A language's code is typed out top to bottom: both bars sweep in together, speeding up as they go,
-// then the top bar is typed, the indent guide grows down, the loop is typed, then the bottom bar.
-// It all disappears at once when the language is left. Each step takes a number of "characters" of time.
+// The code fades out once the page scrolls HIDE_SCROLL of a screen height from where it was shown.
+// Each step takes a number of "characters" of time.
 const SWEEP = 130;
 const GUIDE = 20;
 const TYPE_SPEED = 0.3; // characters per millisecond
+const HIDE_SCROLL = 0.25;
+const FADE = 0.4; // seconds
 
 const length = (lines) => lines.reduce((sum, line) => sum + line.length + 1, 0);
 
@@ -45,12 +51,20 @@ const LANGUAGES = Object.fromEntries(SKILLS.languages.map((l) => [l.name, { ...l
 // How far through a step the typing is, from 0 to 1.
 const progress = (n, { start, len }) => Math.min(1, Math.max(0, (n - start) / len));
 
-// Types out the target language's code from the start. A new target starts over, and no target shows nothing.
+// Types out the target language's code. A new target starts over, but skips the sweep when
+// it replaces another language, since the bars are already in. No target shows nothing.
 // Returns the language on screen and how many characters of it are typed.
 function useTypewriter(target) {
 	const reduceMotion = useReducedMotion();
-	const [typed, setTyped] = useState({ name: null, n: 0 });
+	const [typed, setTyped] = useState({ name: null, from: 0, n: 0 });
 
+	// Restart as soon as the target changes, before anything is drawn.
+	if (typed.name !== target) {
+		const from = target && typed.name ? SWEEP : 0;
+		setTyped({ name: target, from, n: from });
+	}
+
+	const { from } = typed;
 	useEffect(() => {
 		if (!target) return;
 		const total = LANGUAGES[target].time.total;
@@ -58,51 +72,66 @@ function useTypewriter(target) {
 		let frame;
 
 		const tick = (now) => {
-			const n = reduceMotion ? total : Math.min(total, (now - start) * TYPE_SPEED);
-			setTyped({ name: target, n });
+			const n = reduceMotion ? total : Math.min(total, from + (now - start) * TYPE_SPEED);
+			setTyped((t) => ({ ...t, n }));
 			if (n < total) frame = requestAnimationFrame(tick);
 		};
 
 		frame = requestAnimationFrame(tick);
-		return () => {
-			cancelAnimationFrame(frame);
-			setTyped({ name: null, n: 0 });
-		};
-	}, [target, reduceMotion]);
+		return () => cancelAnimationFrame(frame);
+	}, [target, from, reduceMotion]);
 
-	if (!target) return { name: null, n: 0 };
-	return typed.name === target ? typed : { name: target, n: 0 };
+	return { name: typed.name, n: typed.n };
 }
 
 export default function Skills({ id, title }) {
-	// The language being hovered, tapped or dragged.
+	// The language last hovered, tapped, focused or dragged.
 	const [target, setTarget] = useState(null);
 	const { name, n } = useTypewriter(target);
 	const code = name && LANGUAGES[name];
 	const dragPoint = useMotionValue(null);
 
-	// After a tap on a touch screen, the code stays until the next tap somewhere else.
+	const [hint, setHint] = useState(() => !localStorage.getItem(HINT_KEY));
+	const show = (language) => {
+		setTarget(language);
+		if (hint) {
+			setHint(false);
+			localStorage.setItem(HINT_KEY, '1');
+		}
+	};
+
+	// The code stays until the page scrolls a little way from where it was shown.
 	useEffect(() => {
 		if (!target) return;
-		const onPointerDown = (e) => !e.target.closest('[data-language]') && setTarget(null);
-		document.addEventListener('pointerdown', onPointerDown);
-		return () => document.removeEventListener('pointerdown', onPointerDown);
+		const shownAt = window.scrollY;
+		const onScroll = () => Math.abs(window.scrollY - shownAt) > window.innerHeight * HIDE_SCROLL && setTarget(null);
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => window.removeEventListener('scroll', onScroll);
 	}, [target]);
 
-	const loop = code && (
-		<div aria-hidden className={`pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 lg:block ${CODE} text-neutral-600 dark:text-neutral-300`}>
-			<Typed lines={code.loop} count={n - code.time.loop.start} />
-		</div>
+	const loop = (
+		<AnimatePresence>
+			{code && (
+				<motion.div
+					key="loop"
+					aria-hidden
+					exit={{ opacity: 0, transition: { duration: FADE } }}
+					className={`pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 lg:block ${CODE} text-neutral-600 dark:text-neutral-300`}
+				>
+					<Typed lines={code.loop} count={n - code.time.loop.start} />
+				</motion.div>
+			)}
+		</AnimatePresence>
 	);
 
 	return (
 		<Section id={id} title={title}>
 			<DragPoint value={dragPoint}>
-				<Group heading="Languages" items={SKILLS.languages} beside={loop} onShow={setTarget} onHide={() => setTarget(null)} />
+				<Group heading="Languages" items={SKILLS.languages} beside={loop} onShow={show} hint={hint} />
 				<Areas />
 				<Group heading="Tools" items={SKILLS.tools} />
 			</DragPoint>
-			{code && createPortal(<Frame code={code} n={n} />, document.body)}
+			{createPortal(<AnimatePresence>{code && <Frame key="frame" code={code} n={n} />}</AnimatePresence>, document.body)}
 		</Section>
 	);
 }
@@ -133,7 +162,13 @@ function Frame({ code, n }) {
 	const sweep = progress(n, time.sweep) ** 3;
 
 	return (
-		<div aria-hidden style={{ paddingTop: headerHeight }} className="pointer-events-none fixed inset-0 z-40 flex flex-col">
+		<motion.div
+			aria-hidden
+			animate={{ opacity: 1 }}
+			exit={{ opacity: 0, transition: { duration: FADE } }}
+			style={{ paddingTop: headerHeight }}
+			className="pointer-events-none fixed inset-0 z-40 flex flex-col"
+		>
 			<Bar lines={top} sweep={sweep} count={n - time.top.start} className="border-b" />
 			<div className="flex-1 px-4 font-mono text-xs sm:px-6 sm:text-sm">
 				<div
@@ -142,7 +177,7 @@ function Frame({ code, n }) {
 				/>
 			</div>
 			<Bar lines={bottom} sweep={sweep} count={n - time.bottom.start} className="border-t" />
-		</div>
+		</motion.div>
 	);
 }
 
@@ -158,7 +193,7 @@ function Bar({ lines, sweep, count, className }) {
 	);
 }
 
-function Group({ heading, items, beside, onShow, onHide }) {
+function Group({ heading, items, beside, onShow, hint }) {
 	return (
 		<div className="py-8">
 			<div className="relative">
@@ -168,7 +203,7 @@ function Group({ heading, items, beside, onShow, onHide }) {
 			{/* Languages leave extra room on wide screens for the code beside the heading. */}
 			<div className={`mt-8 flex flex-wrap justify-center gap-x-10 gap-y-8 sm:gap-x-14 ${onShow ? 'lg:mt-14' : ''}`}>
 				{items.map((item, i) => (
-					<Skill key={item.name} {...item} index={i} onShow={onShow} onHide={onHide} />
+					<Skill key={item.name} {...item} index={i} onShow={onShow} hint={hint && i === 0} />
 				))}
 			</div>
 		</div>
@@ -215,8 +250,7 @@ function Areas() {
 // Every skill can be dragged and springs back when let go, pushing nearby skills aside while it moves.
 // Languages also show their code while hovered, tapped, focused with the keyboard or dragged.
 // In a column the items are stacked, so they only scatter sideways.
-function Skill({ name, icon: Icon, code, index, column, onShow, onHide }) {
-	const focused = useRef(false);
+function Skill({ name, icon: Icon, code, index, column, onShow, hint }) {
 	const home = useRef(null);
 	const handle = useRef(null);
 	const [dragging, setDragging] = useState(false);
@@ -250,7 +284,6 @@ function Skill({ name, icon: Icon, code, index, column, onShow, onHide }) {
 
 	const language = Boolean(code && onShow);
 	const show = () => language && onShow(name);
-	const hide = () => language && onHide();
 
 	return (
 		// From the outside in: the scatter offset, the push from a dragged neighbour, the drag itself, and a gentle float.
@@ -269,35 +302,54 @@ function Skill({ name, icon: Icon, code, index, column, onShow, onHide }) {
 					onDragEnd={() => {
 						setDragging(false);
 						dragPoint.set(null);
-						hide();
 					}}
 					onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
-					onPointerLeave={(e) => e.pointerType === 'mouse' && !dragging && hide()}
 					onTap={(e) => e.pointerType !== 'mouse' && show()}
-					// Keyboard focus only, so a mouse click doesn't leave the code showing.
-					onFocus={(e) => {
-						focused.current = e.target.matches(':focus-visible');
-						if (focused.current) show();
-					}}
-					onBlur={() => {
-						if (focused.current) hide();
-						focused.current = false;
-					}}
+					// Keyboard focus only: a mouse click already showed the code on hover.
+					onFocus={(e) => e.target.matches(':focus-visible') && show()}
 					tabIndex={language ? 0 : undefined}
 					data-language={language || undefined}
 					className="relative cursor-grab select-none active:cursor-grabbing"
 				>
+					{/* The first-visit hint: an arrow pointing at this skill and a red glow behind its logo. */}
+					<AnimatePresence>
+						{hint && (
+							<motion.span
+								key="arrow"
+								aria-hidden
+								initial={{ opacity: 0 }}
+								animate={{ opacity: 1, x: [-6, 0, -6] }}
+								exit={{ opacity: 0 }}
+								transition={{ x: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } }}
+								className="absolute right-full top-1/2 mr-2 -translate-y-1/2 text-red-500"
+							>
+								<MoveRight className="h-6 w-6" />
+							</motion.span>
+						)}
+					</AnimatePresence>
 					<motion.div
 						animate={{ y: [0, -5, 0] }}
 						transition={{ duration: 4 + (index % 3), repeat: Infinity, ease: 'easeInOut', delay: index * 0.3 }}
 						className="flex items-center gap-2.5"
 					>
-						<span className="flex h-10 w-10 shrink-0 items-center justify-center bg-white p-1.5 shadow-sm ring-1 ring-neutral-900/10">
-							{typeof Icon === 'string' ? (
-								<img src={`/assets/icons/${Icon}.svg`} alt="" draggable={false} className="h-full w-full object-contain" />
-							) : (
-								<Icon className="h-full w-full text-slate-700" />
-							)}
+						<span className="relative shrink-0">
+							<AnimatePresence>
+								{hint && (
+									<motion.span
+										key="glow"
+										aria-hidden
+										exit={{ opacity: 0 }}
+										className="pointer-events-none absolute -inset-2 animate-pulse bg-red-500/60 blur-md"
+									/>
+								)}
+							</AnimatePresence>
+							<span className="relative flex h-10 w-10 items-center justify-center bg-white p-1.5 shadow-sm ring-1 ring-neutral-900/10">
+								{typeof Icon === 'string' ? (
+									<img src={`/assets/icons/${Icon}.svg`} alt="" draggable={false} className="h-full w-full object-contain" />
+								) : (
+									<Icon className="h-full w-full text-slate-700" />
+								)}
+							</span>
 						</span>
 						<span className="whitespace-nowrap font-medium">{name}</span>
 					</motion.div>

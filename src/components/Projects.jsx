@@ -1,6 +1,10 @@
-import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, Play } from 'lucide-react';
 import { PROJECTS } from '../data';
+import ReactionTest from './ReactionTest';
 import Section, { CARD, Chip, Logo, MUTED } from './Section';
+import TrajectoryPlot from './Trajectory';
 
 export default function Projects({ id, title }) {
 	// const mediaLink = (
@@ -22,24 +26,35 @@ export default function Projects({ id, title }) {
 }
 
 // Featured and wide cards span the full width, with the text beside the title.
-// The equation card spans two rows so the cards beside it stack.
-function Project({ title, context, tags, date, icon, featured, wide, equation, link, text }) {
+// `demo` adds a button at the bottom (see PROJECTS in data.js).
+function Project({ title, context, tags, date, icon, featured, wide, demo, link, text }) {
 	const full = featured || wide;
-	return (
+	const trajectory = demo === 'trajectory';
+	const [plotting, setPlotting] = useState(false);
+
+	// While the plot shows, the next click or tap anywhere puts the card back.
+	useEffect(() => {
+		if (!plotting) return;
+		const close = () => setPlotting(false);
+		document.addEventListener('pointerdown', close);
+		return () => document.removeEventListener('pointerdown', close);
+	}, [plotting]);
+
+	const card = (
 		<article
-			className={`relative flex flex-col overflow-hidden p-6 ${CARD} ${
-				full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : equation ? 'md:row-span-2' : ''
+			className={`relative flex-1 flex-col overflow-hidden p-6 ${CARD} ${full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : ''} ${
+				trajectory && !plotting ? 'flex' : ''
 			}`}
 		>
 			<div>
-				<div className="flex items-start justify-between gap-4">
+				<div className="flex items-start justify-between gap-4 ml-1.5">
 					<Logo icon={icon} size="h-12 w-12" />
 					<span className={`text-sm ${MUTED}`}>{date}</span>
 				</div>
-				<h3 className={`mt-4 font-semibold ${featured ? 'text-2xl' : 'text-lg'}`}>{title}</h3>
+				<h3 className={`mt-4 font-semibold ml-1.5 ${featured ? 'text-2xl' : 'text-lg'}`}>{title}</h3>
 				{context && <p className="text-neutral-600 dark:text-neutral-400">{context}</p>}
 				{/* Tags on the left, the link (if any) on the right. */}
-				<div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+				<div className="mt-3 flex flex-wrap items-center justify-between gap-2 ml-1.5">
 					<div className="flex flex-wrap gap-2">
 						{tags.map((t) => (
 							<Chip key={t}>{t}</Chip>
@@ -47,17 +62,73 @@ function Project({ title, context, tags, date, icon, featured, wide, equation, l
 					</div>
 					{link && <ProjectLink {...link} />}
 				</div>
+        {demo === 'reaction' && <ReactionTest />}
 			</div>
 
-			<div className="flex flex-1 flex-col">
+			{/* The body. On the trajectory card it folds away while the plot shows. */}
+			<motion.div
+				initial={false}
+				animate={plotting ? { height: 0, opacity: 0 } : { height: 'auto', opacity: 1 }}
+				transition={{ duration: 0.4, ease: 'easeInOut' }}
+				className={`flex flex-auto flex-col ${trajectory ? 'overflow-hidden' : ''}`}
+			>
 				<div className={`mt-4 space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300 ${full ? 'md:mt-0' : ''}`}>
 					{text.map((t) => (
 						<p key={t}>{t}</p>
 					))}
 				</div>
-				{equation && <Equation />}
-			</div>
+				{trajectory && <Equation plotting={plotting}/>}
+				{trajectory && (
+					<DemoButton icon={Play} onClick={() => setPlotting(true)}>
+						See graph
+					</DemoButton>
+				)}
+				{demo === 'snake' && (
+					<DemoButton icon={Play} href="/snake/">
+						Play
+					</DemoButton>
+				)}
+			</motion.div>
 		</article>
+	);
+
+	if (!trajectory) return card;
+
+	// The trajectory card spans two rows. Plotting folds it down to its heading and draws the plot below.
+	return (
+		<div className="flex flex-col gap-6 md:row-span-2">
+			{card}
+			<AnimatePresence>
+				{plotting && (
+					<motion.div
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1, transition: { delay: 0.2, duration: 0.4 } }}
+						exit={{ opacity: 0, transition: { duration: 0.15 } }}
+						className="flex flex-1 flex-col justify-center"
+					>
+						<TrajectoryPlot />
+					</motion.div>
+				)}
+			</AnimatePresence>
+		</div>
+	);
+}
+
+// A button (or a link, with `href`) at the bottom of a card, styled like the project links.
+function DemoButton({ icon: Icon, href, onClick, children }) {
+	const Tag = href ? 'a' : 'button';
+	return (
+		<div className="mt-auto pt-5">
+			<Tag
+				href={href}
+				type={href ? undefined : 'button'}
+				onClick={onClick}
+				className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-sky-700/25 px-3 py-1 text-sm font-semibold text-sky-800 transition-colors hover:border-sky-700/50 hover:bg-sky-500/10 dark:border-sky-300/25 dark:text-sky-200 dark:hover:border-sky-300/50"
+			>
+				<Icon className="h-4 w-4" />
+				{children}
+			</Tag>
+		</div>
 	);
 }
 
@@ -76,8 +147,8 @@ function ProjectLink({ label, url }) {
 	);
 }
 
-// The ball's equations of motion, with drag (k_D) and Magnus lift (k_L), in MathML.
-function Equation() {
+// The ball's equations of motion in MathML.
+function Equation(plotting) {
 	const d = (top, bottom) => (
 		<mfrac>
 			<mrow>{top}</mrow>
@@ -94,7 +165,7 @@ function Equation() {
 	);
 
 	return (
-		<div className="mt-4 space-y-3 overflow-x-auto bg-white/60 px-4 py-3 text-lg text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10">
+		<div className={`mt-4 space-y-3 ${plotting ? '' : 'overflow-x-auto'} bg-white/60 px-4 py-3 text-lg text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10`}>
 			<math display="block">
 				<mi>m</mi>
 				{second('x')}

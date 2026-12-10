@@ -47,15 +47,18 @@ export const DESIGN_TEAM = {
 	],
 };
 
-// In page order. `featured` and `wide` cards span the full width; the `equation` card spans two rows.
+// In page order. `featured` and `wide` cards span the full width.
+// `demo` adds something to try on the card: 'snake' opens the game, 'trajectory' plots the paper's model
+// (that card also shows the equations of motion and spans two rows), and 'reaction' is a reaction-time test.
 export const PROJECTS = [
 	{
 		title: 'Multiplayer Snake Game',
-		tags: ['Python', 'Tkinter'],
-		date: 'Apr 2025',
+		tags: ['C++', 'Python', 'Tkinter'],
+		date: 'Apr 2025 / Dec 2026',
 		icon: Gamepad2,
+		demo: 'snake',
 		text: [
-			'A classic game of Snake with a twist:\nTwo players on one keyboard!',
+			'A classic game of Snake with a twist!\nHere, there are two players on one keyboard',
         'It\'s programmed with new and unique apples\n(new features) that alter the game\'s mechanics.',
 		],
 	},
@@ -85,10 +88,10 @@ export const PROJECTS = [
 	},
 	{
 		title: 'Spinning Ball Trajectory Paper',
-		tags: ['Multivariable calculus', 'Differential equations'],
+		tags: ['Calculus', 'Differential equations'],
 		date: 'Jan 2026',
-		icon: Sigma,  // integral icon (before, it was created manually)
-		equation: true,
+		icon: Sigma,
+		demo: 'trajectory',
 		link: { label: 'Paper', url: '/assets/projects/table-tennis-trajectory.pdf' },
 		text: [
 			'A partner and I tracked and modeled the trajectory of a spinning ping pong ball; sounds simple, right?',
@@ -120,11 +123,12 @@ export const PROJECTS = [
 		date: 'Jan 2026',
 		icon: ChartLine,
 		wide: true,
+		demo: 'reaction',
 		link: { label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' },
 		text: [
         'A partner and I tested whether students’ reaction times slow down over the school day.',
         'We timed randomly sampled students in the morning and afternoon, then performed a paired t-test on the data.',
-        'It is unlikely for there to be no correlation between time of day and reaction time.'
+        'In conclusion, it is unlikely for there to be no correlation between time of day and reaction time.'
       ],
 	},
 ];
@@ -286,15 +290,7 @@ export const AWARDS = {
 
 export const MUSIC_VIDEOS = [
 	{
-		instrument: 'Viola',
-		ids: ['VfyGz8qMKKY', 'DgQMnKGY11k', 'MTGSLDGjelo', 'UnKShjLkYxM', 'RAwwGKC_rm4', 'assBEaWDncw', 'Fm9XCTGxAus', 'W3q31xQzz0o', 'Kicxaie9gHs'],
-	},
-	{
-		instrument: 'Trombone',
-		ids: ['paTO-4uLxbg', '300-PbgokkU', 'VM7pkzw86xs', '2bGKn0zpKF0', 'viKnyasxeD8', 'fxdqxb5m5SA'],
-	},
-	{
-		instrument: 'Piano',
-		ids: ['NOfVVBp2a0I', 'YwpU26PrDLc'],
+		instrument: '',
+		ids: [],
 	},
 ];

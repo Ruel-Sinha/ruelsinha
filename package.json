@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:snake": "em++ snake/multisnake.cpp -o snake/build/multisnake.js -O2 -lembind -sMODULARIZE -sEXPORT_ES6 -sENVIRONMENT=web -sSINGLE_FILE",
     "lint": "eslint .",
     "preview": "vite preview"
   },

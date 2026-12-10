@@ -1,137 +1,273 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import createModule from '../../snake/build/multisnake.js';
 
-const SHADOW = 'shadow-[6px_6px_0_0_#878787] dark:shadow-[6px_6px_0_0_#737373]';
+// The game is snake/multisnake.cpp, compiled to WebAssembly with `npm run build:snake`.
+// This page draws its grid, passes it the key presses and calls its loop() once per tick.
 
-const factoryCache = new Map();
+const SIZES = Array.from({ length: 11 }, (_, i) => 5 + 2 * i); // odd, 5 to 25
+const TICK = 250; // ms per move
+const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'];
 
-function loadFactory(src) {
-	if (factoryCache.has(src)) return factoryCache.get(src);
+// Cell colours from multisnake.py, by `elem` (see Cell in multisnake.cpp): [fill, border].
+// Each border is a slightly lighter shade of its fill (darker for white).
+const code = (c) => c.charCodeAt(0);
+const COLORS = {
+	[-1]: ['#404040', '#575757'], // spawn point (gray25)
+	0: ['#000000', '#1f1f1f'], // empty
+	1: ['#7cfc00', '#8cfc1f'], // player 1 (lawn green)
+	2: ['#ff1493', '#ff30a0'], // player 2 (deep pink)
+	[code('w')]: ['#2e8b57', '#47996b'], // player 1's weak part (sea green)
+	[code('q')]: ['#9400d3', '#a11fd8'], // player 2's weak part (dark violet)
+	[code('a')]: ['#ff0000', '#ff1f1f'], // apple
+	[code('d')]: ['#ffffff', '#e0e0e0'], // diamond apple: weakens the other snake
+	[code('f')]: ['#87cefa', '#95d4fb'], // freeze apple: freezes the other snake
+};
+const FROZEN = COLORS[code('f')];
+const PANEL = 'border-4 border-[#1f1f1f] bg-black text-neutral-200';
 
-	const promise = new Promise((resolve, reject) => {
-		const script = document.createElement('script');
-		script.src = src;
-		script.async = true;
-		script.onload = () => {
-			const factory = window.createModule;
-			window.createModule = undefined;
-			if (typeof factory === 'function') resolve(factory);
-			else reject(new Error(`createModule not found in ${src}`));
-		};
-		script.onerror = () => reject(new Error(`Could not load ${src}`));
-		document.body.appendChild(script);
-	});
+// Eyes face the way the head is going.
+const ROTATE = { [code('r')]: 0, [code('d')]: 90, [code('l')]: 180, [code('u')]: 270 };
 
-	promise.catch(() => factoryCache.delete(src));
-	factoryCache.set(src, promise);
-	return promise;
+// One copy of the game per page (React's development mode mounts components twice).
+let loading;
+const loadGame = () => (loading ??= createModule());
+
+// Puts updated cells ({x, y, elem, dir}) into a board.
+const place = (board, cells, size) => {
+	for (const cell of cells) board[cell.y * size + cell.x] = cell;
+	return board;
+};
+
+// Phones and tablets: no keyboard to play with.
+const MOBILE = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+const SECTION = 'flex min-h-[calc(100dvh_-_4rem)] items-center justify-center px-4 py-8';
+
+export default function Multisnake() {
+	if (!MOBILE) return <Game />;
+	return (
+		<section className={SECTION}>
+			<h1 className="sr-only">Multiplayer Snake</h1>
+			<p className="text-center text-lg text-neutral-700 dark:text-neutral-300">Sorry, this game is not playable on mobile yet.</p>
+		</section>
+	);
 }
 
-function FileModalContent({ src, width, height, onClose }) {
-	const canvasRef = useRef(null);
-	const [status, setStatus] = useState('loading');
-	const title = src.split('/').pop();
+function Game() {
+	const [game, setGame] = useState(null);
+	const [size, setSize] = useState(15);
+	const [board, setBoard] = useState([]);
+	const [scores, setScores] = useState([0, 0]);
+	const [frozen, setFrozen] = useState([false, false]);
+	const [running, setRunning] = useState(false);
+	const [picking, setPicking] = useState(false);
 
 	useEffect(() => {
 		let cancelled = false;
-		let instance = null;
-
-		loadFactory(src)
-			.then((createModule) =>
-				cancelled
-					? null
-					: createModule({
-							canvas: canvasRef.current,
-							locateFile: (file) => src.slice(0, src.lastIndexOf('/') + 1) + file,
-						}),
-			)
-			.then((mod) => {
-				if (!mod) return;
-				if (cancelled) {
-					mod._stop?.();
-					return;
-				}
-				instance = mod;
-				setStatus('ready');
-			})
-			.catch(() => !cancelled && setStatus('error'));
-
+		loadGame().then((g) => !cancelled && setGame(g));
 		return () => {
 			cancelled = true;
-			instance?._stop?.();
 		};
-	}, [src]);
+	}, []);
 
+	// A new game for each size. It waits for a key press to start.
 	useEffect(() => {
-		const onKey = (e) => e.key === 'Escape' && onClose();
-		const prevOverflow = document.body.style.overflow;
-		window.addEventListener('keydown', onKey);
-		document.body.style.overflow = 'hidden';
-		return () => {
-			window.removeEventListener('keydown', onKey);
-			document.body.style.overflow = prevOverflow;
+		if (!game) return;
+		const cells = game.getUpdated(game.play(size));
+		setBoard(place(Array(size * size), cells, size));
+		setScores([0, 0]);
+		setFrozen([false, false]);
+		return () => game.clean();
+	}, [game, size]);
+
+	// One move per tick while playing.
+	useEffect(() => {
+		if (!running) return;
+		const id = setInterval(() => {
+			const cells = game.getUpdated(game.loop());
+			setBoard((b) => place([...b], cells, size));
+			setScores([game.getScore(1), game.getScore(2)]);
+			setFrozen([game.getState(1) > 0, game.getState(2) > 0]);
+		}, TICK);
+		return () => clearInterval(id);
+	}, [game, size, running]);
+
+	// Arrow keys steer player 1 and WASD player 2. The first press starts the game.
+	useEffect(() => {
+		if (!game || picking) return;
+		const onKeyDown = (e) => {
+			const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+			if (!KEYS.includes(key) || e.ctrlKey || e.metaKey || e.altKey) return;
+			e.preventDefault();
+			game.handleEvent(key);
+			setRunning(true);
 		};
-	}, [onClose]);
+		window.addEventListener('keydown', onKeyDown);
+		return () => window.removeEventListener('keydown', onKeyDown);
+	}, [game, picking]);
+
+	// Pause when the window loses focus.
+	useEffect(() => {
+		const pause = () => setRunning(false);
+		window.addEventListener('blur', pause);
+		return () => window.removeEventListener('blur', pause);
+	}, []);
+
+	const changeSize = (s) => {
+		setRunning(false);
+		setSize(s);
+	};
+	const openPicker = (open) => {
+		if (open) setRunning(false);
+		setPicking(open);
+	};
 
 	return (
-		<motion.div
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
-			exit={{ opacity: 0 }}
-			transition={{ duration: 0.2 }}
-			onClick={onClose}
-			className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-			role="dialog"
-			aria-modal="true"
-			aria-label={title}
-		>
-			<motion.div
-				initial={{ scale: 0.9, opacity: 0 }}
-				animate={{ scale: 1, opacity: 1 }}
-				exit={{ scale: 0.9, opacity: 0 }}
-				transition={{ duration: 0.2 }}
-				onClick={(e) => e.stopPropagation()}
-				className={`flex max-h-[90vh] w-full max-w-5xl flex-col border border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900 ${SHADOW}`}
-			>
-				<div className="flex items-center justify-between border-b border-neutral-300 px-4 py-3 dark:border-neutral-700">
-					<span className="font-mono text-sm font-semibold text-foreground">{title}</span>
-					<button
-						type="button"
-						onClick={onClose}
-						aria-label="Close"
-						className="cursor-pointer bg-transparent p-1 text-foreground transition hover:opacity-70"
-					>
-						<X className="h-6 w-6" />
-					</button>
+		<section className={SECTION}>
+			<h1 className="sr-only">Multiplayer Snake</h1>
+			<div className="flex w-(--board) flex-col gap-3 [--board:max(16rem,min(40rem,calc(100vw_-_2rem),calc(100dvh_-_16rem)))]">
+				<div className="flex justify-between gap-3">
+					<Score player={2} keys="W A S D" score={scores[1]} />
+					<Score player={1} keys="↑ ← ↓ →" score={scores[0]} mirrored />
 				</div>
 
-				<div className="flex-1 overflow-auto p-4">
-					<div className="relative mx-auto w-full" style={{ maxWidth: width }}>
-						<canvas
-							id="canvas"
-							ref={canvasRef}
-							width={width}
-							height={height}
-							tabIndex={0}
-							onContextMenu={(e) => e.preventDefault()}
-							className="block h-auto w-full bg-black"
-						/>
-						{status !== 'ready' && (
-							<div className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
-								{status === 'error' ? "Couldn't load the program." : 'Loading…'}
-							</div>
-						)}
-					</div>
+				<div
+					role="img"
+					aria-label={`The ${size} by ${size} game grid`}
+					className="@container grid aspect-square bg-black"
+					style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, gridTemplateRows: `repeat(${size}, 1fr)`, '--size': size }}
+				>
+					{board.map((cell, i) => (
+						<Square key={i} cell={cell} frozen={(cell.elem === 1 && frozen[0]) || (cell.elem === 2 && frozen[1])} />
+					))}
 				</div>
-			</motion.div>
-		</motion.div>
+
+				<div className="flex items-center justify-between gap-3">
+					<div className="flex flex-col gap-1 text-sm">
+						<p aria-live="polite" className="min-h-5 text-neutral-500 dark:text-neutral-400">
+							{!game ? 'Loading…' : running ? '' : 'Press an arrow key or W A S D to start.'}
+						</p>
+						<a href="/assets/projects/multisnake.py" download className="w-fit text-neutral-600 hover:underline underline-offset-4 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white">
+							Download original version (2025)
+						</a>
+					</div>
+					<SizePicker size={size} onChange={changeSize} open={picking} setOpen={openPicker} />
+				</div>
+			</div>
+		</section>
 	);
 }
-export default function Multisnake({ src, width = 800, height = 600, onClose }) {
+
+// A cell: a square with a thick border, and eyes on a head.
+function Square({ cell, frozen }) {
+	const [fill, border] = frozen ? FROZEN : COLORS[cell.elem];
 	return (
-		<AnimatePresence>
-			{src && <FileModalContent key={src} src={src} width={width} height={height} onClose={onClose} />}
-		</AnimatePresence>
+		<div className="relative border-solid [border-width:calc(100cqw/var(--size)/8)]" style={{ backgroundColor: fill, borderColor: border }}>
+			{cell.dir !== 0 && (
+				<span className="absolute inset-0" style={{ rotate: `${ROTATE[cell.dir]}deg` }}>
+					<span className="absolute left-[56%] top-[22%] size-[22%] rounded-full bg-black" />
+					<span className="absolute left-[56%] top-[56%] size-[22%] rounded-full bg-black" />
+				</span>
+			)}
+		</div>
+	);
+}
+
+// A player's score, with their colour and keys. The right one is mirrored.
+function Score({ player, keys, score, mirrored }) {
+	const [fill, border] = COLORS[player];
+	return (
+		<div className={`flex items-center gap-3 px-3 py-1.5 ${PANEL} ${mirrored ? 'flex-row-reverse' : ''}`}>
+			<span className="size-6 shrink-0 border-4" style={{ backgroundColor: fill, borderColor: border }} />
+			<span className="text-sm whitespace-nowrap text-neutral-400">{keys}</span>
+			<span className="sr-only">Player {player} score:</span>
+			<span className="min-w-[2ch] font-mono text-3xl leading-none font-bold tabular-nums" style={{ color: fill }}>
+				{score}
+			</span>
+		</div>
+	);
+}
+
+// The grid size: a button that opens a list of sizes above it. Picking one starts a new game.
+function SizePicker({ size, onChange, open, setOpen }) {
+	const buttonRef = useRef(null);
+	const listRef = useRef(null);
+	const [active, setActive] = useState(0);
+
+	// Opening highlights the current size and moves the keyboard focus to the list.
+	useEffect(() => {
+		if (!open) return;
+		setActive(SIZES.indexOf(size));
+		listRef.current.focus();
+	}, [open, size]);
+
+	// Clicking anywhere else closes it.
+	useEffect(() => {
+		if (!open) return;
+		const onPointerDown = (e) => !e.target.closest('[data-size-picker]') && setOpen(false);
+		document.addEventListener('pointerdown', onPointerDown);
+		return () => document.removeEventListener('pointerdown', onPointerDown);
+	}, [open, setOpen]);
+
+	const close = () => {
+		setOpen(false);
+		buttonRef.current.focus();
+	};
+	const choose = (s) => {
+		close();
+		if (s !== size) onChange(s);
+	};
+
+	const onKeyDown = (e) => {
+		const moves = { ArrowDown: 1, ArrowUp: -1, Home: -SIZES.length, End: SIZES.length };
+		if (e.key in moves) setActive((a) => Math.min(SIZES.length - 1, Math.max(0, a + moves[e.key])));
+		else if (e.key === 'Enter' || e.key === ' ') choose(SIZES[active]);
+		else if (e.key === 'Escape') close();
+		else if (e.key === 'Tab') setOpen(false);
+		else return;
+		if (e.key !== 'Tab') e.preventDefault();
+	};
+
+	return (
+		<div data-size-picker className="relative shrink-0">
+			<button
+				ref={buttonRef}
+				type="button"
+				onClick={() => setOpen(!open)}
+				aria-haspopup="listbox"
+				aria-expanded={open}
+				aria-label={`Grid size: ${size} by ${size}`}
+				className={`flex cursor-pointer items-center gap-2 px-3 py-1.5 font-mono text-sm transition-colors outline-offset-2 hover:border-[#333] focus-visible:outline-2 focus-visible:outline-neutral-500 ${PANEL}`}
+			>
+				{size} × {size}
+				<ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+			</button>
+
+			{open && (
+				<ul
+					ref={listRef}
+					role="listbox"
+					tabIndex={-1}
+					aria-label="Grid size"
+					aria-activedescendant={`size-${SIZES[active]}`}
+					onKeyDown={onKeyDown}
+					className={`absolute right-0 bottom-full z-10 mb-2 w-full py-1 font-mono text-sm outline-none ${PANEL}`}
+				>
+					{SIZES.map((s, i) => (
+						<li
+							key={s}
+							id={`size-${s}`}
+							role="option"
+							aria-selected={s === size}
+							onPointerEnter={() => setActive(i)}
+							onClick={() => choose(s)}
+							className={`cursor-pointer px-3 py-1 ${i === active ? 'bg-[#1f1f1f]' : ''} ${s === size ? 'text-[#7cfc00]' : ''}`}
+						>
+							{s} × {s}
+						</li>
+					))}
+				</ul>
+			)}
+		</div>
 	);
 }
