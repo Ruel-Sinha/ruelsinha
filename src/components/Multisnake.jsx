@@ -61,6 +61,7 @@ function Game() {
 	const [frozen, setFrozen] = useState([false, false]);
 	const [running, setRunning] = useState(false);
 	const [picking, setPicking] = useState(false);
+	const queues = useRef([[], []]); // key presses waiting for a tick, for players 1 and 2
 
 	useEffect(() => {
 		let cancelled = false;
@@ -77,13 +78,15 @@ function Game() {
 		setBoard(place(Array(size * size), cells, size));
 		setScores([0, 0]);
 		setFrozen([false, false]);
+		queues.current = [[], []];
 		return () => game.clean();
 	}, [game, size]);
 
-	// One move per tick while playing.
+	// One move per tick while playing, using each player's next queued key.
 	useEffect(() => {
 		if (!running) return;
 		const id = setInterval(() => {
+			for (const queue of queues.current) if (queue.length) game.handleEvent(queue.shift());
 			const cells = game.getUpdated(game.loop());
 			setBoard((b) => place([...b], cells, size));
 			setScores([game.getScore(1), game.getScore(2)]);
@@ -93,13 +96,15 @@ function Game() {
 	}, [game, size, running]);
 
 	// Arrow keys steer player 1 and WASD player 2. The first press starts the game.
+	// Presses are queued (up to 3 per player), so quick turns between ticks aren't lost.
 	useEffect(() => {
 		if (!game || picking) return;
 		const onKeyDown = (e) => {
 			const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 			if (!KEYS.includes(key) || e.ctrlKey || e.metaKey || e.altKey) return;
 			e.preventDefault();
-			game.handleEvent(key);
+			const queue = queues.current[key.startsWith('Arrow') ? 0 : 1];
+			if (queue.length < 3 && queue.at(-1) !== key) queue.push(key);
 			setRunning(true);
 		};
 		window.addEventListener('keydown', onKeyDown);
@@ -144,9 +149,12 @@ function Game() {
 
 				<div className="flex items-center justify-between gap-3">
 					<div className="flex flex-col gap-1 text-sm">
-						<p aria-live="polite" className="min-h-5 text-neutral-500 dark:text-neutral-400">
-							{!game ? 'Loading…' : running ? '' : 'Press an arrow key or W A S D to start.'}
-						</p>
+						{
+              !game ? 'Loading…' : !running &&
+              <p aria-live="polite" className="min-h-5 text-neutral-500 dark:text-neutral-400">
+                Press an arrow key or W A S D to start.
+              </p>
+            }
 						<a href="/assets/projects/multisnake.py" download className="w-fit text-neutral-600 hover:underline underline-offset-4 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white">
 							Download original version (2025)
 						</a>

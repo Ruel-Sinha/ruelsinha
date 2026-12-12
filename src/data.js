@@ -133,9 +133,6 @@ export const PROJECTS = [
 	},
 ];
 
-// `icon` is either the name of a logo in public/assets/icons (from devicon, MIT license) or a lucide icon.
-// Each language's `code` is shown around the page while it is hovered or dragged:
-// `top` and `bottom` in bars at the top and bottom of the screen, `loop` beside the Languages heading.
 export const SKILLS = {
 	languages: [
 		{
@@ -288,9 +285,10 @@ export const AWARDS = {
 	},
 };
 
-export const MUSIC_VIDEOS = [
-	{
-		instrument: '',
-		ids: [],
-	},
-];
+export const MUSIC = {
+	videos: [
+		{ id: 'pan-Vk-0ans'},
+		{ id: 'o6NpJrgMbcg'},
+		{ id: 'Eeb-roGxVk4'},
+	],
+};

@@ -10,8 +10,11 @@ const tabClass = (current) =>
 		current ? 'bg-neutral-900/10 text-neutral-900 dark:bg-white/15 dark:text-white' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
 	}`;
 
-// Tabs for the separate pages, after the main page's sections. The music page is hidden for now.
-const PAGES = [{ id: 'snake', label: 'Snake' } /* , { id: 'music', label: 'Music' } */];
+// Tabs for the separate pages, after the main page's sections.
+const PAGES = [
+	{ id: 'snake', label: 'Snake' },
+	{ id: 'music', label: 'Music' },
+];
 
 // A tab: a section of the main page, or a separate page (/snake/, /music/).
 // On the main page section tabs scroll; on the other pages they go back to the main page.

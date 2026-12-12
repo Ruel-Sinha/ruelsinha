@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { idFromLocation, urlFor } from './nav';
 import { SECTIONS } from './sections';
+import { ArrowRight, Music } from 'lucide-react';
 import Page from './components/Page';
+import { BUTTON } from './components/Section';
 
 const IDS = SECTIONS.map((s) => s.id);
 
@@ -53,14 +55,13 @@ export default function App() {
 				<Component key={section.id} {...section} />
 			))}
 
-			{/* Hidden for now, with the music page (see vite.config.js and Header.jsx).
 			<div className="flex justify-center px-4 pb-4">
 				<a href="/music/" className={BUTTON}>
 					<Music className="h-5 w-5" />
 					Music
 					<ArrowRight className="h-5 w-5" />
 				</a>
-			</div> */}
+			</div>
 		</Page>
 	);
 }

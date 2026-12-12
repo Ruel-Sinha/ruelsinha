@@ -278,7 +278,7 @@ int loop() {
       if ((elem == i + 1 && snakes[i]->cell != prev.cell) || (i == 1 && (elem == 1 || snakes[0]->cell == snakes[1]->cell))) {   // hit itself (not where its tail was), or p2 hit p1
         states[i] = -1;
         scores[1-i]++;
-      } else if (elem > 'p') {   // hit a weak part
+      } else if (elem > 'p') {   // hit a weak section
         u_index = bite(elem, snakes[i]->cell, u_index);
       }
 
@@ -318,7 +318,7 @@ int loop() {
   }
 
   // snake collisions
-  if (states[0] != -1 && snakes[0]->cell->elem == 2) {   // p1 hit p2
+  if (states[0] != -1 && (snakes[0]->cell->elem == 2 || snakes[0]->cell == snakes[1]->cell)) {   // p1 hit p2
     states[0] = -1;
     scores[1]++;
   } else if (states[0] != -1 && snakes[0]->cell->elem == 'q') {   // p2's weak part moved under p1
