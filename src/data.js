@@ -53,7 +53,7 @@ export const DESIGN_TEAM = {
 export const PROJECTS = [
 	{
 		title: 'Multiplayer Snake Game',
-		tags: ['C++', 'Python', 'Tkinter'],
+		tags: ['C++', 'Emscripten', 'Python', 'Tkinter'],
 		date: 'Apr 2025 / Dec 2026',
 		icon: Gamepad2,
 		demo: 'snake',
