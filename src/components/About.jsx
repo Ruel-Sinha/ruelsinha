@@ -37,11 +37,11 @@ export default function About({ id }) {
 				<h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Ruel Sinha</h1>
 
 				<p className="mt-6 max-w-2xl text-xl leading-8 text-neutral-700 dark:text-neutral-300">
-					I’m a Software Engineering student at the{' '}
+					I’m a student at the{' '}
 					<a href="https://uwaterloo.ca/" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
 						University of Waterloo
 					</a>
-					.
+					, studying Software Engineering (Honours, Co-op).
 				</p>
 				<p className="mt-2 text-xl text-neutral-700 dark:text-neutral-300">I’m looking for a co-op position for May to August 2027.</p>
 
