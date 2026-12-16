@@ -6,14 +6,21 @@ import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Skills from './components/Skills';
 
-// The main page, in order. `label` gives a section a header tab; the id is its URL hash (#projects).
-// The header also links to the separate pages (see PAGES in components/Header.jsx).
+// The main page, in order: the strongest work first. The id is a section's URL hash (#projects).
 export const SECTIONS = [
-	{ id: 'about', label: 'About', title: 'About', Component: About },
-	{ id: 'projects', label: 'Projects', title: 'Projects', Component: Projects },
+	{ id: 'about', title: 'About', Component: About },
 	{ id: 'design-team', title: 'Design Team', Component: DesignTeam },
-	{ id: 'skills', label: 'Skills', title: 'Skills', Component: Skills },
-	{ id: 'education', label: 'Education', title: 'Education', Component: Education },
-	{ id: 'experience', label: 'Experience', title: 'Experience', Component: Experience },
-	{ id: 'awards', label: 'Awards', title: 'Contests, Exams & Awards', Component: Awards },
+	{ id: 'projects', title: 'Projects', Component: Projects },
+	{ id: 'education', title: 'Education', Component: Education },
+	{ id: 'skills', title: 'Skills', Component: Skills },
+	{ id: 'awards', title: 'Contests, Exams & Awards', Component: Awards },
+	{ id: 'experience', title: 'Experience', Component: Experience },
+];
+
+// The header's tabs for the main page. A tab scrolls to its first section
+// and is highlighted while any of its sections is being read.
+// The header adds the Music page and the resume after these (see components/Header.jsx).
+export const TABS = [
+	{ label: 'Work', sections: ['design-team', 'projects'] },
+	{ label: 'About', sections: ['education', 'skills', 'awards', 'experience'] },
 ];

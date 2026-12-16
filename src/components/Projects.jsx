@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Play } from 'lucide-react';
-import { PROJECTS } from '../data';
+import { ArrowUpRight, ChevronDown, MoveLeft, Play } from 'lucide-react';
+import { IN_BROWSER } from '../browser';
+import { PROJECTS, SHOW_DRAFTS, STUDIO } from '../data';
 import ReactionTest from './ReactionTest';
-import Section, { CARD, Chip, Logo, MUTED } from './Section';
+import Section, { CARD, Chip, Draft, Logo, MUTED } from './Section';
 import TrajectoryPlot from './Trajectory';
+
+const HINT_KEY = 'studio-hint-seen';
 
 export default function Projects({ id, title }) {
 	// const mediaLink = (
@@ -14,20 +17,80 @@ export default function Projects({ id, title }) {
 	// 	</a>
 	// );
 
+	const studio = PROJECTS.filter((p) => p.studio);
+
+	// The first-visit hint (like the ones in About and Skills): the word "Studio" glows, with an arrow, until the box is opened once.
+	const [hint, setHint] = useState(() => IN_BROWSER && !localStorage.getItem(HINT_KEY));
+	const opened = (e) => {
+		if (!hint || !e.currentTarget.open) return;
+		setHint(false);
+		localStorage.setItem(HINT_KEY, '1');
+	};
+
 	return (
 		<Section id={id} title={title}>
 			<div className="grid gap-6 md:grid-cols-2">
-				{PROJECTS.map((p) => (
+				{PROJECTS.filter((p) => !p.studio && (SHOW_DRAFTS || !p.draftCard)).map((p) => (
 					<Project key={p.title} {...p} />
 				))}
 			</div>
+
+			{/* The Studio: the older projects in one tinted box. It starts folded shut, so the page stays short;
+			    a <details> element keeps the cards in the page's HTML and opens without any script. */}
+			<details onToggle={opened} className="group/studio mt-6 border-2 border-sky-900/10 bg-sky-200/40 dark:border-sky-200/10 dark:bg-sky-400/10">
+				<summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 sm:p-6 [&::-webkit-details-marker]:hidden">
+					<div>
+						<h3 className="flex items-center gap-3 text-2xl font-semibold">
+							<span className="relative">
+								<AnimatePresence>
+									{hint && (
+										<motion.span
+											key="glow"
+											aria-hidden
+											exit={{ opacity: 0 }}
+											className="pointer-events-none absolute -inset-x-2 -inset-y-1 animate-pulse bg-red-500/60 blur-md"
+										/>
+									)}
+								</AnimatePresence>
+								<span className="relative">{STUDIO.title}</span>
+							</span>
+							<AnimatePresence>
+								{hint && (
+									<motion.span
+										key="arrow"
+										aria-hidden
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1, x: [3, 0, 3] }}
+										exit={{ opacity: 0 }}
+										transition={{ x: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } }}
+										className="flex items-center gap-1 text-sm font-medium text-red-500"
+									>
+										<MoveLeft className="h-6 w-6" />
+										click
+									</motion.span>
+								)}
+							</AnimatePresence>
+						</h3>
+						<p className="mt-1 text-neutral-600 dark:text-neutral-400">{STUDIO.intro}</p>
+					</div>
+					<span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-sky-800 dark:text-sky-200">
+						{studio.length} projects
+						<ChevronDown className="h-5 w-5 transition-transform group-open/studio:rotate-180" />
+					</span>
+				</summary>
+				<div className="grid grid-cols-1 gap-6 px-4 pb-4 sm:px-6 sm:pb-6 md:grid-cols-2">
+					{studio.map((p) => (
+						<Project key={p.title} {...p} />
+					))}
+				</div>
+			</details>
 		</Section>
 	);
 }
 
 // Featured and wide cards span the full width, with the text beside the title.
 // `demo` adds a button at the bottom (see PROJECTS in data.js).
-function Project({ title, context, tags, date, icon, featured, wide, demo, link, text }) {
+function Project({ title, context, tags, date, icon, featured, wide, demo, link, text, draft, draftCard }) {
 	const full = featured || wide;
 	const trajectory = demo === 'trajectory';
 	const [plotting, setPlotting] = useState(false);
@@ -42,7 +105,7 @@ function Project({ title, context, tags, date, icon, featured, wide, demo, link,
 
 	const card = (
 		<article
-			className={`relative flex-1 flex-col overflow-hidden p-6 ${CARD} ${full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : ''} ${
+			className={`relative flex-1 flex-col overflow-hidden p-6 ${CARD} ${draftCard ? 'border-dashed border-amber-500/70! dark:border-amber-400/60!' : ''} ${full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : ''} ${
 				trajectory && !plotting ? 'flex' : ''
 			}`}
 		>
@@ -77,6 +140,7 @@ function Project({ title, context, tags, date, icon, featured, wide, demo, link,
 						<p key={t}>{t}</p>
 					))}
 				</div>
+				<Draft>{draft}</Draft>
 				{trajectory && <Equation plotting={plotting}/>}
 				{trajectory && (
 					<DemoButton icon={Play} onClick={() => setPlotting(true)}>
@@ -148,7 +212,7 @@ function ProjectLink({ label, url }) {
 }
 
 // The ball's equations of motion in MathML.
-function Equation(plotting) {
+function Equation({ plotting }) {
 	const d = (top, bottom) => (
 		<mfrac>
 			<mrow>{top}</mrow>

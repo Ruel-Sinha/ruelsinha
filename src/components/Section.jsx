@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { SHOW_DRAFTS } from '../data';
 
 // gradient and dot pattern in index.css.
 export const CARD = 'card border-2 border-neutral-900/10 dark:border-white/10 whitespace-pre-line';
@@ -46,6 +47,17 @@ export function Logo({ logo, icon: Icon, size = 'h-14 w-14' }) {
 		>
 			{logo ? <img src={logo} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Icon className="h-1/2 w-1/2" />}
 		</div>
+	);
+}
+
+// A question for Ruel about the item it sits in, until it is settled (see DRAFTS in data.js).
+export function Draft({ children, className = 'mt-4' }) {
+	if (!SHOW_DRAFTS || !children) return null;
+	return (
+		<p className={`border-2 border-dashed border-amber-500/70 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-950 dark:bg-amber-400/10 dark:text-amber-100 ${className}`}>
+			<span className="mr-2 text-xs font-bold uppercase tracking-wide">Draft</span>
+			{children}
+		</p>
 	);
 }
 

@@ -1,5 +1,11 @@
 // All site content lives here. Keep it in sync with the resume.
-import { Bot, Box, ChartLine, Code, Compass, Cpu, Crosshair, Database, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
+import { Bot, Box, ChartLine, Code, Compass, Cpu, Crosshair, Database, Flame, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
+
+// DRAFTS. Some items below have a `draft` line: a question for Ruel, shown on the page in a dashed "Draft" note
+// next to the item it is about. To settle one, fix the item and delete its `draft` line.
+// A project with `draftCard` is a whole new card that is waiting for a yes or no.
+// Set SHOW_DRAFTS to false to hide every note and draft card at once.
+export const SHOW_DRAFTS = true;
 
 export const LINKS = {
 	email: 'mailto:ruel.sinha.can@gmail.com',
@@ -9,6 +15,9 @@ export const LINKS = {
 	media: 'https://drive.google.com/drive/folders/1XbML3RBa6BdaWXGFaCqieOFf1JNRcihN?usp=sharing',
 };
 
+// Shown in the footer, under the links.
+export const LINKEDIN_DRAFT = 'The resume gives linkedin.com/in/ruel-sinha. This site links to linkedin.com/in/ruel-sinha-21534a331. Which one is right?';
+
 export const EDUCATION = [
 	{
 		name: 'University of Waterloo',
@@ -17,6 +26,7 @@ export const EDUCATION = [
 		date: 'Sep 2026 – Ongoing',
 		logo: '/assets/logos/University_of_Waterloo_Seal.jpg',
 		stats: [
+			['96%', '1A average (expected)'],
 			['99.67%', 'admission average'],
 			['$2,000', 'entrance award'],
 		],
@@ -40,38 +50,19 @@ export const DESIGN_TEAM = {
 	logo: '/assets/logos/UWAT_VEXU.png',
 	intro: 'We program driver-controlled and autonomous robots in C++ in order to represent UWaterloo at various international VEX U robotics competitions. These are some items I worked on:',
 	work: [
-		{ icon: Compass, title: 'Movement function', text: 'Ends the robot facing a target heading, saving time over seperated turning moves.' },
+		{ icon: Compass, title: 'Movement function', text: 'Ends the robot facing a target heading, saving time over separate turning moves.' },
 		{ icon: Waves, title: 'Motion profile', text: 'An S-curve acceleration profile that allows for smoother motion.' },
 		{ icon: Cpu, title: 'State Machine', text: 'Stores the state of the robot using internal code and field position and allocates current to corresponding motors.' },
 		{ icon: Crosshair, title: 'Testing and tuning', text: 'Heavy testing and debugging on the robot along with refining odometry and PID.' },
 	],
+	draft: 'Is there a result to add here? For example a competition placement, or how much time the movement function saves.',
 };
 
 // In page order. `featured` and `wide` cards span the full width.
+// `studio` puts a card in the Studio box at the end of the Projects section, which opens on a click (see STUDIO below).
 // `demo` adds something to try on the card: 'snake' opens the game, 'trajectory' plots the paper's model
 // (that card also shows the equations of motion and spans two rows), and 'reaction' is a reaction-time test.
 export const PROJECTS = [
-	{
-		title: 'Multiplayer Snake Game',
-		tags: ['C++', 'Emscripten', 'Python', 'Tkinter'],
-		date: 'Apr 2025 / Dec 2026',
-		icon: Gamepad2,
-		demo: 'snake',
-		text: [
-			'A classic game of Snake with a twist!\nHere, there are two players on one keyboard',
-        'It\'s programmed with new and unique apples\n(new features) that alter the game\'s mechanics.',
-		],
-	},
-	{
-		title: 'Thumbnet',
-		tags: ['React', 'Supabase'],
-		date: 'In progress',
-		icon: Code,
-		text: [
-      'A freelance marketplace web app I\'m building with a partner.',
-      'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
-    ],
-	},
 	{
 		title: 'Microgrid Controller Model',
 		context: 'Waterloo Engineering Competition (Programming)',
@@ -85,6 +76,46 @@ export const PROJECTS = [
         'Three teammates and I collaborated effectively in order to combine our ideas and modules into a solution under the 7-hour time limit.',
 			'I wrote an algorithm which predicts the energy demand in the following hour using linear models. Using binomial probabilities, it then calculates the chance that the given battery will be needed and charges it accordingly.',
 		],
+		draft: 'The resume says "4 teammates". This card says "Three teammates and I". Which is right? Also, how did the team place?',
+	},
+	{
+		title: 'Heat Diffusion Benchmark',
+		context: 'UWHPC onboarding problem',
+		tags: ['C++'],
+		date: 'Sep 2026',
+		icon: Flame,
+		wide: true,
+		draftCard: true,
+		link: { label: 'Pull request', url: 'https://github.com/UWHPC/onboarding-template/pull/68' },
+		text: [
+			'The task was to write a Grid class and a stencil function in C++17 for a 2D heat diffusion benchmark.',
+			'My submission ran in about 27 ms against the reference’s 51 ms, a score of 1.906 where 0.9 is a pass, and it passed the hidden tests.',
+		],
+		draft: 'New card, written from your pull request. Is this your own work, and do you want it on the site? If yes, add one line on what made it faster. It could then replace Snake in the first line of the page.',
+	},
+	{
+		title: 'Multiplayer Snake Game',
+		tags: ['C++', 'Emscripten', 'Python', 'Tkinter'],
+		date: 'Apr 2025 / Dec 2026',
+		icon: Gamepad2,
+		demo: 'snake',
+		link: { label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' },
+		text: [
+			'A classic game of Snake with a twist!\nHere, there are two players on one keyboard.',
+        'It\'s programmed with new and unique apples\n(new features) that alter the game\'s mechanics.',
+		],
+		draft: 'The resume describes this as Python/Tkinter, Apr 2025. Should the resume change to the C++ version?',
+	},
+	{
+		title: 'Thumbnet',
+		tags: ['React', 'Supabase'],
+		date: 'In progress',
+		icon: Code,
+		text: [
+      'A freelance marketplace web app I\'m building with a partner.',
+      'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
+    ],
+		draft: 'There is no link yet. Ship it with a link, or cut this card?',
 	},
 	{
 		title: 'Spinning Ball Trajectory Paper',
@@ -92,6 +123,7 @@ export const PROJECTS = [
 		date: 'Jan 2026',
 		icon: Sigma,
 		demo: 'trajectory',
+		studio: true,
 		link: { label: 'Paper', url: '/assets/projects/table-tennis-trajectory.pdf' },
 		text: [
 			'A partner and I tracked and modeled the trajectory of a spinning ping pong ball; sounds simple, right?',
@@ -105,6 +137,7 @@ export const PROJECTS = [
 		tags: ['Mechanical design'],
 		date: 'Jan 2025',
 		icon: Bot,
+		studio: true,
 		text: [
 			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
         'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
@@ -115,6 +148,7 @@ export const PROJECTS = [
 		tags: ['Arduino', 'C++'],
 		date: 'Oct 2024',
 		icon: Box,
+		studio: true,
 		text: ['Etched, drilled and soldered a PCB for a 4×4×4 LED cube.\nProgrammed unique light patterns for it in the Arduino IDE.'],
 	},
 	{
@@ -123,15 +157,22 @@ export const PROJECTS = [
 		date: 'Jan 2026',
 		icon: ChartLine,
 		wide: true,
+		studio: true,
 		demo: 'reaction',
 		link: { label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' },
 		text: [
         'A partner and I tested whether students’ reaction times slow down over the school day.',
         'We timed randomly sampled students in the morning and afternoon, then performed a paired t-test on the data.',
-        'In conclusion, it is unlikely for there to be no correlation between time of day and reaction time.'
+        'On average, students were 30.3 ms slower in the afternoon (n = 30, one-sided p = 0.00062), so we rejected the hypothesis of no difference.'
       ],
 	},
 ];
+
+// The box at the end of the Projects section that holds the `studio` projects. It starts folded shut.
+export const STUDIO = {
+	title: 'Studio',
+	intro: 'Older projects from before Waterloo. Two of them have something to try.',
+};
 
 export const SKILLS = {
 	languages: [
@@ -224,6 +265,7 @@ export const SKILLS = {
 		// { name: 'Eclipse', icon: 'eclipse' },
 		{ name: 'LaTeX', icon: 'latex' },
 	],
+	draft: 'Two outside reviews asked what backs up Java, Node.js, Flask, MySQL, AWS S3 and Google Cloud. Keep the ones you can show work for or talk about in an interview, and cut the rest.',
 };
 
 export const EXPERIENCE = [
@@ -233,6 +275,7 @@ export const EXPERIENCE = [
 		date: 'Nov 2025 – Jun 2026',
 		logo: '/assets/logos/VanTech.jpg',
 		text: 'The school selected me to tutor 1–2 students each semester in math and physics, spanning 2–4 hours per week.',
+		draft: 'LinkedIn gives Sep 2024 to 2026 for this. Which dates are right?',
 	},
 	{
 		role: 'Volunteer Patient',
@@ -247,6 +290,7 @@ export const EXPERIENCE = [
 		date: 'Oct 2024',
 		icon: Vote,
 		text: 'Guided voters through the voting process and helped process ballots.',
+		draft: 'LinkedIn says "Elections Officer". Which title is right?',
 	},
 ];
 
@@ -260,6 +304,7 @@ export const AWARDS = {
 			{ result: 'Top 150', contest: 'Cayley Contest', year: '2024' },
 			{ result: 'Top 300', contest: 'Fermat Contest', year: '2025' },
 		],
+		draft: 'Out of how many, and at what level (school, province, Canada)?',
 	},
 	sat: {
 		score: 1570,

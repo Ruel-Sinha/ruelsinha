@@ -1,5 +1,5 @@
 import { DESIGN_TEAM as team } from '../data';
-import Section, { CARD, ExternalLink, Logo, MUTED } from './Section';
+import Section, { CARD, Draft, ExternalLink, Logo, MUTED } from './Section';
 
 export default function DesignTeam({ id, title }) {
 	return (
@@ -32,6 +32,7 @@ export default function DesignTeam({ id, title }) {
 						</div>
 					))}
 				</div>
+				<Draft className="mt-6">{team.draft}</Draft>
 			</article>
 		</Section>
 	);
