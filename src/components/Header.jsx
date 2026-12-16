@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Moon, Sun, X } from 'lucide-react';
+import { LINKS } from '../data';
+import { TABS } from '../sections';
 import SectionLink from './SectionLink';
 
 const ICON_BUTTON = 'shrink-0 cursor-pointer p-2 text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white';
@@ -10,24 +12,23 @@ const tabClass = (current) =>
 		current ? 'bg-neutral-900/10 text-neutral-900 dark:bg-white/15 dark:text-white' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
 	}`;
 
-// Tabs for the separate pages, after the main page's sections.
-const PAGES = [
-	{ id: 'snake', label: 'Snake' },
-	{ id: 'music', label: 'Music' },
-];
-
-// A tab: a section of the main page, or a separate page (/snake/, /music/).
+// A tab: a group of the main page's sections, the Music page (/music/), or the resume.
 // On the main page section tabs scroll; on the other pages they go back to the main page.
-function TabLink({ id, page, ...props }) {
-	if (id === 'snake' || id === 'music') return <a href={`/${id}/`} {...props} />;
+function TabLink({ id, href, page, ...props }) {
+	if (href) return <a href={href} target="_blank" rel="noopener noreferrer" {...props} />;
+	if (id === 'music') return <a href="/music/" {...props} />;
 	if (page === 'home') return <SectionLink id={id} {...props} />;
 	return <a href={id === 'about' ? '/' : `/#${id}`} {...props} />;
 }
 
 // `active` is the section being read, or the page's id on a separate page.
-// Sections without a tab (like Design Team) highlight no tab.
-export default function Header({ sections, page, active, theme, toggleTheme }) {
-	const tabs = [...sections.filter((s) => s.label), ...PAGES];
+// The top of the main page and the Snake page highlight no tab.
+export default function Header({ page, active, theme, toggleTheme }) {
+	const tabs = [
+		...TABS.map(({ label, sections }) => ({ id: sections[0], label, current: sections.includes(active) })),
+		{ id: 'music', label: 'Music', current: active === 'music' },
+		{ id: 'resume', label: 'Resume', href: LINKS.resume },
+	];
 	const [collapsed, setCollapsed] = useState(false);
 	const [open, setOpen] = useState(false);
 
@@ -68,8 +69,8 @@ export default function Header({ sections, page, active, theme, toggleTheme }) {
 						aria-hidden={collapsed || undefined}
 						className={`flex w-max shrink-0 items-center gap-1 ${collapsed ? 'invisible absolute right-0' : ''}`}
 					>
-						{tabs.map(({ id, label }) => (
-							<TabLink key={id} id={id} page={page} aria-current={active === id ? 'location' : undefined} className={tabClass(active === id)}>
+						{tabs.map(({ id, label, href, current }) => (
+							<TabLink key={id} id={id} href={href} page={page} aria-current={current ? 'location' : undefined} className={tabClass(current)}>
 								{label}
 							</TabLink>
 						))}
@@ -94,12 +95,12 @@ export default function Header({ sections, page, active, theme, toggleTheme }) {
 			</header>
 
 			{/* Outside the header: its backdrop blur would trap fixed elements inside it. */}
-			<AnimatePresence>{sidebarOpen && <Sidebar tabs={tabs} page={page} active={active} close={close} />}</AnimatePresence>
+			<AnimatePresence>{sidebarOpen && <Sidebar tabs={tabs} page={page} close={close} />}</AnimatePresence>
 		</>
 	);
 }
 
-function Sidebar({ tabs, page, active, close }) {
+function Sidebar({ tabs, page, close }) {
 	const closeRef = useRef(null);
 
 	useEffect(() => {
@@ -129,8 +130,8 @@ function Sidebar({ tabs, page, active, close }) {
 				<button ref={closeRef} type="button" onClick={close} aria-label="Close sections menu" className={`mb-2 self-end ${ICON_BUTTON}`}>
 					<X className="h-5 w-5" />
 				</button>
-				{tabs.map(({ id, label }) => (
-					<TabLink key={id} id={id} page={page} onClick={close} aria-current={active === id ? 'location' : undefined} className={`text-lg ${tabClass(active === id)}`}>
+				{tabs.map(({ id, label, href, current }) => (
+					<TabLink key={id} id={id} href={href} page={page} onClick={close} aria-current={current ? 'location' : undefined} className={`text-lg ${tabClass(current)}`}>
 						{label}
 					</TabLink>
 				))}

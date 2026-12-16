@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { SECTIONS } from '../sections';
 import Background from './Background';
 import Footer from './Footer';
 import Header from './Header';
@@ -21,7 +20,6 @@ export default function Page({ page = 'home', active, children }) {
 		<MotionConfig reducedMotion="user">
 			<Background theme={theme} />
 			<Header
-				sections={SECTIONS}
 				page={page}
 				active={active}
 				theme={theme}
