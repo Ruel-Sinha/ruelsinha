@@ -40,7 +40,7 @@ export const DESIGN_TEAM = {
 	logo: '/assets/logos/UWAT_VEXU.png',
 	intro: 'We program driver-controlled and autonomous robots in C++ in order to represent UWaterloo at various international VEX U robotics competitions. These are some items I worked on:',
 	work: [
-		{ icon: Compass, title: 'Movement function', text: 'Ends the robot facing a target heading, saving time over seperated turning moves.' },
+		{ icon: Compass, title: 'Movement function', text: 'Ends the robot facing a target heading, saving time over separate turning moves.' },
 		{ icon: Waves, title: 'Motion profile', text: 'An S-curve acceleration profile that allows for smoother motion.' },
 		{ icon: Cpu, title: 'State Machine', text: 'Stores the state of the robot using internal code and field position and allocates current to corresponding motors.' },
 		{ icon: Crosshair, title: 'Testing and tuning', text: 'Heavy testing and debugging on the robot along with refining odometry and PID.' },
