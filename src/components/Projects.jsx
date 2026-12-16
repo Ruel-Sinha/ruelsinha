@@ -148,7 +148,7 @@ function ProjectLink({ label, url }) {
 }
 
 // The ball's equations of motion in MathML.
-function Equation(plotting) {
+function Equation({ plotting }) {
 	const d = (top, bottom) => (
 		<mfrac>
 			<mrow>{top}</mrow>
