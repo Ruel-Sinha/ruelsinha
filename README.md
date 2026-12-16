@@ -14,6 +14,7 @@ My personal website: projects, experience, resume, a playable two-player Snake g
 
 - `src/data.js`: all the page content (links, education, projects, skills, experience, awards, music)
 - `src/components/`: one component per section (About, Projects, Skills, Education, Experience, DesignTeam, Awards, Music, Header, Footer)
+- `src/sections.js`: the order of the home page's sections, and the header's tabs
 - `snake/multisnake.cpp`: the Snake game in C++
 - `snake/index.html` and `music/index.html`: the separate pages served at `/snake/` and `/music/`
 - `public/assets/`: resume PDF, logos, icons and project files
@@ -28,6 +29,8 @@ npm run dev
 ```
 
 `npm run build` writes the site to `dist/`. `npm run preview` serves that build.
+
+The build has two steps. `vite build` bundles the site, then `scripts/prerender.js` renders the home and Music pages to HTML and writes that copy into `dist/index.html` and `dist/music/index.html`. Link previews, search tools and browsers without JavaScript read the copy. Browsers with JavaScript never show it: React draws the page as usual.
 
 ## How the Snake build works
 

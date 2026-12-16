@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { IN_BROWSER } from '../browser';
 import Background from './Background';
 import Footer from './Footer';
 import Header from './Header';
@@ -8,7 +9,7 @@ import Header from './Header';
 // `page` is 'home' for the main page, or 'snake' or 'music' for those pages.
 export default function Page({ page = 'home', active, children }) {
 	// index.html sets the initial class before React loads, to avoid a flash of the wrong theme.
-	const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
+	const [theme, setTheme] = useState(() => (IN_BROWSER && document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
 
 	useEffect(() => {
 		document.documentElement.classList.toggle('dark', theme === 'dark');

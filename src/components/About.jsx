@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, FileText, Github, Linkedin, Mail, MoveLeft } from 'lucide-react';
+import { IN_BROWSER } from '../browser';
 import { LINKS } from '../data';
 import { BUTTON } from './Section';
 import SectionLink from './SectionLink';
@@ -25,7 +26,7 @@ const QUICK_LINK = 'inline-flex items-center gap-1 text-lg text-neutral-500 tran
 
 export default function About({ id }) {
 	// The first-visit hint (like the one in Skills): an arrow pointing at the snake, which glows until the area is hovered.
-	const [hint, setHint] = useState(() => !localStorage.getItem(HINT_KEY));
+	const [hint, setHint] = useState(() => IN_BROWSER && !localStorage.getItem(HINT_KEY));
 	const seen = () => {
 		if (!hint) return;
 		setHint(false);

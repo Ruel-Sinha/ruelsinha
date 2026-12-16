@@ -32,6 +32,27 @@ body {
   }
 }
 
+/* The build writes a plain HTML copy of each page into its file (scripts/prerender.js), for readers without JavaScript.
+   With JavaScript the copy is never shown: React draws the page as before, and replaces the copy when it starts. */
+@media (scripting: enabled) {
+  [data-prerendered] {
+    display: none;
+  }
+}
+
+/* Without JavaScript nothing fades in and the header cannot fold its tabs into a menu,
+   so show what the animations would reveal and let the tabs wrap. */
+@media (scripting: none) {
+  [data-prerendered] [style*="opacity"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-prerendered] header > div {
+    flex-wrap: wrap;
+  }
+}
+
 /* Card background: close to the page colour, with a faint dot pattern and a hint of the page's blue and green. */
 .card {
   background-image:
