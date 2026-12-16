@@ -128,7 +128,7 @@ export const PROJECTS = [
 		text: [
         'A partner and I tested whether students’ reaction times slow down over the school day.',
         'We timed randomly sampled students in the morning and afternoon, then performed a paired t-test on the data.',
-        'In conclusion, it is unlikely for there to be no correlation between time of day and reaction time.'
+        'On average, students were 30.3 ms slower in the afternoon (n = 30, one-sided p = 0.00062), so we rejected the hypothesis of no difference.'
       ],
 	},
 ];
