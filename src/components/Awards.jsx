@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { AWARDS } from '../data';
-import Section, { CARD, Chip, ExternalLink, Logo, MUTED } from './Section';
+import Section, { CARD, Chip, Draft, ExternalLink, Logo, MUTED } from './Section';
 
 export default function Awards({ id, title }) {
 	const { contests, sat } = AWARDS;
@@ -25,6 +25,7 @@ export default function Awards({ id, title }) {
 							</li>
 						))}
 					</ol>
+					<Draft className="mt-2">{contests.draft}</Draft>
 				</article>
 
 				{/* SAT: the total, with a bar for each section out of 800. */}

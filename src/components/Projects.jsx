@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Play } from 'lucide-react';
-import { PROJECTS, STUDIO } from '../data';
+import { PROJECTS, SHOW_DRAFTS, STUDIO } from '../data';
 import ReactionTest from './ReactionTest';
-import Section, { CARD, Chip, Logo, MUTED } from './Section';
+import Section, { CARD, Chip, Draft, Logo, MUTED } from './Section';
 import TrajectoryPlot from './Trajectory';
 
 export default function Projects({ id, title }) {
@@ -17,7 +17,7 @@ export default function Projects({ id, title }) {
 	return (
 		<Section id={id} title={title}>
 			<div className="grid gap-6 md:grid-cols-2">
-				{PROJECTS.filter((p) => !p.studio).map((p) => (
+				{PROJECTS.filter((p) => !p.studio && (SHOW_DRAFTS || !p.draftCard)).map((p) => (
 					<Project key={p.title} {...p} />
 				))}
 			</div>
@@ -38,7 +38,7 @@ export default function Projects({ id, title }) {
 
 // Featured and wide cards span the full width, with the text beside the title.
 // `demo` adds a button at the bottom (see PROJECTS in data.js).
-function Project({ title, context, tags, date, icon, featured, wide, demo, link, text }) {
+function Project({ title, context, tags, date, icon, featured, wide, demo, link, text, draft, draftCard }) {
 	const full = featured || wide;
 	const trajectory = demo === 'trajectory';
 	const [plotting, setPlotting] = useState(false);
@@ -53,7 +53,7 @@ function Project({ title, context, tags, date, icon, featured, wide, demo, link,
 
 	const card = (
 		<article
-			className={`relative flex-1 flex-col overflow-hidden p-6 ${CARD} ${full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : ''} ${
+			className={`relative flex-1 flex-col overflow-hidden p-6 ${CARD} ${draftCard ? 'border-dashed border-amber-500/70! dark:border-amber-400/60!' : ''} ${full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : ''} ${
 				trajectory && !plotting ? 'flex' : ''
 			}`}
 		>
@@ -88,6 +88,7 @@ function Project({ title, context, tags, date, icon, featured, wide, demo, link,
 						<p key={t}>{t}</p>
 					))}
 				</div>
+				<Draft>{draft}</Draft>
 				{trajectory && <Equation plotting={plotting}/>}
 				{trajectory && (
 					<DemoButton icon={Play} onClick={() => setPlotting(true)}>

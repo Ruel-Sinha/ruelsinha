@@ -1,4 +1,5 @@
-import { LINKS } from '../data';
+import { LINKEDIN_DRAFT, LINKS } from '../data';
+import { Draft } from './Section';
 
 const FOOTER_LINKS = [
 	['ruel.sinha.can@gmail.com', LINKS.email],
@@ -24,6 +25,7 @@ export default function Footer() {
 					</li>
 				))}
 			</ul>
+			<Draft className="mx-auto mt-6 w-fit max-w-[calc(100%-2rem)]">{LINKEDIN_DRAFT}</Draft>
 		</footer>
 	);
 }
