@@ -18,7 +18,7 @@ const HINT_KEY = 'snake-hint-seen';
 // Quick facts under the introduction: [label, value].
 const FACTS = [
 	['Graduating', 'Apr 2031'],
-	['1A average', '95.9% (unofficial)'],
+	['1A average', 'About 96% (expected)'],
 	['Co-op term', 'May 10 – Aug 20, 2027'],
 ];
 

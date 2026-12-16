@@ -26,7 +26,7 @@ export const EDUCATION = [
 		date: 'Sep 2026 – Ongoing',
 		logo: '/assets/logos/University_of_Waterloo_Seal.jpg',
 		stats: [
-			['95.9%', '1A average (unofficial)'],
+			['96%', '1A average (expected)'],
 			['99.67%', 'admission average'],
 			['$2,000', 'entrance award'],
 		],
