@@ -48,9 +48,24 @@ export const DESIGN_TEAM = {
 };
 
 // In page order. `featured` and `wide` cards span the full width.
+// `studio` puts a card in the Studio box at the end of the Projects section (see STUDIO below).
 // `demo` adds something to try on the card: 'snake' opens the game, 'trajectory' plots the paper's model
 // (that card also shows the equations of motion and spans two rows), and 'reaction' is a reaction-time test.
 export const PROJECTS = [
+	{
+		title: 'Microgrid Controller Model',
+		context: 'Waterloo Engineering Competition (Programming)',
+		tags: ['C++'],
+		date: 'Nov 2026',
+		icon: Zap,
+		featured: true,
+		link: { label: 'GitHub', url: 'https://github.com/Ruel-Sinha/wec-programming' },
+		text: [
+			'The challenge was to power simulated campus buildings at minimal cost given various power sources and random source failures.',
+        'Three teammates and I collaborated effectively in order to combine our ideas and modules into a solution under the 7-hour time limit.',
+			'I wrote an algorithm which predicts the energy demand in the following hour using linear models. Using binomial probabilities, it then calculates the chance that the given battery will be needed and charges it accordingly.',
+		],
+	},
 	{
 		title: 'Multiplayer Snake Game',
 		tags: ['C++', 'Emscripten', 'Python', 'Tkinter'],
@@ -74,25 +89,12 @@ export const PROJECTS = [
     ],
 	},
 	{
-		title: 'Microgrid Controller Model',
-		context: 'Waterloo Engineering Competition (Programming)',
-		tags: ['C++'],
-		date: 'Nov 2026',
-		icon: Zap,
-		featured: true,
-		link: { label: 'GitHub', url: 'https://github.com/Ruel-Sinha/wec-programming' },
-		text: [
-			'The challenge was to power simulated campus buildings at minimal cost given various power sources and random source failures.',
-        'Three teammates and I collaborated effectively in order to combine our ideas and modules into a solution under the 7-hour time limit.',
-			'I wrote an algorithm which predicts the energy demand in the following hour using linear models. Using binomial probabilities, it then calculates the chance that the given battery will be needed and charges it accordingly.',
-		],
-	},
-	{
 		title: 'Spinning Ball Trajectory Paper',
 		tags: ['Calculus', 'Differential equations'],
 		date: 'Jan 2026',
 		icon: Sigma,
 		demo: 'trajectory',
+		studio: true,
 		link: { label: 'Paper', url: '/assets/projects/table-tennis-trajectory.pdf' },
 		text: [
 			'A partner and I tracked and modeled the trajectory of a spinning ping pong ball; sounds simple, right?',
@@ -106,6 +108,7 @@ export const PROJECTS = [
 		tags: ['Mechanical design'],
 		date: 'Jan 2025',
 		icon: Bot,
+		studio: true,
 		text: [
 			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
         'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
@@ -116,6 +119,7 @@ export const PROJECTS = [
 		tags: ['Arduino', 'C++'],
 		date: 'Oct 2024',
 		icon: Box,
+		studio: true,
 		text: ['Etched, drilled and soldered a PCB for a 4×4×4 LED cube.\nProgrammed unique light patterns for it in the Arduino IDE.'],
 	},
 	{
@@ -124,6 +128,7 @@ export const PROJECTS = [
 		date: 'Jan 2026',
 		icon: ChartLine,
 		wide: true,
+		studio: true,
 		demo: 'reaction',
 		link: { label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' },
 		text: [
@@ -133,6 +138,12 @@ export const PROJECTS = [
       ],
 	},
 ];
+
+// The box at the end of the Projects section that holds the `studio` projects.
+export const STUDIO = {
+	title: 'Studio',
+	intro: 'Older projects from before Waterloo. Two of them have something to try.',
+};
 
 export const SKILLS = {
 	languages: [

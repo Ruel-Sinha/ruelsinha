@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Play } from 'lucide-react';
-import { PROJECTS } from '../data';
+import { PROJECTS, STUDIO } from '../data';
 import ReactionTest from './ReactionTest';
 import Section, { CARD, Chip, Logo, MUTED } from './Section';
 import TrajectoryPlot from './Trajectory';
@@ -17,9 +17,20 @@ export default function Projects({ id, title }) {
 	return (
 		<Section id={id} title={title}>
 			<div className="grid gap-6 md:grid-cols-2">
-				{PROJECTS.map((p) => (
+				{PROJECTS.filter((p) => !p.studio).map((p) => (
 					<Project key={p.title} {...p} />
 				))}
+			</div>
+
+			{/* The Studio: the older projects in one tinted box, so they read as a group. Its cards stay the usual colour. */}
+			<div className="mt-6 border-2 border-sky-900/10 bg-sky-200/40 p-4 sm:p-6 dark:border-sky-200/10 dark:bg-sky-400/10">
+				<h3 className="text-2xl font-semibold">{STUDIO.title}</h3>
+				<p className="mt-1 text-neutral-600 dark:text-neutral-400">{STUDIO.intro}</p>
+				<div className="mt-5 grid gap-6 md:grid-cols-2">
+					{PROJECTS.filter((p) => p.studio).map((p) => (
+						<Project key={p.title} {...p} />
+					))}
+				</div>
 			</div>
 		</Section>
 	);
