@@ -14,6 +14,12 @@ const BUTTONS = [
 
 const HINT_KEY = 'snake-hint-seen';
 
+// Quick facts under the introduction: [label, value].
+const FACTS = [
+	['Graduating', 'Apr 2031'],
+	['Co-op term', 'May 10 – Aug 20, 2027'],
+];
+
 const QUICK_LINK = 'inline-flex items-center gap-1 text-lg text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white';
 
 export default function About({ id }) {
@@ -43,7 +49,19 @@ export default function About({ id }) {
 					</a>
 					, studying Software Engineering (Honours, Co-op).
 				</p>
+				<p className="mt-2 max-w-2xl text-xl leading-8 text-neutral-700 dark:text-neutral-300">
+					I program competition robots in C++ on Waterloo’s VEX&nbsp;U design team, and I wrote a two-player Snake in C++ that runs in the browser.
+				</p>
 				<p className="mt-2 text-xl text-neutral-700 dark:text-neutral-300">I’m looking for a co-op position for May to August 2027.</p>
+
+				<dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+					{FACTS.map(([label, value]) => (
+						<div key={label}>
+							<dt className="text-sm text-neutral-500 dark:text-neutral-400">{label}</dt>
+							<dd className="font-medium">{value}</dd>
+						</div>
+					))}
+				</dl>
 
 				<div className="mt-8 flex flex-wrap gap-3">
 					{BUTTONS.map(({ label, href, Icon }) => (
