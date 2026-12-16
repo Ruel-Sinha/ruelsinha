@@ -25,6 +25,14 @@ const COLORS = {
 };
 const FROZEN = COLORS[code('f')];
 const PANEL = 'border-4 border-[#1f1f1f] bg-black text-neutral-200';
+const SOURCE = 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp';
+
+// What each apple does, shown under the board (see "apples" and "apple effects" in multisnake.cpp).
+const APPLES = [
+	['a', 'grow'],
+	['d', 'grow, and the end of the other snake turns weak, so it can be bitten off'],
+	['f', 'grow, and the other snake freezes for a few moves'],
+];
 
 // Eyes face the way the head is going.
 const ROTATE = { [code('r')]: 0, [code('d')]: 90, [code('l')]: 180, [code('u')]: 270 };
@@ -48,7 +56,10 @@ export default function Multisnake() {
 	return (
 		<section className={SECTION}>
 			<h1 className="sr-only">Multiplayer Snake</h1>
-			<p className="text-center text-lg text-neutral-700 dark:text-neutral-300">Sorry, this game is not playable on mobile yet.</p>
+			<div className="text-center">
+				<p className="text-lg text-neutral-700 dark:text-neutral-300">Sorry, this game is not playable on mobile yet.</p>
+				<Built className="mt-3" />
+			</div>
 		</section>
 	);
 }
@@ -130,7 +141,7 @@ function Game() {
 	return (
 		<section className={SECTION}>
 			<h1 className="sr-only">Multiplayer Snake</h1>
-			<div className="flex w-(--board) flex-col gap-3 [--board:max(16rem,min(40rem,calc(100vw_-_2rem),calc(100dvh_-_16rem)))]">
+			<div className="flex w-(--board) flex-col gap-3 [--board:max(16rem,min(40rem,calc(100vw_-_2rem),calc(100dvh_-_21rem)))]">
 				<div className="flex justify-between gap-3">
 					<Score player={2} keys="W A S D" score={scores[1]} />
 					<Score player={1} keys="↑ ← ↓ →" score={scores[0]} mirrored />
@@ -161,8 +172,30 @@ function Game() {
 					</div>
 					<SizePicker size={size} onChange={changeSize} open={picking} setOpen={openPicker} />
 				</div>
+
+				<ul className="flex flex-col gap-1 text-sm text-neutral-600 dark:text-neutral-400">
+					{APPLES.map(([elem, effect]) => (
+						<li key={elem} className="flex items-start gap-2">
+							<span className="mt-0.5 size-4 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
+							{effect}
+						</li>
+					))}
+				</ul>
+				<Built />
 			</div>
 		</section>
+	);
+}
+
+// How the game is built, with a link to the C++ source.
+function Built({ className = '' }) {
+	return (
+		<p className={`text-sm text-neutral-600 dark:text-neutral-400 ${className}`}>
+			Written in C++ and compiled to WebAssembly with Emscripten.{' '}
+			<a href={SOURCE} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white">
+				Source
+			</a>
+		</p>
 	);
 }
 
