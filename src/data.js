@@ -57,6 +57,7 @@ export const PROJECTS = [
 		date: 'Apr 2025 / Dec 2026',
 		icon: Gamepad2,
 		demo: 'snake',
+		link: { label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' },
 		text: [
 			'A classic game of Snake with a twist!\nHere, there are two players on one keyboard',
         'It\'s programmed with new and unique apples\n(new features) that alter the game\'s mechanics.',
