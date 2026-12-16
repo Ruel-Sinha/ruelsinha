@@ -55,7 +55,10 @@ export default function App() {
 				<Component key={section.id} {...section} />
 			))}
 
-			<div className="flex justify-center px-4 pb-4">
+			<div className="flex flex-col items-center gap-4 px-4 pb-4 pt-6">
+				<p className="text-center text-lg text-neutral-700 dark:text-neutral-300">
+					I also write classical music, and play the trombone, violin and piano.
+				</p>
 				<a href="/music/" className={BUTTON}>
 					<Music className="h-5 w-5" />
 					Music
