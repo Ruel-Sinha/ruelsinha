@@ -12,8 +12,8 @@ export const SECTIONS = [
 	{ id: 'design-team', title: 'Design Team', Component: DesignTeam },
 	{ id: 'projects', title: 'Projects', Component: Projects },
 	{ id: 'education', title: 'Education', Component: Education },
-	{ id: 'awards', title: 'Contests, Exams & Awards', Component: Awards },
 	{ id: 'skills', title: 'Skills', Component: Skills },
+	{ id: 'awards', title: 'Contests, Exams & Awards', Component: Awards },
 	{ id: 'experience', title: 'Experience', Component: Experience },
 ];
 
@@ -22,5 +22,5 @@ export const SECTIONS = [
 // The header adds the Music page and the resume after these (see components/Header.jsx).
 export const TABS = [
 	{ label: 'Work', sections: ['design-team', 'projects'] },
-	{ label: 'About', sections: ['education', 'awards', 'skills', 'experience'] },
+	{ label: 'About', sections: ['education', 'skills', 'awards', 'experience'] },
 ];
