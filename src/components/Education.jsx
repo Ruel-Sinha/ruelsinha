@@ -30,7 +30,7 @@ export default function Education({ id, title }) {
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2 p-6">
-					<span className={`mr-1 text-sm ${MUTED}`}>Current Courses</span>
+					<span className={`mr-1 text-sm ${MUTED}`}>1A courses</span>
 					{uw.courses.map((c) => (
 						<Chip key={c}>{c}</Chip>
 					))}

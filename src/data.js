@@ -101,7 +101,7 @@ export const PROJECTS = [
 		demo: 'snake',
 		link: { label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' },
 		text: [
-			'A classic game of Snake with a twist!\nHere, there are two players on one keyboard',
+			'A classic game of Snake with a twist!\nHere, there are two players on one keyboard.',
         'It\'s programmed with new and unique apples\n(new features) that alter the game\'s mechanics.',
 		],
 		draft: 'The resume describes this as Python/Tkinter, Apr 2025. Should the resume change to the C++ version?',
