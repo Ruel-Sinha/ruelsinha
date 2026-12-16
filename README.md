@@ -1,0 +1,42 @@
+# ruelsinha.com
+
+My personal website: projects, experience, resume, a playable two-player Snake game and a music page.
+
+![Home page](docs/screenshot.jpg)
+
+## Stack
+
+- Vite, React and Tailwind CSS
+- framer-motion for the section animations, lucide-react for icons
+- Snake: C++ compiled to WebAssembly with Emscripten
+
+## Layout
+
+- `src/data.js`: all the page content (links, education, projects, skills, experience, awards, music)
+- `src/components/`: one component per section (About, Projects, Skills, Education, Experience, DesignTeam, Awards, Music, Header, Footer)
+- `snake/multisnake.cpp`: the Snake game in C++
+- `snake/index.html` and `music/index.html`: the separate pages served at `/snake/` and `/music/`
+- `public/assets/`: resume PDF, logos, icons and project files
+
+## Run it locally
+
+Needs Node.js 20 or later.
+
+```
+npm install
+npm run dev
+```
+
+`npm run build` writes the site to `dist/`. `npm run preview` serves that build.
+
+## How the Snake build works
+
+The game logic is in `snake/multisnake.cpp`. It uses Embind (`EMSCRIPTEN_BINDINGS`) to expose `play`, `loop`, `handleEvent`, `getState` and a few other functions to JavaScript.
+
+With the Emscripten SDK installed and on the path:
+
+```
+npm run build:snake
+```
+
+This runs `em++` with `-sMODULARIZE -sEXPORT_ES6 -sSINGLE_FILE` and writes `snake/build/multisnake.js`, an ES module with the WebAssembly embedded in it. `src/components/Multisnake.jsx` imports that module, calls it each tick and draws the grid with React. The built file is committed, so the site builds without Emscripten unless you change the C++.
