@@ -59,7 +59,7 @@ export const DESIGN_TEAM = {
 };
 
 // In page order. `featured` and `wide` cards span the full width.
-// `studio` puts a card in the Studio box at the end of the Projects section (see STUDIO below).
+// `studio` puts a card in the Studio box at the end of the Projects section, which opens on a click (see STUDIO below).
 // `demo` adds something to try on the card: 'snake' opens the game, 'trajectory' plots the paper's model
 // (that card also shows the equations of motion and spans two rows), and 'reaction' is a reaction-time test.
 export const PROJECTS = [
@@ -168,7 +168,7 @@ export const PROJECTS = [
 	},
 ];
 
-// The box at the end of the Projects section that holds the `studio` projects.
+// The box at the end of the Projects section that holds the `studio` projects. It starts folded shut.
 export const STUDIO = {
 	title: 'Studio',
 	intro: 'Older projects from before Waterloo. Two of them have something to try.',

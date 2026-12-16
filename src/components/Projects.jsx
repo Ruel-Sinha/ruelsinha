@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Play } from 'lucide-react';
 import { PROJECTS, SHOW_DRAFTS, STUDIO } from '../data';
 import ReactionTest from './ReactionTest';
 import Section, { CARD, Chip, Draft, Logo, MUTED } from './Section';
@@ -14,6 +14,8 @@ export default function Projects({ id, title }) {
 	// 	</a>
 	// );
 
+	const studio = PROJECTS.filter((p) => p.studio);
+
 	return (
 		<Section id={id} title={title}>
 			<div className="grid gap-6 md:grid-cols-2">
@@ -22,16 +24,25 @@ export default function Projects({ id, title }) {
 				))}
 			</div>
 
-			{/* The Studio: the older projects in one tinted box, so they read as a group. Its cards stay the usual colour. */}
-			<div className="mt-6 border-2 border-sky-900/10 bg-sky-200/40 p-4 sm:p-6 dark:border-sky-200/10 dark:bg-sky-400/10">
-				<h3 className="text-2xl font-semibold">{STUDIO.title}</h3>
-				<p className="mt-1 text-neutral-600 dark:text-neutral-400">{STUDIO.intro}</p>
-				<div className="mt-5 grid gap-6 md:grid-cols-2">
-					{PROJECTS.filter((p) => p.studio).map((p) => (
+			{/* The Studio: the older projects in one tinted box. It starts folded shut, so the page stays short;
+			    a <details> element keeps the cards in the page's HTML and opens without any script. */}
+			<details className="group/studio mt-6 border-2 border-sky-900/10 bg-sky-200/40 dark:border-sky-200/10 dark:bg-sky-400/10">
+				<summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 sm:p-6 [&::-webkit-details-marker]:hidden">
+					<div>
+						<h3 className="text-2xl font-semibold">{STUDIO.title}</h3>
+						<p className="mt-1 text-neutral-600 dark:text-neutral-400">{STUDIO.intro}</p>
+					</div>
+					<span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-sky-800 dark:text-sky-200">
+						{studio.length} projects
+						<ChevronDown className="h-5 w-5 transition-transform group-open/studio:rotate-180" />
+					</span>
+				</summary>
+				<div className="grid grid-cols-1 gap-6 px-4 pb-4 sm:px-6 sm:pb-6 md:grid-cols-2">
+					{studio.map((p) => (
 						<Project key={p.title} {...p} />
 					))}
 				</div>
-			</div>
+			</details>
 		</Section>
 	);
 }
