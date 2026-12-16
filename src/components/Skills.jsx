@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReduce
 import { MoveRight } from 'lucide-react';
 import { IN_BROWSER } from '../browser';
 import { SKILLS } from '../data';
-import Section from './Section';
+import Section, { Draft } from './Section';
 
 // Small, fixed offsets so items look scattered but never overlap or move between visits.
 const SCATTER = [
@@ -132,6 +132,7 @@ export default function Skills({ id, title }) {
 				<Areas />
 				<Group heading="Tools" items={SKILLS.tools} />
 			</DragPoint>
+			<Draft className="mt-6">{SKILLS.draft}</Draft>
 			{IN_BROWSER && createPortal(<AnimatePresence>{code && <Frame key="frame" code={code} n={n} />}</AnimatePresence>, document.body)}
 		</Section>
 	);

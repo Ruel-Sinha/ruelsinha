@@ -91,7 +91,7 @@ export const PROJECTS = [
 			'The task was to write a Grid class and a stencil function in C++17 for a 2D heat diffusion benchmark.',
 			'My submission ran in about 27 ms against the reference’s 51 ms, a score of 1.906 where 0.9 is a pass, and it passed the hidden tests.',
 		],
-		draft: 'New card, written from your pull request. Is this your own work, and do you want it on the site?',
+		draft: 'New card, written from your pull request. Is this your own work, and do you want it on the site? If yes, add one line on what made it faster. It could then replace Snake in the first line of the page.',
 	},
 	{
 		title: 'Multiplayer Snake Game',
@@ -265,6 +265,7 @@ export const SKILLS = {
 		// { name: 'Eclipse', icon: 'eclipse' },
 		{ name: 'LaTeX', icon: 'latex' },
 	],
+	draft: 'Two outside reviews asked what backs up Java, Node.js, Flask, MySQL, AWS S3 and Google Cloud. Keep the ones you can show work for or talk about in an interview, and cut the rest.',
 };
 
 export const EXPERIENCE = [
