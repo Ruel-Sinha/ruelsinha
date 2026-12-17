@@ -81,7 +81,7 @@ function AP() {
 				</div>
 				<Logo logo={ap.logo} size="h-12 w-12" />
 			</div>
-			<p className="mt-4 text-neutral-700 dark:text-neutral-300">A 5 out of 5 in each of:</p>
+			<p className="mt-4 text-neutral-700 dark:text-neutral-300">5 out of 5 in each of:</p>
 			<div className="mt-3 flex flex-wrap gap-2">
 				{ap.subjects.map((s) => (
 					<Chip key={s}>{s}</Chip>
