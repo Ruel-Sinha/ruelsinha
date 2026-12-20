@@ -92,7 +92,7 @@ export default function About({ id }) {
 // For the preview only: try either demo at the top of the page. The site itself gets one (HERO_DEMO in data.js).
 function HeroSwitch({ demo }) {
 	return (
-		<div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-2 border-dashed border-amber-500/70 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-400/10 dark:text-amber-100">
+		<div data-draft className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-2 border-dashed border-amber-500/70 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-400/10 dark:text-amber-100">
 			<span className="text-xs font-bold uppercase tracking-wide">Draft</span>
 			<span className="flex gap-1">
 				{HERO_DEMOS.map(([id, label]) => (

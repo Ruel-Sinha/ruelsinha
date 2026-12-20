@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { IN_BROWSER } from '../browser';
+import { SHOW_DRAFTS } from '../data';
 import Background from './Background';
+import DraftSwitch from './DraftSwitch';
 import Footer from './Footer';
 import Header from './Header';
 
@@ -29,6 +31,8 @@ export default function Page({ page = 'home', active, children }) {
 			/>
 			<main className="pt-16">{children}</main>
 			<Footer />
+			{/* Not in the copy for readers without JavaScript: there it could do nothing. */}
+			{SHOW_DRAFTS && IN_BROWSER && <DraftSwitch />}
 		</MotionConfig>
 	);
 }

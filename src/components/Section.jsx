@@ -70,7 +70,7 @@ export function Logo({ logo, icon: Icon, size = 'h-14 w-14' }) {
 export function Draft({ children, className = 'mt-4' }) {
 	if (!SHOW_DRAFTS || !children) return null;
 	return (
-		<p className={`border-2 border-dashed border-amber-500/70 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-950 dark:bg-amber-400/10 dark:text-amber-100 ${className}`}>
+		<p data-draft className={`border-2 border-dashed border-amber-500/70 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-950 dark:bg-amber-400/10 dark:text-amber-100 ${className}`}>
 			<span className="mr-2 text-xs font-bold uppercase tracking-wide">Draft</span>
 			{children}
 		</p>
