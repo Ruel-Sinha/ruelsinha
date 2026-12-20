@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IN_BROWSER } from '../../browser';
 
-// What the project demos share: their colours, and a clock that only runs while a demo is on screen and not paused.
+// What the project demos share: their colours, whose turn it is to move, and a clock that only runs during that turn.
 // The frame around each demo is in Frame.jsx.
 
 export const PANEL = 'bg-white/60 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:ring-white/10';
@@ -44,16 +44,94 @@ export function palette() {
 export const FONT = 'ui-sans-serif, system-ui, sans-serif';
 export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
+// Only one demo moves at a time: of the demos on screen, the one nearest the middle of the screen.
+// A demo the reader touches takes the turn, and keeps it for as long as it stays on screen.
+const waiting = new Set(); // every demo on the page: { el, onTurn, onScreen }
+let moving = null; // the one whose turn it is
+let touched = null;
+let asked = 0;
+
+function chooseOne() {
+	asked = 0;
+	if (touched && !touched.onScreen) touched = null;
+	let best = touched;
+	if (!best) {
+		const middle = window.innerHeight / 2;
+		let nearest = Infinity;
+		for (const demo of waiting) {
+			if (!demo.onScreen) continue;
+			const box = demo.el.getBoundingClientRect();
+			// The one already moving keeps its turn until another is clearly nearer, so two never swap back and forth.
+			const gap = Math.abs((box.top + box.bottom) / 2 - middle) - (demo === moving ? 60 : 0);
+			if (gap < nearest) [best, nearest] = [demo, gap];
+		}
+	}
+	if (best === moving) return;
+	const old = moving;
+	moving = best;
+	old?.onTurn(false);
+	best?.onTurn(true);
+}
+
+// At most once a frame, however many scroll events arrive.
+const ask = () => {
+	asked ||= requestAnimationFrame(chooseOne);
+};
+
+// Joins the demos that take turns. `el` is the part that moves; `onTurn(true)` is called when its turn starts
+// and `onTurn(false)` when it ends. Returns a function that leaves again.
+export function takeTurns(el, onTurn) {
+	const demo = { el, onTurn, onScreen: false };
+	if (!waiting.size) {
+		window.addEventListener('scroll', ask, { passive: true });
+		window.addEventListener('resize', ask);
+	}
+	waiting.add(demo);
+	const seen = new IntersectionObserver(([entry]) => {
+		demo.onScreen = entry.isIntersecting;
+		ask();
+	});
+	seen.observe(el);
+	const frame = el.closest('figure') ?? el;
+	const touch = () => {
+		touched = demo;
+		ask();
+	};
+	frame.addEventListener('pointerdown', touch);
+
+	return () => {
+		seen.disconnect();
+		frame.removeEventListener('pointerdown', touch);
+		waiting.delete(demo);
+		if (touched === demo) touched = null;
+		if (moving === demo) moving = null;
+		if (!waiting.size) {
+			window.removeEventListener('scroll', ask);
+			window.removeEventListener('resize', ask);
+		}
+		ask();
+	};
+}
+
+// For a demo that is not a canvas: true while it is this element's turn to move.
+export function useTurn(ref) {
+	const [turn, setTurn] = useState(false);
+	useEffect(() => takeTurns(ref.current, setTurn), [ref]);
+	return turn;
+}
+
 // Sizes a canvas to its box (sharp on high-density screens) and calls `draw(ctx, width, height, seconds)`
-// about `fps` times a second while the demo is on screen, the tab is showing and it is not paused.
+// about `fps` times a second while it is the demo's turn (see above), the tab is showing and it is not paused.
 // `seconds` only counts running time, so a paused demo carries on from where it stopped.
 // People who ask their system for less motion start paused, on a still first frame.
 // Returns { paused, toggle, setPaused, redraw }.
 export function useDemo(canvasRef, draw, { fps = 30 } = {}) {
 	const [paused, setPaused] = useState(() => IN_BROWSER && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 	const drawRef = useRef(draw);
+	const pausedRef = useRef(paused);
 	const clock = useRef(0);
 	const redrawRef = useRef(() => {});
+	const updateRef = useRef(() => {});
 
 	useEffect(() => {
 		drawRef.current = draw;
@@ -66,7 +144,7 @@ export function useDemo(canvasRef, draw, { fps = 30 } = {}) {
 		let height = 0;
 		let frame = 0;
 		let last = 0;
-		let onScreen = false;
+		let turn = false;
 
 		const paint = () => {
 			if (width && height) drawRef.current(ctx, width, height, clock.current);
@@ -94,19 +172,19 @@ export function useDemo(canvasRef, draw, { fps = 30 } = {}) {
 		const update = () => {
 			cancelAnimationFrame(frame);
 			frame = 0;
-			if (onScreen && !paused && !document.hidden) {
+			if (turn && !pausedRef.current && !document.hidden) {
 				last = performance.now();
 				frame = requestAnimationFrame(loop);
 			}
 		};
+		updateRef.current = update;
 
 		const sizes = new ResizeObserver(resize);
 		sizes.observe(canvas);
-		const seen = new IntersectionObserver(([entry]) => {
-			onScreen = entry.isIntersecting;
+		const leave = takeTurns(canvas, (mine) => {
+			turn = mine;
 			update();
 		});
-		seen.observe(canvas);
 		// Repaint when the theme changes, since a paused demo would keep the old colours.
 		const theme = new MutationObserver(paint);
 		theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -116,11 +194,17 @@ export function useDemo(canvasRef, draw, { fps = 30 } = {}) {
 		return () => {
 			cancelAnimationFrame(frame);
 			sizes.disconnect();
-			seen.disconnect();
+			leave();
 			theme.disconnect();
 			document.removeEventListener('visibilitychange', update);
 		};
-	}, [canvasRef, fps, paused]);
+	}, [canvasRef, fps]);
+
+	// Pausing and playing start and stop the loop without giving up the turn.
+	useEffect(() => {
+		pausedRef.current = paused;
+		updateRef.current();
+	}, [paused]);
 
 	return { paused, toggle: () => setPaused((p) => !p), setPaused, redraw: () => redrawRef.current() };
 }
