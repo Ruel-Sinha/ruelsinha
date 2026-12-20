@@ -278,10 +278,11 @@ export default function Microgrid() {
 			}
 			caption={<span className="block min-h-[5.2em]">{caption}</span>}
 			note={
-				<>
-					<Key className="bg-sky-700 dark:bg-sky-300" /> lecture halls <Key className="ml-2 bg-emerald-600 dark:bg-emerald-300" /> other buildings{' '}
-					<Key className="ml-2 border border-dashed border-amber-700 dark:border-amber-400" /> my forecast
-				</>
+				<span className="flex flex-wrap gap-x-3 gap-y-0.5">
+					<Key className="bg-sky-700 dark:bg-sky-300">lecture halls</Key>
+					<Key className="bg-emerald-600 dark:bg-emerald-300">other buildings</Key>
+					<Key className="border border-dashed border-amber-700 dark:border-amber-400">my forecast</Key>
+				</span>
 			}
 		>
 			<canvas ref={canvasRef} role="img" aria-label="A day of electricity demand, hour by hour, with each hour's forecast and the battery charging towards its target" className="block aspect-[4/3] w-full" />
@@ -294,6 +295,12 @@ export default function Microgrid() {
 	);
 }
 
-function Key({ className }) {
-	return <span className={`inline-block h-2.5 w-2.5 align-baseline ${className}`} />;
+// One entry of the key under the chart: a swatch and its name, kept on one line.
+function Key({ className, children }) {
+	return (
+		<span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+			<span className={`h-2.5 w-2.5 ${className}`} />
+			{children}
+		</span>
+	);
 }

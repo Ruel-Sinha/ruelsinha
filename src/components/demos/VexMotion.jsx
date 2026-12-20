@@ -221,9 +221,10 @@ function drawHeading(ctx, width, height, time, p) {
 	ctx.fillText('turn, drive, turn', labelX, fy + 58);
 	ctx.fillStyle = turn2 >= 1 ? p.green : p.muted;
 	ctx.fillText(turn2 >= 1 ? 'there' : turn1 < 1 ? 'turning' : drive < 1 ? 'driving' : 'turning', labelX, fy + 74);
-	ctx.textAlign = 'center';
+	// Ends over the arrow's tip, so on a narrow drawing it stays clear of the words beside the field.
+	ctx.textAlign = 'right';
 	ctx.fillStyle = p.green;
-	ctx.fillText('target and heading', goal[0] + size * 0.5, goal[1] - size * 0.85);
+	ctx.fillText('target and heading', goal[0] + size * 1.75, goal[1] - size * 0.85);
 }
 
 export default function VexMotion() {

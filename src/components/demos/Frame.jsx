@@ -8,11 +8,16 @@ const ICON_BUTTON =
 
 // The frame: a label and a pause button above the demo, and a caption below that says what it shows.
 // `controls` are extra buttons beside the pause button; `note` is small print under the caption.
+// A label written "name · detail" drops the detail in a narrow frame, so the top row stays on one line.
 export default function DemoFrame({ label, paused, onToggle, controls, caption, note, className = '', children }) {
+	const [name, detail] = label.split(' · ');
 	return (
-		<figure className={`min-w-0 ${PANEL} ${className}`}>
+		<figure className={`@container min-w-0 ${PANEL} ${className}`}>
 			<div className="flex min-h-9 items-center justify-between gap-3 border-b border-neutral-900/5 py-1 pl-3 pr-1.5 dark:border-white/10">
-				<p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">{label}</p>
+				<p className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+					{name}
+					{detail && <span className="hidden @[21rem]:inline"> · {detail}</span>}
+				</p>
 				<div className="flex shrink-0 items-center gap-0.5">
 					{controls}
 					{onToggle && (
