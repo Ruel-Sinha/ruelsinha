@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createDotSnake } from '../dotSnake';
 
-const SPACING = 30; // px between dots
+const SPACING = 36; // px between dots
 const FPS = 30;
 const FADE = 7 * SPACING; // px past the highlighted area where its green fades to the normal colour
 
@@ -14,7 +14,7 @@ const FADE = 7 * SPACING; // px past the highlighted area where its green fades 
 // and a snake wanders along the dots inside the element marked `data-dot-snake` (see dotSnake.js). It glows while that element has `data-glow`.
 const NOTE_FROM = 0.45; // brightness (0 to 1) at which a note dot starts to grow
 const NOTE_SIZE = 5; // px: the note head's width at full brightness
-const NOTES_NEAR_MUSIC = 7; // about one dot in this many is a note dot once the Music section is on screen
+const NOTES_NEAR_MUSIC = 4; // about one dot in this many is a note dot once the Music section is on screen
 
 // The same choice for a dot on every visit and every frame: a number from 0 to 1 from its column and row.
 const pick = (col, row) => {
@@ -52,7 +52,7 @@ function drawNote(ctx, x, y, size, kind) {
 	ctx.stroke();
 }
 
-export default function Background({ theme, notes = 26 }) {
+export default function Background({ theme, notes = 9 }) {
 	const canvasRef = useRef(null);
 	const snakeRef = useRef(null);
 
