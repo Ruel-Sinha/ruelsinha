@@ -102,7 +102,7 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, links, text
 	// The cube's demo may be playing at the top of the page. Then its card shows the real cube and points up to the demo.
 	const atTheTop = demo === 'cube' && heroDemo === 'cube';
 	const photoRight = photo && (robot || atTheTop);
-	const visual = photoRight ? <Photo {...photo} /> : <Demo demo={demo} />;
+	const visual = photoRight ? <Photo {...photo} /> : <Demo demo={demo} benchmark={benchmark} />;
 	// What "How it works" holds: words (and anything that reads like words) on the left, pictures on the right.
 	const words = [
 		how?.map((t) => <p key={t}>{t}</p>),
@@ -191,8 +191,8 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, links, text
 	);
 }
 
-function Demo({ demo }) {
-	if (demo === 'heat') return <HeatDiffusion />;
+function Demo({ demo, benchmark }) {
+	if (demo === 'heat') return <HeatDiffusion benchmark={benchmark} />;
 	if (demo === 'microgrid') return <Microgrid />;
 	if (demo === 'snake') return <SnakeLive />;
 	if (demo === 'cube') return <LedCube />;
@@ -220,12 +220,8 @@ function Photo({ src, alt, caption, width, height, light }) {
 	);
 }
 
-// The benchmark result, first on its card. The times are the evaluator's, not the browser's.
+// The benchmark result, first on its card: the reference's time over Ruel's. The two times are bars in the demo's frame.
 function Benchmark({ reference, mine, source }) {
-	const rows = [
-		['Reference', reference, `about ${Math.round(reference)} ms`, 'bg-neutral-400/70 dark:bg-neutral-500/70'],
-		['Mine', mine, `${mine.toFixed(1)} ms`, 'bg-linear-to-r from-sky-500 to-emerald-500'],
-	];
 	return (
 		<div className="mb-4">
 			<p className="flex flex-wrap items-baseline gap-x-2">
@@ -234,18 +230,7 @@ function Benchmark({ reference, mine, source }) {
 				</span>
 				<span className="font-semibold">faster than the reference</span>
 			</p>
-			<div className="mt-2 max-w-md space-y-1.5">
-				{rows.map(([label, ms, shown, colour]) => (
-					<div key={label} className="grid grid-cols-[4.75rem_1fr] items-center gap-2 text-sm">
-						<span>{label}</span>
-						<span className="flex items-center gap-2">
-							<span className={`h-3 ${colour}`} style={{ width: `${(ms / reference) * 62}%` }} />
-							<span className="whitespace-nowrap font-semibold tabular-nums">{shown}</span>
-						</span>
-					</div>
-				))}
-			</div>
-			<p className={`mt-2 text-xs leading-relaxed ${MUTED}`}>
+			<p className={`mt-1 text-xs leading-relaxed ${MUTED}`}>
 				Run time measured by the UWHPC evaluator on the <ExternalLink href={source}>pull request</ExternalLink>, not in your browser.
 			</p>
 		</div>

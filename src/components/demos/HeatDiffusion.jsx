@@ -13,6 +13,7 @@ const ROWS = 64;
 const STEPS = 4; // stencil passes per drawn frame
 const THREADS = 4; // bands drawn, when thread allocation is shown
 const AUTO = 3.2; // seconds between heat spots when nobody is adding any
+const TURN = 7; // seconds each half of the story is shown: the stencil, then how the rows are shared between threads
 
 // Colour stops for a temperature from 0 (cold, see-through) to 1: [at, r, g, b, alpha].
 const STOPS = {
@@ -83,14 +84,22 @@ function createPlate() {
 	return { step, heat, cells: () => old };
 }
 
-export default function HeatDiffusion() {
+// `benchmark` is { reference, mine } in ms, as timed by the evaluator: shown under the plate, apart from the live picture.
+export default function HeatDiffusion({ benchmark }) {
 	const canvasRef = useRef(null);
 	const sim = useRef(null);
+	const story = useRef(true); // the two halves take turns until the button is pressed
 	const [bands, setBands] = useState(false);
 
 	const { paused, toggle, redraw } = useDemo(canvasRef, (ctx, width, height, t) => {
 		const s = (sim.current ??= { plate: createPlate(), image: null, buffer: null, luts: {}, last: -1, nextSpot: 0, touched: -10 });
 		const p = palette();
+
+		// The story: the plate alone, then the threads' bands over it, and round again.
+		if (story.current) {
+			const showBands = Math.floor(t / TURN) % 2 === 1;
+			setBands((old) => (old === showBands ? old : showBands));
+		}
 
 		if (t !== s.last) {
 			// Keep it alive with a new spot now and then, unless someone is adding their own.
@@ -164,11 +173,23 @@ export default function HeatDiffusion() {
 			paused={paused}
 			onToggle={toggle}
 			controls={
-				<DemoButton pressed={bands} onClick={() => setBands(!bands)}>
+				<DemoButton
+					pressed={bands}
+					onClick={() => {
+						story.current = false;
+						setBands(!bands);
+					}}
+				>
 					Thread allocation
 				</DemoButton>
 			}
-			caption="Heat spreads and fades as each cell averages with its four neighbours. Click or drag to add heat."
+			caption={
+				<span className="block min-h-[4.2em]">
+					{bands
+						? 'On the benchmark, OpenMP gives each thread its own band of rows. Your browser runs them all on one.'
+						: 'Each step, every cell becomes the average of itself and its four neighbours. Click or drag to add heat.'}
+				</span>
+			}
 		>
 			<canvas
 				ref={canvasRef}
@@ -178,7 +199,32 @@ export default function HeatDiffusion() {
 				onPointerMove={warm}
 				className="block aspect-[2/1] w-full cursor-crosshair touch-pan-y"
 			/>
+			{benchmark && <Timings {...benchmark} />}
 		</DemoFrame>
+	);
+}
+
+// The benchmark's two run times as bars. They are the evaluator's measurements, not the picture above.
+function Timings({ reference, mine }) {
+	const rows = [
+		['Reference', reference, `about ${Math.round(reference)} ms`, 'bg-neutral-400/70 dark:bg-neutral-500/70'],
+		['Mine', mine, `${mine.toFixed(1)} ms`, 'bg-linear-to-r from-sky-500 to-emerald-500'],
+	];
+	return (
+		<div className="border-t border-neutral-900/5 px-3 py-2.5 dark:border-white/10">
+			<p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Benchmark run time, measured by the evaluator</p>
+			<div className="mt-1.5 space-y-1">
+				{rows.map(([label, ms, shown, colour]) => (
+					<div key={label} className="grid grid-cols-[4.5rem_1fr] items-center gap-2 text-xs">
+						<span>{label}</span>
+						<span className="flex items-center gap-2">
+							<span className={`h-2.5 ${colour}`} style={{ width: `${(ms / reference) * 62}%` }} />
+							<span className="whitespace-nowrap font-semibold tabular-nums">{shown}</span>
+						</span>
+					</div>
+				))}
+			</div>
+		</div>
 	);
 }
 
