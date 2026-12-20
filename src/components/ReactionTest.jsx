@@ -34,10 +34,37 @@ const DOTS = (() => {
 		});
 })();
 
+// The chart builds up once, the first time most of it is on screen: the students' dots from left to right, then the mean.
+// (At once for people who ask for less motion. Readers without JavaScript get the finished chart: see index.css.)
 function Results() {
+	const ref = useRef(null);
+	const [shown, setShown] = useState(false);
+	const [still, setStill] = useState(false);
+
+	useEffect(() => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			setStill(true);
+			setShown(true);
+			return undefined;
+		}
+		const seen = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				setShown(true);
+				seen.disconnect();
+			},
+			{ threshold: 0.6 },
+		);
+		seen.observe(ref.current);
+		return () => seen.disconnect();
+	}, []);
+
+	// Fades a part in, `after` seconds from the start.
+	const appear = (after) => ({ opacity: shown ? 1 : 0, transition: still ? 'none' : `opacity 0.35s ease-out ${after}s` });
 	const label = 'fill-neutral-600 text-[10px] dark:fill-neutral-400';
 	return (
 		<svg
+			ref={ref}
 			viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
 			role="img"
 			aria-label={`Dot plot of how much each of the ${CHANGES.length} students' reaction time changed from the morning to the afternoon. ${SLOWER} were slower in the afternoon. The mean change is ${MEAN.toFixed(1)} milliseconds slower.`}
@@ -48,13 +75,15 @@ function Results() {
 			<text x={x(0) - 4} y={18} textAnchor="end" className={label}>
 				no change
 			</text>
-			<line x1={x(MEAN)} y1={22} x2={x(MEAN)} y2={AXIS} strokeWidth="1.5" className="stroke-emerald-600 dark:stroke-emerald-300" />
-			<text x={x(MEAN) + 4} y={18} className="fill-emerald-700 text-[10px] font-semibold dark:fill-emerald-300">
-				mean: {MEAN.toFixed(1)} ms slower
-			</text>
+			<g style={appear(0.5 + DOTS.length * 0.05)}>
+				<line x1={x(MEAN)} y1={22} x2={x(MEAN)} y2={AXIS} strokeWidth="1.5" className="stroke-emerald-600 dark:stroke-emerald-300" />
+				<text x={x(MEAN) + 4} y={18} className="fill-emerald-700 text-[10px] font-semibold dark:fill-emerald-300">
+					mean: {MEAN.toFixed(1)} ms slower
+				</text>
+			</g>
 
 			{DOTS.map(({ key, slower, cx, cy }) => (
-				<circle key={key} cx={cx} cy={cy} r="4.5" className={slower ? 'fill-sky-600 dark:fill-sky-300' : 'fill-neutral-400 dark:fill-neutral-500'} />
+				<circle key={key} cx={cx} cy={cy} r="4.5" style={appear(0.3 + key * 0.05)} className={slower ? 'fill-sky-600 dark:fill-sky-300' : 'fill-neutral-400 dark:fill-neutral-500'} />
 			))}
 
 			{/* The axis: the afternoon time minus the morning time. */}
