@@ -1,23 +1,22 @@
-import { ArrowUp, ArrowUpRight, Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowUp, ArrowUpRight, ChevronDown, Play } from 'lucide-react';
+import { LED_FRAMES, FRAME_MS } from '../ledFrames';
 import { PROJECTS, STUDIO } from '../data';
 import { useHeroDemo } from '../heroDemo';
 import BattleRobot from './demos/BattleRobot';
 import DemoFrame from './demos/Frame';
-import { PANEL } from './demos/shared';
 import HeatDiffusion, { Stencil } from './demos/HeatDiffusion';
 import LedCube from './demos/LedCube';
 import Microgrid from './demos/Microgrid';
+import { PANEL } from './demos/shared';
 import SnakeLive from './demos/SnakeLive';
 import ReactionTest from './ReactionTest';
 import Section, { CARD, Chip, Draft, ExternalLink, Logo, MUTED } from './Section';
 import SectionLink from './SectionLink';
-import TrajectoryPlot from './Trajectory';
+import TrajectoryPlot, { Solutions } from './Trajectory';
 
 const LINK_BUTTON =
 	'inline-flex items-center gap-1.5 border-2 border-sky-700/25 px-3 py-1 text-sm font-semibold text-sky-800 transition-colors hover:border-sky-700/50 hover:bg-sky-500/10 dark:border-sky-300/25 dark:text-sky-200 dark:hover:border-sky-300/50';
-
-// Demos that go beside the text (they are about square); the others go under it, across the card.
-const BESIDE = ['snake', 'cube', 'trajectory'];
 
 export default function Projects({ id, title }) {
 	const main = PROJECTS.filter((p) => !p.studio && !p.last);
@@ -26,6 +25,7 @@ export default function Projects({ id, title }) {
 
 	return (
 		<Section id={id} title={title}>
+			<Jump />
 			<Cards projects={main} />
 
 			{/* The Studio: the older projects, in one tinted box. */}
@@ -42,89 +42,104 @@ export default function Projects({ id, title }) {
 	);
 }
 
+// A strip of links to the projects. It stays under the header while the section is being read.
+function Jump() {
+	return (
+		<nav
+			aria-label="Projects"
+			className="sticky top-[3.6rem] z-20 -mx-4 mb-6 flex gap-1 overflow-x-auto border-y border-neutral-900/10 bg-white/80 px-4 py-1.5 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/75"
+		>
+			{PROJECTS.filter((p) => p.short).map(({ id, short }) => (
+				<SectionLink key={id} id={id} className="shrink-0 px-2.5 py-1 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-900/5 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white">
+					{short}
+				</SectionLink>
+			))}
+		</nav>
+	);
+}
+
 function Cards({ projects }) {
 	return (
-		<div className="grid gap-6 md:grid-cols-2">
+		<div className="grid gap-6">
 			{projects.map((p) => (
-				<Project key={p.title} {...p} />
+				<Project key={p.id} {...p} />
 			))}
 		</div>
 	);
 }
 
-// A card: the heading, the text and, for most projects, a live demo.
-// Small cards share a row. The others span it, with the demo beside the text or under it (see BESIDE).
-function Project({ title, context, tags, date, icon, small, demo, link, text, mine, benchmark, draft }) {
+// A card: on the left the heading, what it is and the result; on the right a demo or a photo.
+// The longer explanation is folded away under "How it works".
+function Project({ id, title, context, tags, date, icon, demo, link, text, mine, benchmark, photo, figure, how, was, draft }) {
 	const heroDemo = useHeroDemo();
-	const beside = BESIDE.includes(demo);
-	const under = demo && !beside;
-
-	const heading = (
-		<div>
-			<div className="flex items-start justify-between gap-4">
-				<Logo icon={icon} size="h-12 w-12" />
-				<span className={`text-sm ${MUTED}`}>{date}</span>
-			</div>
-			<h3 className={`mt-4 font-semibold ${small ? 'text-lg' : 'text-2xl'}`}>{title}</h3>
-			{context && <p className="text-neutral-600 dark:text-neutral-400">{context}</p>}
-			{/* Tags on the left, the link (if any) on the right. */}
-			<div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-				<div className="flex flex-wrap gap-2">
-					{tags.map((t) => (
-						<Chip key={t}>{t}</Chip>
-					))}
-				</div>
-				{link && <ProjectLink {...link} />}
-			</div>
-		</div>
-	);
-
-	const body = (
-		<div>
-			<div className="space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300">
-				{text.map((t) => (
-					<p key={t}>{t}</p>
-				))}
-			</div>
-			{demo === 'trajectory' && <Equation />}
-			{mine && <Mine mine={mine} />}
-			<Draft>{draft}</Draft>
-		</div>
-	);
-
 	// The demo that is playing at the top of the page is not played twice: its card points up to it.
 	const view = demo === heroDemo ? <AtTheTop demo={demo} /> : <Demo demo={demo} />;
-
-	if (small) {
-		return (
-			<article className={`flex flex-col gap-4 p-6 ${CARD}`}>
-				{heading}
-				{body}
-				{under && <div className="mt-auto pt-1">{view}</div>}
-			</article>
-		);
-	}
+	// The battle robot's photo is its main picture; its drawing is the detail.
+	const robot = demo === 'robot';
+	// A photo also takes the right-hand side when the card's demo is playing at the top of the page.
+	const photoRight = photo && (robot || demo === heroDemo);
+	const right = photoRight ? <Photo {...photo} /> : view;
+	const folded = how || figure || demo === 'trajectory' || robot;
+	// Where the card's text replaced Ruel's own lines, the Draft note shows them, so he can put them back.
+	const rewritten = was && `The text above is new: shorter, with the result first. Your lines were: ${was.map((line) => `“${line}”`).join(' ')} Put any back, or rewrite it in your own words.`;
 
 	return (
-		<article className={`p-6 md:col-span-2 md:p-8 ${CARD}`}>
-			{beside ? (
-				<div className="grid items-start gap-6 md:grid-cols-2 md:gap-8">
-					<div className="space-y-4">
-						{heading}
-						{body}
+		<article id={id} className={`scroll-mt-32 p-6 md:p-8 ${CARD}`}>
+			<div className={right ? 'grid items-start gap-6 md:grid-cols-2 md:gap-8' : ''}>
+				<div className="min-w-0">
+					<div className="flex items-start justify-between gap-4">
+						<Logo icon={icon} size="h-12 w-12" />
+						<span className={`text-sm ${MUTED}`}>{date}</span>
 					</div>
-					{view}
-				</div>
-			) : (
-				<>
-					<div className="grid gap-4 md:grid-cols-[2fr_3fr] md:gap-8">
-						{heading}
-						{body}
+					<h3 className="mt-4 text-2xl font-semibold">{title}</h3>
+					{context && <p className="text-neutral-600 dark:text-neutral-400">{context}</p>}
+					{/* Tags on the left, the link (if any) on the right. */}
+					<div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+						<div className="flex flex-wrap gap-2">
+							{tags.map((t) => (
+								<Chip key={t}>{t}</Chip>
+							))}
+						</div>
+						{link && <ProjectLink {...link} />}
 					</div>
+
 					{benchmark && <Benchmark {...benchmark} />}
-					{under && <div className="mt-6">{view}</div>}
-				</>
-			)}
+					<div className="mt-4 space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300">
+						{text.map((t) => (
+							<p key={t}>{t}</p>
+						))}
+					</div>
+					{mine && <Mine mine={mine} />}
+					{photo && !photoRight && <Photo {...photo} className="mt-5" />}
+					{photoRight && !robot && <div className="mt-5">{view}</div>}
+
+					{folded && (
+						<Fold>
+							{how?.map((t) => (
+								<p key={t}>{t}</p>
+							))}
+							{demo === 'heat' && <Stencil />}
+							{demo === 'cube' && <TableRow />}
+							{demo === 'trajectory' && (
+								<>
+									<Equation />
+									<Solutions />
+								</>
+							)}
+							{figure && <Photo src={figure.src} alt={figure.caption} caption={figure.caption} light />}
+							{robot && view}
+						</Fold>
+					)}
+
+					{(draft || rewritten) && (
+						<Draft>
+							{draft}
+							{rewritten && <span className={draft ? 'mt-2 block' : ''}>{rewritten}</span>}
+						</Draft>
+					)}
+				</div>
+				{right}
+			</div>
 		</article>
 	);
 }
@@ -138,7 +153,7 @@ function Demo({ demo }) {
 	if (demo === 'reaction') return <ReactionTest />;
 	if (demo === 'trajectory') {
 		return (
-			<DemoFrame label="Spinning ball · both models" caption="The solid line is the model with drag and spin, with the three forces on the ball. The dashed line is the plain parabola.">
+			<DemoFrame label="Spinning ball · model against data" caption="The model with drag and spin runs through the tracked points. The plain parabola does not.">
 				<div className="px-4 py-5">
 					<TrajectoryPlot />
 				</div>
@@ -187,39 +202,83 @@ function Mine({ mine }) {
 	);
 }
 
-// The benchmark result beside the stencil it timed. The times are the evaluator's, not the browser's.
+// The longer explanation, shut until asked for. A <details> element opens without any script.
+function Fold({ children }) {
+	return (
+		<details className="group/how mt-5 border-t border-neutral-900/10 pt-3 dark:border-white/10">
+			<summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-sky-800 dark:text-sky-200 [&::-webkit-details-marker]:hidden">
+				How it works
+				<ChevronDown className="h-4 w-4 transition-transform group-open/how:rotate-180" />
+			</summary>
+			<div className="mt-3 space-y-4 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{children}</div>
+		</details>
+	);
+}
+
+// A photograph (or the paper's figure) with a caption. `light` gives it a white ground, for a figure made on white.
+function Photo({ src, alt, caption, light, className = '' }) {
+	return (
+		<figure className={`min-w-0 ${PANEL} ${className}`}>
+			<img src={src} alt={alt} loading="lazy" className={`block w-full ${light ? 'bg-white' : ''}`} />
+			<figcaption className="border-t border-neutral-900/5 px-3 py-2 text-sm text-neutral-700 dark:border-white/10 dark:text-neutral-300">{caption}</figcaption>
+		</figure>
+	);
+}
+
+// The benchmark result, first on its card. The times are the evaluator's, not the browser's.
 function Benchmark({ reference, mine, source }) {
 	const rows = [
 		['Reference', reference, `about ${Math.round(reference)} ms`, 'bg-neutral-400/70 dark:bg-neutral-500/70'],
-		['My submission', mine, `${mine.toFixed(1)} ms`, 'bg-linear-to-r from-sky-500 to-emerald-500'],
+		['Mine', mine, `${mine.toFixed(1)} ms`, 'bg-linear-to-r from-sky-500 to-emerald-500'],
 	];
 	return (
-		<div className={`mt-6 grid items-center gap-x-8 gap-y-5 p-4 sm:grid-cols-[auto_1fr] sm:p-5 ${PANEL}`}>
-			<div className="flex items-center gap-4">
-				<Stencil />
-				<p className="max-w-44 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-					The stencil: each new cell is 4⁄8 of itself plus 1⁄8 of each neighbour.
-				</p>
+		<div className={`mt-5 p-4 ${PANEL}`}>
+			<p className="flex items-baseline gap-2">
+				<span className="bg-linear-to-r from-sky-600 to-emerald-600 bg-clip-text text-4xl font-bold tracking-tight text-transparent dark:from-sky-300 dark:to-emerald-300">
+					{(reference / mine).toFixed(2)}×
+				</span>
+				<span className="font-semibold">faster than the reference</span>
+			</p>
+			<div className="mt-3 space-y-1.5">
+				{rows.map(([label, ms, shown, colour]) => (
+					<div key={label} className="grid grid-cols-[4.75rem_1fr] items-center gap-2 text-sm">
+						<span>{label}</span>
+						<span className="flex items-center gap-2">
+							<span className={`h-3 ${colour}`} style={{ width: `${(ms / reference) * 62}%` }} />
+							<span className="whitespace-nowrap font-semibold tabular-nums">{shown}</span>
+						</span>
+					</div>
+				))}
 			</div>
-			<div>
-				<p className={`text-[11px] font-semibold uppercase tracking-wider ${MUTED}`}>Run time on the UWHPC evaluator</p>
-				<div className="mt-2 space-y-2">
-					{rows.map(([label, ms, shown, colour]) => (
-						<div key={label} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 text-sm">
-							<span>{label}</span>
-							<span className="flex items-center gap-2">
-								<span className={`h-3 ${colour}`} style={{ width: `${(ms / reference) * 70}%` }} />
-								<span className="whitespace-nowrap font-semibold tabular-nums">{shown}</span>
-							</span>
-						</div>
-					))}
-				</div>
-				<p className={`mt-3 text-xs leading-relaxed ${MUTED}`}>
-					{(reference / mine).toFixed(1)}× faster than the reference. Measured by the UWHPC evaluator on the{' '}
-					<ExternalLink href={source}>pull request</ExternalLink>, not in your browser.
-				</p>
-			</div>
+			<p className={`mt-3 text-xs leading-relaxed ${MUTED}`}>
+				Run time measured by the UWHPC evaluator on the <ExternalLink href={source}>pull request</ExternalLink>, not in your browser.
+			</p>
 		</div>
+	);
+}
+
+// The pattern table row the cube is playing now, written as the sketch writes it.
+function TableRow() {
+	const [index, setIndex] = useState(0);
+	useEffect(() => {
+		const id = setInterval(() => setIndex((i) => (i + 1) % LED_FRAMES.length), FRAME_MS * 5);
+		return () => clearInterval(id);
+	}, []);
+	const rows = [...LED_FRAMES[index]].map((hex) => `B${parseInt(hex, 16).toString(2).padStart(4, '0')}`);
+	return (
+		<p className={`flex flex-wrap gap-x-3 gap-y-0.5 px-3 py-2 font-mono text-[11px] leading-relaxed text-neutral-400 dark:text-neutral-500 ${PANEL}`}>
+			{[0, 1, 2, 3].map((plane) => (
+				<span key={plane} className="whitespace-nowrap">
+					{rows.slice(plane * 4, plane * 4 + 4).map((row, k) => (
+						<span key={k} className={row === 'B0000' ? '' : 'font-bold text-sky-700 dark:text-sky-300'}>
+							{row},
+						</span>
+					))}
+				</span>
+			))}
+			<span>4,</span>
+			<span className="basis-full font-sans text-neutral-500 dark:text-neutral-400">frame {index + 1} of {LED_FRAMES.length}</span>
+		</p>
 	);
 }
 
@@ -256,7 +315,7 @@ function Equation() {
 	);
 
 	return (
-		<div className={`mt-4 space-y-3 overflow-x-auto bg-white/60 px-4 py-3 text-lg text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10`}>
+		<div className={`space-y-3 overflow-x-auto bg-white/60 px-4 py-3 text-base text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10`}>
 			<math display="block">
 				<mi>m</mi>
 				{second('x')}
