@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { FileText, Menu, Moon, Sun, X } from 'lucide-react';
 import { LINKS } from '../data';
 import { TABS } from '../sections';
 import SectionLink from './SectionLink';
@@ -11,6 +11,10 @@ const tabClass = (current) =>
 	`shrink-0 px-3 py-1.5 font-medium transition-colors ${
 		current ? 'bg-neutral-900/10 text-neutral-900 dark:bg-white/15 dark:text-white' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
 	}`;
+
+// The resume is not a section, so it looks like a button, not a tab.
+const RESUME =
+	'ml-1 inline-flex shrink-0 items-center gap-1.5 border-2 border-sky-700/40 px-3 py-1 font-semibold text-sky-800 transition-colors hover:bg-sky-500/10 dark:border-sky-300/40 dark:text-sky-200';
 
 // A tab: a group of the main page's sections, the Music page (/music/), or the resume.
 // On the main page section tabs scroll; on the other pages they go back to the main page.
@@ -70,7 +74,8 @@ export default function Header({ page, active, theme, toggleTheme }) {
 						className={`flex w-max shrink-0 items-center gap-1 ${collapsed ? 'invisible absolute right-0' : ''}`}
 					>
 						{tabs.map(({ id, label, href, current }) => (
-							<TabLink key={id} id={id} href={href} page={page} aria-current={current ? 'location' : undefined} className={tabClass(current)}>
+							<TabLink key={id} id={id} href={href} page={page} aria-current={current ? 'location' : undefined} className={href ? RESUME : tabClass(current)}>
+								{href && <FileText className="h-4 w-4" />}
 								{label}
 							</TabLink>
 						))}
@@ -131,7 +136,8 @@ function Sidebar({ tabs, page, close }) {
 					<X className="h-5 w-5" />
 				</button>
 				{tabs.map(({ id, label, href, current }) => (
-					<TabLink key={id} id={id} href={href} page={page} onClick={close} aria-current={current ? 'location' : undefined} className={`text-lg ${tabClass(current)}`}>
+					<TabLink key={id} id={id} href={href} page={page} onClick={close} aria-current={current ? 'location' : undefined} className={`text-lg ${href ? `${RESUME} ml-0! mt-2 w-fit` : tabClass(current)}`}>
+						{href && <FileText className="h-4 w-4" />}
 						{label}
 					</TabLink>
 				))}
