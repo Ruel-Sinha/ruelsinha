@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react';
 import { HERO_DEMO, SHOW_DRAFTS } from './data';
 
 export const HERO_DEMOS = [
-	['snake', 'Live Snake'],
 	['cube', 'LED cube'],
+	['snake', 'Live Snake'],
 ];
 
 const KEY = 'preview-hero-demo';

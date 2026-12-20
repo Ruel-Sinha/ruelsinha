@@ -18,9 +18,9 @@ export default function Awards({ id, title }) {
 }
 
 // A group's heading, above its card.
-function Group({ title, children }) {
+function Group({ id, title, children }) {
 	return (
-		<div className="flex flex-col">
+		<div id={id} className="flex scroll-mt-24 flex-col">
 			<h3 className={`mb-3 text-sm font-semibold uppercase tracking-wider ${MUTED}`}>{title}</h3>
 			{children}
 		</div>
@@ -63,7 +63,7 @@ function Scholarships() {
 function Contests() {
 	const { contests } = AWARDS;
 	return (
-		<Group title="Math contests">
+		<Group id="awards-contests" title="Math contests">
 			<article className={`flex-1 p-6 ${CARD}`}>
 				<div className="flex items-center gap-4">
 					<Logo logo={contests.logo} size="h-12 w-12" />
@@ -154,7 +154,7 @@ function Exams() {
 function MusicAwards() {
 	const { music } = AWARDS;
 	return (
-		<Group title="Music">
+		<Group id="awards-music" title="Music">
 			<article className={`flex flex-1 flex-col p-6 ${CARD}`}>
 				<ul className={LIST}>
 					{music.items.map(({ name, detail }) => (
