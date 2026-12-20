@@ -1,41 +1,45 @@
 import { DESIGN_TEAM as team } from '../data';
 import VexMotion from './demos/VexMotion';
-import Section, { CARD, Draft, ExternalLink, Logo, MUTED } from './Section';
+import Section, { BODY, CARD, Draft, ExternalLink, HEAD, Logo, MUTED, SPLIT, VISUAL } from './Section';
 
 // The design team: what it is and what Ruel worked on, with drawings of two of the ideas beside it.
+// The card is laid out like a project card (see SPLIT in Section.jsx).
 // (Tutoring, volunteering and other work are further down the page: components/Work.jsx.)
 export default function Experience({ id, title }) {
 	return (
 		<Section id={id} title={title}>
-			<article className={`p-6 sm:p-8 ${CARD}`}>
-				<div className="flex items-center gap-5">
-					<Logo logo={team.logo} size="h-16 w-16" />
-					<div className="flex-1">
-						<h3 className="text-xl font-semibold">{team.role}</h3>
-						<p className="text-neutral-700 dark:text-neutral-300">
-							<ExternalLink href={team.url}>{team.team}</ExternalLink>
-						</p>
-						<p className={`mt-1 text-sm ${MUTED}`}>{team.date}</p>
+			<article className={`p-6 md:p-8 ${CARD} ${SPLIT}`}>
+				<header className={HEAD}>
+					<div className="flex items-center gap-4">
+						<Logo logo={team.logo} />
+						<div className="min-w-0">
+							<h3 className="text-2xl font-semibold">{team.role}</h3>
+							<p className={`mt-1 ${MUTED}`}>
+								<ExternalLink href={team.url}>{team.team}</ExternalLink> · {team.date}
+							</p>
+						</div>
 					</div>
-				</div>
+					<p className="mt-5 leading-relaxed text-neutral-700 dark:text-neutral-300">{team.intro}</p>
+				</header>
 
-				<p className="mt-6 text-lg leading-relaxed text-neutral-700 dark:text-neutral-300">{team.intro}</p>
-
-				<div className="mt-6 grid items-start gap-6 md:grid-cols-2 md:gap-8">
-					<div className="grid gap-3">
-						{team.work.map(({ icon: Icon, title, text }) => (
-							<div key={title} className="bg-white/60 p-4 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:ring-white/10">
-								<div className="flex items-center gap-2">
-									<Icon className="h-5 w-5 text-sky-700 dark:text-sky-300" />
-									<h4 className="font-semibold">{title}</h4>
-								</div>
-								<p className="mt-2 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{text}</p>
-							</div>
-						))}
-					</div>
+				<div className={VISUAL}>
 					<VexMotion />
 				</div>
-				<Draft className="mt-6">{team.draft}</Draft>
+
+				<div className={BODY}>
+					<dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+						{team.work.map(({ icon: Icon, title, text }) => (
+							<div key={title}>
+								<dt className="flex items-center gap-2 font-semibold">
+									<Icon aria-hidden className="h-5 w-5 shrink-0 text-sky-700 dark:text-sky-300" />
+									{title}
+								</dt>
+								<dd className="mt-1 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{text}</dd>
+							</div>
+						))}
+					</dl>
+					<Draft className="mt-6">{team.draft}</Draft>
+				</div>
 			</article>
 		</Section>
 	);
