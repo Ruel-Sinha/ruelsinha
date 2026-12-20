@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { LED_FRAMES, FRAME_MS } from '../ledFrames';
 import { PROJECTS, STUDIO } from '../data';
@@ -15,14 +15,15 @@ import Section, { BODY, CARD, Chip, Draft, ExternalLink, HEAD, MUTED, SPLIT, TEX
 import SectionLink from './SectionLink';
 import TrajectoryPlot, { Solutions } from './Trajectory';
 
-export default function Projects({ id, title }) {
+// `reading` is the id of the card being read, for the strip of links.
+export default function Projects({ id, title, reading }) {
 	const main = PROJECTS.filter((p) => !p.studio && !p.last);
 	const studio = PROJECTS.filter((p) => p.studio);
 	const last = PROJECTS.filter((p) => p.last);
 
 	return (
 		<Section id={id} title={title}>
-			<Jump />
+			<Jump reading={reading} />
 			<Cards projects={main} />
 			<Group title={STUDIO.title} intro={STUDIO.intro} />
 			<Cards projects={studio} />
@@ -32,15 +33,38 @@ export default function Projects({ id, title }) {
 	);
 }
 
-// A strip of links to the projects, as wide as the cards. It stays under the header while the section is being read.
-function Jump() {
+// A strip of links to the projects, as wide as the cards. It stays under the header while the section is being read,
+// and marks the card being read.
+function Jump({ reading }) {
+	const ref = useRef(null);
+
+	// On a narrow screen the strip scrolls sideways: keep the marked link in sight. (Only the strip moves, never the page.)
+	useEffect(() => {
+		const nav = ref.current;
+		const link = nav.querySelector('[aria-current]');
+		if (!link) return;
+		const [left, right] = [link.offsetLeft - 8, link.offsetLeft + link.offsetWidth + 8];
+		if (left < nav.scrollLeft) nav.scrollLeft = left;
+		else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth;
+	}, [reading]);
+
 	return (
 		<nav
+			ref={ref}
 			aria-label="Projects"
 			className="sticky top-[3.6rem] z-20 mb-8 flex gap-1 overflow-x-auto border-2 border-neutral-900/10 bg-white/85 px-2 py-1.5 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/80"
 		>
 			{PROJECTS.filter((p) => p.short).map(({ id, short }) => (
-				<SectionLink key={id} id={id} className="shrink-0 px-2.5 py-1 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-900/5 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white">
+				<SectionLink
+					key={id}
+					id={id}
+					aria-current={reading === id ? 'location' : undefined}
+					className={`shrink-0 px-2.5 py-1 text-sm font-medium transition-colors ${
+						reading === id
+							? 'bg-neutral-900/10 text-neutral-900 dark:bg-white/15 dark:text-white'
+							: 'text-neutral-600 hover:bg-neutral-900/5 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white'
+					}`}
+				>
 					{short}
 				</SectionLink>
 			))}
