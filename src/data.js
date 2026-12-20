@@ -191,7 +191,7 @@ export const PROJECTS = [
 			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
         'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
 		],
-		photo: { src: '/assets/projects/battle-robot.jpg', width: 1200, height: 900, alt: 'The battle robot, a black sheet metal body on two wooden wheels with ramps at the front, wired to a wooden control board with four metal switches', caption: 'The robot and its control board.' },
+		photo: { src: '/assets/projects/battle-robot.jpg', width: 1200, height: 900, alt: 'The battle robot from above: a black sheet metal body on two wooden wheels, with black ramps along the front and a ribbon cable running off to its control board', caption: 'The robot. The ribbon cable runs to its control board.' },
 		draft: 'The photo is from your Drive folder. The drawing under "How it works" was made from your two sentences. Does the lift really work like that?',
 	},
 	{
