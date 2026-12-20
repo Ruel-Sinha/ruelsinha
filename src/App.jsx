@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { idFromLocation, urlFor } from './nav';
+import { MUSIC } from './data';
 import { SECTIONS } from './sections';
 import { ArrowRight, Music } from 'lucide-react';
 import Page from './components/Page';
@@ -55,16 +56,19 @@ export default function App() {
 				<Component key={section.id} {...section} />
 			))}
 
-			<div className="flex flex-col items-center gap-4 px-4 pb-4 pt-6">
-				<p className="text-center text-lg text-neutral-700 dark:text-neutral-300">
-					I also write classical music, and play the trombone, violin and piano.
-				</p>
-				<a href="/music/" className={BUTTON}>
-					<Music className="h-5 w-5" />
-					Music
-					<ArrowRight className="h-5 w-5" />
-				</a>
-			</div>
+			<section className="mx-auto w-full max-w-4xl px-4 pb-4 pt-10">
+				<div className="flex flex-col items-center gap-4 text-center">
+					<h2 className="text-3xl font-bold sm:text-4xl">Music</h2>
+					<p className="max-w-xl text-lg text-neutral-700 dark:text-neutral-300">
+						I also write classical music, and play the trombone, violin and piano. {MUSIC.summary}
+					</p>
+					<a href="/music/" className={BUTTON}>
+						<Music className="h-5 w-5" />
+						Hear my compositions
+						<ArrowRight className="h-5 w-5" />
+					</a>
+				</div>
+			</section>
 		</Page>
 	);
 }
