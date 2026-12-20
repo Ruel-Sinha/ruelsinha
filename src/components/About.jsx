@@ -4,7 +4,7 @@ import { HERO_DRAFT, LINKS, SHOW_DRAFTS } from '../data';
 import { HERO_DEMOS, setHeroDemo, useHeroDemo } from '../heroDemo';
 import LedCube from './demos/LedCube';
 import SnakeLive from './demos/SnakeLive';
-import { BUTTON, Draft } from './Section';
+import { BUTTON, Draft, WIDTH } from './Section';
 import SectionLink from './SectionLink';
 
 const BUTTONS = [
@@ -31,7 +31,7 @@ export default function About({ id }) {
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.6 }}
-			className="mx-auto grid w-full max-w-6xl scroll-mt-20 content-center items-center gap-x-12 gap-y-8 px-4 pb-4 pt-10 md:min-h-[calc(100dvh_-_4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]"
+			className={`grid scroll-mt-20 content-center items-center gap-x-12 gap-y-8 pb-4 pt-10 md:min-h-[calc(100dvh_-_4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] ${WIDTH}`}
 		>
 			<div className="min-w-0">
 				<p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">

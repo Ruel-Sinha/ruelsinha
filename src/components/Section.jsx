@@ -9,6 +9,9 @@ export const BUTTON =
 
 export const MUTED = 'text-neutral-500 dark:text-neutral-400';
 
+// One width for the header, the top of the page, every section and every card, so their edges line up.
+export const WIDTH = 'mx-auto w-full max-w-6xl px-4';
+
 // A page section with an id that the header tabs and the URL point to.
 export default function Section({ id, title, action, children }) {
 	return (
@@ -18,7 +21,7 @@ export default function Section({ id, title, action, children }) {
 			whileInView={{ opacity: 1, y: 0 }}
 			viewport={{ once: true, margin: '-80px' }}
 			transition={{ duration: 0.5, ease: 'easeOut' }}
-			className="mx-auto w-full max-w-4xl scroll-mt-20 px-4 py-14"
+			className={`scroll-mt-20 py-14 ${WIDTH}`}
 		>
 			<div className="mb-8 flex flex-wrap items-center justify-between gap-4">
 				<h2 className="text-3xl font-bold sm:text-4xl">{title}</h2>

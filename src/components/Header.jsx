@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { FileText, Menu, Moon, Sun, X } from 'lucide-react';
 import { LINKS } from '../data';
 import { TABS } from '../sections';
+import { WIDTH } from './Section';
 import SectionLink from './SectionLink';
 
 const ICON_BUTTON = 'shrink-0 cursor-pointer p-2 text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white';
@@ -63,39 +64,41 @@ export default function Header({ page, active, theme, toggleTheme }) {
 	return (
 		<>
 			<header className="fixed inset-x-0 top-0 z-50 border-b-2 border-neutral-900/10 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/60">
-				<div ref={rowRef} className="relative mx-4 flex items-center gap-2 py-2.5 sm:mx-6">
-					<TabLink id="about" page={page} ref={nameRef} className="mr-auto shrink-0 text-2xl font-bold">
-						Ruel Sinha
-					</TabLink>
+				<div className={WIDTH}>
+					<div ref={rowRef} className="relative flex items-center gap-2 py-2.5">
+						<TabLink id="about" page={page} ref={nameRef} className="mr-auto shrink-0 text-2xl font-bold">
+							Ruel Sinha
+						</TabLink>
 
-					<nav
-						ref={tabsRef}
-						aria-hidden={collapsed || undefined}
-						className={`flex w-max shrink-0 items-center gap-1 ${collapsed ? 'invisible absolute right-0' : ''}`}
-					>
-						{tabs.map(({ id, label, href, current }) => (
-							<TabLink key={id} id={id} href={href} page={page} aria-current={current ? 'location' : undefined} className={href ? RESUME : tabClass(current)}>
-								{href && <FileText className="h-4 w-4" />}
-								{label}
-							</TabLink>
-						))}
-					</nav>
+						<nav
+							ref={tabsRef}
+							aria-hidden={collapsed || undefined}
+							className={`flex w-max shrink-0 items-center gap-1 ${collapsed ? 'invisible absolute right-0' : ''}`}
+						>
+							{tabs.map(({ id, label, href, current }) => (
+								<TabLink key={id} id={id} href={href} page={page} aria-current={current ? 'location' : undefined} className={href ? RESUME : tabClass(current)}>
+									{href && <FileText className="h-4 w-4" />}
+									{label}
+								</TabLink>
+							))}
+						</nav>
 
-					{collapsed && (
-						<button type="button" onClick={() => setOpen(true)} aria-label="Open sections menu" aria-expanded={sidebarOpen} className={ICON_BUTTON}>
-							<Menu className="h-5 w-5" />
+						{collapsed && (
+							<button type="button" onClick={() => setOpen(true)} aria-label="Open sections menu" aria-expanded={sidebarOpen} className={ICON_BUTTON}>
+								<Menu className="h-5 w-5" />
+							</button>
+						)}
+
+						<button
+							ref={themeRef}
+							type="button"
+							onClick={toggleTheme}
+							aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+							className={ICON_BUTTON}
+						>
+							{theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
 						</button>
-					)}
-
-					<button
-						ref={themeRef}
-						type="button"
-						onClick={toggleTheme}
-						aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-						className={ICON_BUTTON}
-					>
-						{theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-					</button>
+					</div>
 				</div>
 			</header>
 

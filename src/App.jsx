@@ -4,7 +4,7 @@ import { MUSIC } from './data';
 import { SECTIONS } from './sections';
 import { ArrowRight, Music } from 'lucide-react';
 import Page from './components/Page';
-import { BUTTON } from './components/Section';
+import { BUTTON, WIDTH } from './components/Section';
 
 const IDS = SECTIONS.map((s) => s.id);
 
@@ -57,7 +57,7 @@ export default function App() {
 			))}
 
 			{/* The background turns more of its dots into notes as this section scrolls into view (data-music-notes). */}
-			<section data-music-notes className="mx-auto w-full max-w-4xl px-4 pb-4 pt-10">
+			<section data-music-notes className={`pb-4 pt-10 ${WIDTH}`}>
 				<div className="flex flex-col items-center gap-4 text-center">
 					<h2 className="text-3xl font-bold sm:text-4xl">Music</h2>
 					<p className="max-w-xl text-lg text-neutral-700 dark:text-neutral-300">
