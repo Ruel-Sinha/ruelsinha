@@ -32,7 +32,7 @@ export const EDUCATION = [
 		stats: [
 			['96%', '1A average (expected)'],
 			['99.67%', 'admission average'],
-			['$2,000', 'entrance award'],
+			['$2,000', 'President’s Scholarship of Distinction'],
 		],
 		courses: ['Calculus', 'Linear Algebra', 'Abstract Algebra', 'Programming', 'Software Engineering'],
 	},
@@ -309,17 +309,49 @@ export const EXPERIENCE = [
 	},
 ];
 
+// The Awards section, in four groups. Each contest result links to the CEMC's published results, which is where its wording comes from.
 export const AWARDS = {
+	scholarships: [
+		{
+			name: 'President’s Scholarship of Distinction',
+			detail: 'University of Waterloo. For an admission average of 95% or higher.',
+			value: '$2,000',
+			date: '2026',
+			url: 'https://uwaterloo.ca/future-students/financing/scholarships',
+		},
+		{ name: 'Math Award', detail: 'Vancouver Technical Secondary. Top student across math courses.', value: '$300', date: 'Jun 2026' },
+		{ name: 'Science Award', detail: 'Vancouver Technical Secondary. Top student across science courses.', value: '$300', date: 'Jun 2026' },
+	],
 	contests: {
 		name: 'CEMC Math Contests',
+		org: 'University of Waterloo',
 		url: 'https://cemc.uwaterloo.ca/',
 		logo: '/assets/logos/CEMC.png',
 		results: [
-			{ result: '2nd place', contest: 'Fryer Contest', year: '2023' },
-			{ result: 'Top 150', contest: 'Cayley Contest', year: '2024' },
-			{ result: 'Top 300', contest: 'Fermat Contest', year: '2025' },
+			{
+				result: 'Group I Honour Roll',
+				contest: 'Fryer Contest',
+				year: '2023',
+				detail: '39 or 40 out of 40',
+				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2023/2023FGHResults.pdf',
+				draft: 'This said "2nd place". The CEMC results list you in Group I (39 or 40 out of 40), with 20 names. In their rank table a 40 is rank 1 and a 39 is rank 8, so neither is 2nd. Which score did you get? Put the exact score here.',
+			},
+			{
+				result: 'Rank 150',
+				contest: 'Cayley Contest',
+				year: '2024',
+				detail: '142 out of 150, among 17,998 contestants',
+				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2024/2024CayleyResults.pdf',
+			},
+			{
+				result: 'Group IV Honour Roll',
+				contest: 'Fermat Contest',
+				year: '2025',
+				detail: '137 to 141 out of 150, among 16,065 contestants',
+				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2025/2025FermatResults.pdf',
+				draft: 'This said "Top 300". The CEMC results list you in Group IV (137 to 141). Their rank table gives rank 295 or better for 138 and up, but 508 for 137. If your score was 138 or more, put the score and "Top 300" back.',
+			},
 		],
-		draft: 'Out of how many, and at what level (school, province, Canada)?',
 	},
 	sat: {
 		score: 1570,
@@ -335,20 +367,26 @@ export const AWARDS = {
 		logo: '/assets/logos/college_board.png',
 		subjects: ['Computer Science A', 'Calculus BC', 'Statistics', 'Physics C: Mechanics', 'Physics C: Electricity & Magnetism'],
 	},
-	graduation: {
-		school: 'Vancouver Technical Secondary School',
-		date: 'Jun 2026',
-		awards: [
-			['$300 Math Award', 'Top student across math courses'],
-			['$300 Science Award', 'Top student across science courses'],
+	music: {
+		items: [
+			{ name: 'BC Provincial Honour Orchestra', detail: '2024 and 2025' },
+			{ name: 'RCM Piano', detail: 'Level 6' },
+			{ name: 'Principal Trombonist', detail: 'School jazz band' },
 		],
+		draft: 'These three come from the Music line of your 12 Dec resume. They were not on the site before. Check them, and add the instrument you played in the Honour Orchestra.',
 	},
 };
 
 export const MUSIC = {
+	// Shown under the introduction on the Music page.
+	facts: ['BC Provincial Honour Orchestra, 2024 and 2025', 'RCM Piano, Level 6', 'Principal Trombonist, school jazz band'],
+	draft: 'Two changes here. "Hey, I’d say I’m a fair enjoyer of classical music" became "I enjoy classical music"; put it back or reword it if you like. The three facts under it come from your 12 Dec resume.',
+	// The titles are the ones on the YouTube videos.
 	videos: [
-		{ id: 'pan-Vk-0ans'},
-		{ id: 'o6NpJrgMbcg'},
-		{ id: 'Eeb-roGxVk4'},
+		{ id: 'pan-Vk-0ans', title: 'String Quartet No. 1 in A-flat major' },
+		{ id: 'o6NpJrgMbcg', title: 'Sonata for Violin and Piano in A minor' },
+		{ id: 'Eeb-roGxVk4', title: 'Piano Scherzo No. 1 in C minor' },
 	],
+	// One line for the main page and the Awards section.
+	summary: 'Three compositions so far: a string quartet, a sonata for violin and piano, and a piano scherzo.',
 };
