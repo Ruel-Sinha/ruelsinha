@@ -92,6 +92,7 @@ export default function Microgrid() {
 	const [cloudy, setCloudy] = useState(false);
 	const [generatorDown, setGeneratorDown] = useState(false);
 	const [hour, setHour] = useState(0);
+	const [step, setStep] = useState(0); // how far the hour on screen has got: 0 the loads, 1 the forecast, 2 the decision
 
 	const today = () => (day.current ??= newDay(20261108, generatorDown));
 
@@ -111,6 +112,8 @@ export default function Microgrid() {
 		const current = hours[index];
 		const other = (cloudy ? d.clear : d.cloudy)[index];
 		setHour((old) => (old === index ? old : index));
+		const reached = part < 0.3 ? 0 : part < 0.55 ? 1 : 2;
+		setStep((old) => (old === reached ? old : reached));
 
 		ctx.clearRect(0, 0, width, height);
 		ctx.font = `500 11px ${FONT}`;
@@ -259,7 +262,15 @@ export default function Microgrid() {
 	};
 
 	const d = today();
-	const caption = explain((cloudy ? d.cloudy : d.clear)[hour], (cloudy ? d.clear : d.cloudy)[hour]);
+	const now = (cloudy ? d.cloudy : d.clear)[hour];
+	const caption = explain(now, (cloudy ? d.clear : d.cloudy)[hour]);
+	// The rule's three steps for this hour, with its own numbers. Before 20:00 it does not weigh the chance.
+	const decided = now.chargeTo !== undefined;
+	const steps = [
+		['Forecast', decided ? now.needLecture + now.needNonLecture : '–', 'next hour', step >= 1],
+		['Chance', decided && now.chance !== null ? `${Math.round(now.chance * 100)}%` : '–', decided && now.chance === null ? 'from 20:00' : 'still needed', step >= 2 && decided && now.chance !== null],
+		['Charge to', decided ? now.chargeTo : '–', `of ${BATTERY_MAX}`, step >= 2],
+	];
 
 	return (
 		<DemoFrame
@@ -285,7 +296,18 @@ export default function Microgrid() {
 				</span>
 			}
 		>
-			<canvas ref={canvasRef} role="img" aria-label="A day of electricity demand, hour by hour, with each hour's forecast and the battery charging towards its target" className="block aspect-[4/3] w-full" />
+			<canvas ref={canvasRef} role="img" aria-label="A day of electricity demand, hour by hour, with each hour's forecast and the battery charging towards its target" className="block aspect-[3/2] w-full" />
+			{/* What the rule does each hour, in order. Each step lights up as the hour reaches it. */}
+			<ol className="grid grid-cols-3 border-t border-neutral-900/5 text-xs dark:border-white/10">
+				{steps.map(([name, value, unit, lit], k) => (
+					<li key={name} className={`min-w-0 px-2.5 py-2 transition-opacity duration-300 ${k ? 'border-l border-neutral-900/5 dark:border-white/10' : 'pl-3'} ${lit ? '' : 'opacity-40'}`}>
+						<span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+							{k + 1} {name}
+						</span>
+						<span className="font-mono text-sm font-bold tabular-nums text-neutral-900 dark:text-white">{value}</span> <span className="text-neutral-500 dark:text-neutral-400">{unit}</span>
+					</li>
+				))}
+			</ol>
 			<label className="flex items-center gap-3 border-t border-neutral-900/5 px-3 py-2 text-xs font-semibold text-neutral-600 dark:border-white/10 dark:text-neutral-300">
 				Hour
 				<input type="range" min="0" max="23" step="1" value={hour} onChange={(e) => show(Number(e.target.value))} className="h-1.5 min-w-0 flex-1 cursor-pointer accent-sky-600 dark:accent-sky-300" />
