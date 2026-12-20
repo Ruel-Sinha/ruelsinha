@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Play } from 'lucide-react';
+import { TEXT_LINK } from '../Section';
 import DemoFrame from './Frame';
 import { useDemo } from './shared';
 
@@ -89,7 +90,7 @@ function choose(board, player) {
 	return best === heading ? null : best;
 }
 
-// `variant` is 'hero' at the top of the page (larger, with the buttons below) or 'card' on the project card.
+// `variant` is 'hero' at the top of the page (the board as wide as its column) or 'card' on the project card (a small board).
 export default function SnakeLive({ variant = 'card' }) {
 	const canvasRef = useRef(null);
 	const game = useRef(null);
@@ -174,6 +175,20 @@ export default function SnakeLive({ variant = 'card' }) {
 
 	const hero = variant === 'hero';
 
+	const canvas = <canvas ref={canvasRef} role="img" aria-label="A game of two-player Snake in progress" className={`block aspect-square bg-black ${hero ? 'w-full' : 'mx-auto w-56 max-w-full'}`} />;
+	// What each apple does. On a card it sits beside the board; at the top of the page, under it.
+	const legend = (
+		<ul className={`text-xs text-neutral-600 dark:text-neutral-400 ${hero ? 'mt-2 flex flex-wrap gap-x-4 gap-y-1' : 'flex min-w-0 flex-1 flex-wrap content-start gap-x-4 gap-y-2 p-3 @[22rem]:flex-col @[22rem]:flex-nowrap'}`}>
+			{!hero && <li className="w-full font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Apples</li>}
+			{LEGEND.map(([elem, effect]) => (
+				<li key={elem} className="flex items-start gap-1.5">
+					<span className="mt-0.5 size-3 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
+					{effect}
+				</li>
+			))}
+		</ul>
+	);
+
 	return (
 		<DemoFrame
 			label="Two-player Snake · live"
@@ -192,33 +207,34 @@ export default function SnakeLive({ variant = 'card' }) {
 				) : (
 					<>
 						My C++ game, running here as WebAssembly. Two simple bots are playing.
-						<span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
-							{LEGEND.map(([elem, effect]) => (
-								<span key={elem} className="inline-flex items-center gap-1.5">
-									<span className="size-3 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
-									{effect}
-								</span>
-							))}
-						</span>
-						<span className="mt-2 flex flex-wrap gap-2">
-							<a href="/snake/" className={`${LINK} hidden [@media(hover:hover)]:inline-flex`}>
+						{hero && legend}
+						<span className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+							<a href="/snake/" className={`${TEXT_LINK} hidden [@media(hover:hover)]:inline-flex`}>
 								<Play className="h-3.5 w-3.5" />
 								Play it yourself
 							</a>
-							<a href={SOURCE} target="_blank" rel="noopener noreferrer" className={LINK}>
-								C++ source
-								<ArrowUpRight className="h-3.5 w-3.5" />
-							</a>
+							{/* The card has its own link to the source. */}
+							{hero && (
+								<a href={SOURCE} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+									C++ source
+									<ArrowUpRight className="h-4 w-4" />
+								</a>
+							)}
 						</span>
 					</>
 				)
 			}
 			className={hero ? 'w-full' : ''}
 		>
-			<canvas ref={canvasRef} role="img" aria-label="A game of two-player Snake in progress" className="block aspect-square w-full bg-black" />
+			{hero ? (
+				canvas
+			) : (
+				// The board is kept small on a card, with the legend beside it when there is room.
+				<div className="flex flex-col @[22rem]:flex-row">
+					<div className="shrink-0 bg-black">{canvas}</div>
+					{legend}
+				</div>
+			)}
 		</DemoFrame>
 	);
 }
-
-const LINK =
-	'inline-flex items-center gap-1.5 border-2 border-sky-700/25 px-2.5 py-0.5 text-xs font-semibold text-sky-800 transition-colors hover:border-sky-700/50 hover:bg-sky-500/10 dark:border-sky-300/25 dark:text-sky-200 dark:hover:border-sky-300/50';
