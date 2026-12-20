@@ -12,6 +12,19 @@ export const MUTED = 'text-neutral-500 dark:text-neutral-400';
 // One width for the header, the top of the page, every section and every card, so their edges line up.
 export const WIDTH = 'mx-auto w-full max-w-6xl px-4';
 
+// One grid for every card that has a picture or a demo: the heading and the text on the left, the visual on the right,
+// its top level with the heading. On a phone they stack: heading, visual, text.
+// The children take their places with HEAD, VISUAL and BODY.
+export const SPLIT =
+	"grid gap-x-8 gap-y-5 [grid-template-areas:'head'_'visual'_'body'] md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'head_visual'_'body_visual'] lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]";
+export const HEAD = 'min-w-0 [grid-area:head]';
+export const VISUAL = 'min-w-0 [grid-area:visual]';
+export const BODY = 'min-w-0 [grid-area:body]';
+
+// A link or a toggle written as text: the evidence link on a card, "How it works", "Play it yourself".
+export const TEXT_LINK =
+	'inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-sky-800 underline-offset-4 hover:underline dark:text-sky-200';
+
 // A page section with an id that the header tabs and the URL point to.
 export default function Section({ id, title, action, children }) {
 	return (

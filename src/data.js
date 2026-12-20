@@ -70,9 +70,9 @@ export const DESIGN_TEAM = {
 // `id` is the card's link (#heat), used by the strip under the Projects heading and the tiles at the top of the page; `short` is its name on the strip.
 // `text` is what the card says by default: what it is, and the result. `mine` says which part is Ruel's own.
 // `demo` puts a live demo beside the text (see components/Projects.jsx): 'heat', 'microgrid', 'snake', 'trajectory', 'cube', 'robot' or 'reaction'.
-// `photo` is a real photograph of the build. `how` is extra detail, folded away under "How it works".
+// `photo` is a real photograph of the build, with the file's width and height. `how` is extra detail, folded away under "How it works".
 // `was` holds Ruel's own lines that `text` replaced; while SHOW_DRAFTS is on they are shown in the card's Draft note.
-// `studio` puts a card in the Studio box (see STUDIO below), and `last` after it.
+// `studio` puts a card under the Studio heading (see STUDIO below), and `last` after it.
 export const PROJECTS = [
 	{
 		id: 'heat',
@@ -155,7 +155,7 @@ export const PROJECTS = [
 			'I derived the closed-form solution by reducing the equations of motion to second-order ODEs. Fitted to the tracked ball, it matches almost exactly; the plain parabola does not.',
 		],
 		mine: 'The closed-form solution.',
-		figure: { src: '/assets/projects/trajectory-figure.jpg', caption: 'Figure 1 of the paper: both models against the 68 tracked points.' },
+		figure: { src: '/assets/projects/trajectory-figure.jpg', width: 1100, height: 760, caption: 'Figure 1 of the paper: both models against the 68 tracked points.' },
 		was: [
 			'A partner and I tracked and modeled the trajectory of a spinning ping pong ball; sounds simple, right?',
 			'We decided to compare a simple model with one which accounts for air-resistance and spin-force.',
@@ -174,7 +174,7 @@ export const PROJECTS = [
 		demo: 'cube',
 		studio: true,
 		text: ['Etched, drilled and soldered a PCB for a 4×4×4 LED cube.\nProgrammed unique light patterns for it in the Arduino IDE.'],
-		photo: { src: '/assets/projects/led-cube.jpg', alt: 'The LED cube: 64 LEDs soldered into a 4 by 4 by 4 lattice on a blue circuit board, with a USB cable', caption: 'The real cube.' },
+		photo: { src: '/assets/projects/led-cube.jpg', width: 1200, height: 900, alt: 'The LED cube: 64 LEDs soldered into a 4 by 4 by 4 lattice on a blue circuit board, with a USB cable', caption: 'The real cube.' },
 		how: ['Each frame of a pattern is 16 rows of four bits, one bit per LED. The cube plays its 128 frames at 80 ms apiece, lighting one layer at a time faster than the eye can follow. The demo replays the same table:'],
 		draft: 'The demo replays the pattern table from your LED_TEST.ino (128 frames, "task 2 - snake"). The sketch’s second line says its code was "written by someone else", and the loop that drives the cube matches a public Instructables tutorial. Is the pattern table yours? If so, say here that your part was the PCB and the patterns. The photo is from your Drive folder.',
 	},
@@ -191,7 +191,7 @@ export const PROJECTS = [
 			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
         'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
 		],
-		photo: { src: '/assets/projects/battle-robot.jpg', alt: 'The battle robot, a black sheet metal body on two wooden wheels with ramps at the front, wired to a wooden control board with four metal switches', caption: 'The robot and its control board.' },
+		photo: { src: '/assets/projects/battle-robot.jpg', width: 1200, height: 900, alt: 'The battle robot, a black sheet metal body on two wooden wheels with ramps at the front, wired to a wooden control board with four metal switches', caption: 'The robot and its control board.' },
 		draft: 'The photo is from your Drive folder. The drawing under "How it works" was made from your two sentences. Does the lift really work like that?',
 	},
 	{
@@ -229,7 +229,7 @@ export const PROJECTS = [
 	},
 ];
 
-// The box in the Projects section that holds the `studio` projects.
+// The heading in the Projects section over the `studio` projects.
 export const STUDIO = {
 	title: 'Studio',
 	intro: 'Older projects from before Waterloo.',
