@@ -213,6 +213,7 @@ export const PROJECTS = [
 			'We timed randomly sampled students in the morning and afternoon, then performed a paired t-test on the data.',
 			'On average, students were 30.3 ms slower in the afternoon (n = 30, one-sided p = 0.00062), so we rejected the hypothesis of no difference.',
 		],
+		draft: 'The chart is drawn from the table of 30 students on your poster (src/reactionData.js). Its numbers give your mean, 30.3 ms. Check that the chart is right.',
 	},
 	{
 		id: 'thumbnet',
