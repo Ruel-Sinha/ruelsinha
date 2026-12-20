@@ -1,0 +1,210 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Play } from 'lucide-react';
+import DemoFrame from './Frame';
+import { useDemo } from './shared';
+
+// The real game (snake/multisnake.cpp, compiled to WebAssembly), playing by itself:
+// this file draws its grid and, in place of the two keyboards, presses the keys for both players.
+// Only the two simple players below are new; every rule and every move comes from the C++.
+
+const SIZE = 15;
+const TICK = 0.16; // seconds per move
+const RESTART = 900; // moves before a fresh game, so the snakes never fill the grid
+const SOURCE = 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp';
+
+const code = (c) => c.charCodeAt(0);
+// Cell colours, the same as on the game's own page (components/Multisnake.jsx): [fill, border].
+const COLORS = {
+	[-1]: ['#404040', '#575757'],
+	0: ['#000000', '#1f1f1f'],
+	1: ['#7cfc00', '#8cfc1f'],
+	2: ['#ff1493', '#ff30a0'],
+	[code('w')]: ['#2e8b57', '#47996b'],
+	[code('q')]: ['#9400d3', '#a11fd8'],
+	[code('a')]: ['#ff0000', '#ff1f1f'],
+	[code('d')]: ['#ffffff', '#e0e0e0'],
+	[code('f')]: ['#87cefa', '#95d4fb'],
+};
+const FROZEN = COLORS[code('f')];
+const APPLES = [code('a'), code('d'), code('f')];
+const WEAK = [code('w'), code('q')]; // player 1's and player 2's weak part
+
+const MOVES = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+const BACK = { u: 'd', d: 'u', l: 'r', r: 'l' };
+const KEYS = [
+	{ u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight' },
+	{ u: 'w', d: 's', l: 'a', r: 'd' },
+];
+
+const wrap = (n) => (n + SIZE) % SIZE;
+// Distance on a grid whose edges join up, as the game's do.
+const gap = (a, b) => Math.min(Math.abs(a - b), SIZE - Math.abs(a - b));
+
+// How many empty cells can be reached from (x, y), up to `limit`: a move into a small pocket is a trap.
+function room(board, x, y, limit) {
+	const seen = new Set([y * SIZE + x]);
+	const queue = [[x, y]];
+	while (queue.length && seen.size < limit) {
+		const [cx, cy] = queue.shift();
+		for (const [dx, dy] of Object.values(MOVES)) {
+			const [nx, ny] = [wrap(cx + dx), wrap(cy + dy)];
+			const i = ny * SIZE + nx;
+			const elem = board[i]?.elem;
+			if (!seen.has(i) && elem !== 1 && elem !== 2) {
+				seen.add(i);
+				queue.push([nx, ny]);
+			}
+		}
+	}
+	return seen.size;
+}
+
+// A simple player: head for the nearest apple (or the other snake's weak part), without running
+// into a snake or into a pocket it cannot get out of. Returns 'u', 'd', 'l' or 'r', or null to carry on.
+function choose(board, player) {
+	const head = board.find((c) => c && c.elem === player + 1 && c.dir !== 0);
+	if (!head) return null;
+	const heading = String.fromCharCode(head.dir);
+	const targets = board.filter((c) => c && (APPLES.includes(c.elem) || c.elem === WEAK[1 - player]));
+	const length = board.filter((c) => c && c.elem === player + 1).length;
+
+	let best = null;
+	let bestScore = -Infinity;
+	for (const dir of Object.keys(MOVES)) {
+		if (dir === BACK[heading]) continue;
+		const [x, y] = [wrap(head.x + MOVES[dir][0]), wrap(head.y + MOVES[dir][1])];
+		const elem = board[y * SIZE + x]?.elem;
+		let score = Math.random() * 0.5 + (dir === heading ? 0.3 : 0);
+		if (elem === 1 || elem === 2 || elem === WEAK[player]) score -= 1000;
+		else if (room(board, x, y, length + 6) < length + 4) score -= 200;
+		if (targets.length) score -= Math.min(...targets.map((t) => gap(t.x, x) + gap(t.y, y)));
+		if (score > bestScore) [best, bestScore] = [dir, score];
+	}
+	return best === heading ? null : best;
+}
+
+// `variant` is 'hero' at the top of the page (larger, with the buttons below) or 'card' on the project card.
+export default function SnakeLive({ variant = 'card' }) {
+	const canvasRef = useRef(null);
+	const game = useRef(null);
+	const board = useRef([]);
+	const state = useRef({ moves: 0, due: 0, frozen: [false, false] });
+	const [scores, setScores] = useState([0, 0]);
+	const [failed, setFailed] = useState(false);
+
+	const start = (g) => {
+		board.current = Array(SIZE * SIZE);
+		for (const cell of g.getUpdated(g.play(SIZE))) board.current[cell.y * SIZE + cell.x] = cell;
+		state.current.moves = 0;
+		setScores([0, 0]);
+	};
+
+	const { paused, toggle, redraw } = useDemo(canvasRef, (ctx, width, height, t) => {
+		const g = game.current;
+		const s = state.current;
+		// One move of the real game per tick. After a pause or a hidden tab, don't try to catch up.
+		if (g && t >= s.due) {
+			s.due = Math.max(s.due + TICK, t - TICK);
+			for (const player of [0, 1]) {
+				const dir = choose(board.current, player);
+				if (dir) g.handleEvent(KEYS[player][dir]);
+			}
+			for (const cell of g.getUpdated(g.loop())) board.current[cell.y * SIZE + cell.x] = cell;
+			s.frozen = [g.getState(1) > 0, g.getState(2) > 0];
+			const next = [g.getScore(1), g.getScore(2)];
+			setScores((old) => (old[0] === next[0] && old[1] === next[1] ? old : next));
+			if (++s.moves >= RESTART) {
+				g.clean();
+				start(g);
+			}
+		}
+
+		const cell = Math.min(width, height) / SIZE;
+		ctx.fillStyle = '#000';
+		ctx.fillRect(0, 0, width, height);
+		for (const c of board.current) {
+			if (!c) continue;
+			const frozen = (c.elem === 1 && s.frozen[0]) || (c.elem === 2 && s.frozen[1]);
+			const [fill, border] = frozen ? FROZEN : (COLORS[c.elem] ?? COLORS[0]);
+			const [x, y] = [c.x * cell, c.y * cell];
+			ctx.fillStyle = border;
+			ctx.fillRect(x, y, cell + 0.5, cell + 0.5);
+			ctx.fillStyle = fill;
+			ctx.fillRect(x + cell / 8, y + cell / 8, cell * 0.75, cell * 0.75);
+			if (c.dir !== 0) {
+				// Two eyes, facing the way the head is going.
+				const [dx, dy] = MOVES[String.fromCharCode(c.dir)] ?? [1, 0];
+				ctx.fillStyle = '#000';
+				for (const side of [-1, 1]) {
+					ctx.beginPath();
+					ctx.arc(x + cell / 2 + dx * cell * 0.17 - dy * side * cell * 0.17, y + cell / 2 + dy * cell * 0.17 + dx * side * cell * 0.17, cell * 0.1, 0, Math.PI * 2);
+					ctx.fill();
+				}
+			}
+		}
+	});
+
+	// Load the game only here, in the browser, so the page itself does not wait for it.
+	useEffect(() => {
+		let cancelled = false;
+		let loaded = null;
+		import('../../../snake/build/multisnake.js')
+			.then(({ default: createModule }) => createModule())
+			.then((g) => {
+				if (cancelled) return;
+				loaded = g;
+				start(g);
+				game.current = g;
+				redraw();
+			})
+			.catch(() => !cancelled && setFailed(true));
+		return () => {
+			cancelled = true;
+			game.current = null;
+			loaded?.clean();
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+	}, []);
+
+	const hero = variant === 'hero';
+
+	return (
+		<DemoFrame
+			label="Two-player Snake · live"
+			paused={paused}
+			onToggle={toggle}
+			controls={
+				<span aria-label={`Score: green ${scores[0]}, pink ${scores[1]}`} className="mr-1 flex items-center gap-2 font-mono text-sm font-bold tabular-nums">
+					<span style={{ color: '#5fc200' }}>{scores[0]}</span>
+					<span className="text-neutral-400">:</span>
+					<span style={{ color: '#ff1493' }}>{scores[1]}</span>
+				</span>
+			}
+			caption={
+				failed ? (
+					'The game could not load here.'
+				) : (
+					<>
+						This is my C++ game, compiled to WebAssembly and running in your browser. Two simple bots are playing it.
+						<span className="mt-2 flex flex-wrap gap-2">
+							<a href="/snake/" className={`${LINK} hidden [@media(hover:hover)]:inline-flex`}>
+								<Play className="h-3.5 w-3.5" />
+								Play it yourself
+							</a>
+							<a href={SOURCE} target="_blank" rel="noopener noreferrer" className={LINK}>
+								C++ source
+								<ArrowUpRight className="h-3.5 w-3.5" />
+							</a>
+						</span>
+					</>
+				)
+			}
+			className={hero ? 'w-full' : ''}
+		>
+			<canvas ref={canvasRef} role="img" aria-label="A game of two-player Snake in progress" className="block aspect-square w-full bg-black" />
+		</DemoFrame>
+	);
+}
+
+const LINK =
+	'inline-flex items-center gap-1.5 border-2 border-sky-700/25 px-2.5 py-0.5 text-xs font-semibold text-sky-800 transition-colors hover:border-sky-700/50 hover:bg-sky-500/10 dark:border-sky-300/25 dark:text-sky-200 dark:hover:border-sky-300/50';
