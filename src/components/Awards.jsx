@@ -7,7 +7,7 @@ import Section, { CARD, Chip, Draft, ExternalLink, Logo, MUTED } from './Section
 export default function Awards({ id, title }) {
 	return (
 		<Section id={id} title={title}>
-			<div className="grid gap-6 md:grid-cols-2">
+			<div className="grid gap-8 md:grid-cols-2">
 				<Scholarships />
 				<Contests />
 				<Exams />
@@ -48,7 +48,7 @@ const LIST = 'divide-y divide-neutral-900/5 dark:divide-white/10';
 function Scholarships() {
 	return (
 		<Group title="Scholarships and school awards">
-			<article className={`flex-1 p-6 ${CARD}`}>
+			<article className={`flex-1 p-6 md:p-8 ${CARD}`}>
 				<ul className={LIST}>
 					{AWARDS.scholarships.map(({ name, url, detail, value, date }) => (
 						<Row key={name} name={name} url={url} detail={detail} right={`${value} · ${date}`} />
@@ -64,7 +64,7 @@ function Contests() {
 	const { contests } = AWARDS;
 	return (
 		<Group id="awards-contests" title="Math contests">
-			<article className={`flex-1 p-6 ${CARD}`}>
+			<article className={`flex-1 p-6 md:p-8 ${CARD}`}>
 				<div className="flex items-center gap-4">
 					<Logo logo={contests.logo} size="h-12 w-12" />
 					<div>
@@ -102,7 +102,7 @@ function Exams() {
 	const { sat, ap } = AWARDS;
 	return (
 		<Group title="Exams">
-			<article className={`flex-1 p-6 ${CARD}`}>
+			<article className={`flex-1 p-6 md:p-8 ${CARD}`}>
 				<div className="flex items-start justify-between">
 					<div>
 						<p className="text-lg font-semibold">SAT</p>
@@ -155,7 +155,7 @@ function MusicAwards() {
 	const { music } = AWARDS;
 	return (
 		<Group id="awards-music" title="Music">
-			<article className={`flex flex-1 flex-col p-6 ${CARD}`}>
+			<article className={`flex flex-1 flex-col p-6 md:p-8 ${CARD}`}>
 				<ul className={LIST}>
 					{music.items.map(({ name, detail }) => (
 						<Row key={name} name={name} right={detail} />
