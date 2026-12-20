@@ -19,7 +19,8 @@ export default function Page({ page = 'home', active, children }) {
 	return (
 		// reducedMotion="user" turns off animations for people who ask their system for less motion.
 		<MotionConfig reducedMotion="user">
-			<Background theme={theme} />
+			{/* More of the background's dots turn into music notes on the Music page. */}
+			<Background theme={theme} notes={page === 'music' ? 7 : 26} />
 			<Header
 				page={page}
 				active={active}
