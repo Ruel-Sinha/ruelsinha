@@ -13,7 +13,11 @@ My personal website: projects, experience, resume, a playable two-player Snake g
 ## Layout
 
 - `src/data.js`: all the page content (links, education, projects, skills, experience, awards, music)
-- `src/components/`: one component per section (About, Projects, Skills, Education, Experience, DesignTeam, Awards, Music, Header, Footer)
+- `src/components/`: one component per section (About, Experience, Projects, Awards, Education, Skills, Music, Header, Footer)
+- `src/components/demos/`: the live demos on the project cards and at the top of the page. `Frame.jsx` is the frame they share, and `shared.js` their colours and a clock that stops when a demo is off screen
+- `src/microgrid.js`: the microgrid battery-charging rule, ported from the competition's `charge_battery.cpp` for its demo
+- `src/ledFrames.js`: the LED cube's pattern table, copied from its Arduino sketch
+- `src/heroDemo.js`: which demo plays at the top of the page (`HERO_DEMO` in `src/data.js`)
 - `src/sections.js`: the order of the home page's sections, and the header's tabs
 - `snake/multisnake.cpp`: the Snake game in C++
 - `snake/index.html` and `music/index.html`: the separate pages served at `/snake/` and `/music/`
@@ -42,4 +46,4 @@ With the Emscripten SDK installed and on the path:
 npm run build:snake
 ```
 
-This runs `em++` with `-sMODULARIZE -sEXPORT_ES6 -sSINGLE_FILE` and writes `snake/build/multisnake.js`, an ES module with the WebAssembly embedded in it. `src/components/Multisnake.jsx` imports that module, calls it each tick and draws the grid with React. The built file is committed, so the site builds without Emscripten unless you change the C++.
+This runs `em++` with `-sMODULARIZE -sEXPORT_ES6 -sSINGLE_FILE` and writes `snake/build/multisnake.js`, an ES module with the WebAssembly embedded in it. `src/components/Multisnake.jsx` imports that module, calls it each tick and draws the grid with React. `src/components/demos/SnakeLive.jsx` runs the same module on the home page, with two simple bots pressing the keys. The built file is committed, so the site builds without Emscripten unless you change the C++.
