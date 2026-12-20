@@ -13,8 +13,8 @@ My personal website: projects, experience, resume, a playable two-player Snake g
 ## Layout
 
 - `src/data.js`: all the page content (links, education, projects, skills, experience, awards, music)
-- `src/components/`: one component per section (About, Experience, Projects, Awards, Education, Skills, Work, Music, Header, Footer). `Section.jsx` holds what they share: one page width (`WIDTH`) and one card grid (`SPLIT`: text on the left, a demo or a photo on the right)
-- `src/components/demos/`: the live demos on the project cards and at the top of the page. `Frame.jsx` is the frame they share, and `shared.js` their colours and a clock that stops when a demo is off screen
+- `src/components/`: one component per section (About, Experience, Projects, Awards, Education, Skills, Work, Music, Header, Footer). `Section.jsx` holds what they share: one page width (`WIDTH`) and one card grid (`SPLIT`: text on the left, a demo or a photo on the right, and "How it works" across the whole card under them)
+- `src/components/demos/`: the live demos on the project cards and at the top of the page. `Frame.jsx` is the frame they share, and `shared.js` their colours and whose turn it is to move: only the demo nearest the middle of the screen runs
 - `src/microgrid.js`: the microgrid battery-charging rule, ported from the competition's `charge_battery.cpp` for its demo
 - `src/ledFrames.js`: the LED cube's pattern table, copied from its Arduino sketch
 - `src/trajectoryData.js`: the trajectory paper's tracked points, read off its Figure 1
