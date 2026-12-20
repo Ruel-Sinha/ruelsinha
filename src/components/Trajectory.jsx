@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import { TRACKED } from '../trajectoryData';
 
 // The trajectory paper's model, with the constants from its fit to the tracked ball (metres and seconds).
 // Drag k_D and Magnus lift k_L act on a ball of mass m; α, β, C_x and C_y come from the launch.
@@ -52,7 +53,10 @@ const parabolaAt = (f) => {
 const [ARROW, HEAD, BALL] = [14, 3.5, 4.5];
 const DOWN = [0, 1];
 
-// Both models, with a ball looping along the real one, and their solutions in small print.
+// The tracked ball's points inside the plot.
+const POINTS = TRACKED.filter(([x]) => x <= X_MAX);
+
+// Both models and the tracked points, with a ball looping along the model with drag and spin.
 export default function TrajectoryPlot() {
 	const reduceMotion = useReducedMotion();
 	const progress = useMotionValue(0);
@@ -78,7 +82,10 @@ export default function TrajectoryPlot() {
 			<svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label="The ball's path with drag and spin, beside the drag-free parabola">
 				<line x1={sx(0)} x2={sx(X_MAX)} y1={sy(0)} y2={sy(0)} className="stroke-neutral-500/30" strokeDasharray="2 4" />
 				<path d={PARABOLA_PATH} fill="none" strokeWidth="1.5" strokeDasharray="5 4" className="stroke-neutral-400 dark:stroke-neutral-500" />
-				<path d={REAL_PATH} fill="none" strokeWidth="2" className="stroke-sky-600 dark:stroke-blue-800" />
+				<path d={REAL_PATH} fill="none" strokeWidth="2" className="stroke-sky-600 dark:stroke-sky-400" />
+				{POINTS.map(([x, y]) => (
+					<circle key={x} cx={sx(x)} cy={sy(y)} r="1.4" className="fill-rose-600 dark:fill-rose-400" />
+				))}
 				<circle cx={ball[0]} cy={ball[1]} r={BALL} className="fill-sky-500 dark:fill-sky-600" />
 
 				<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
@@ -89,32 +96,19 @@ export default function TrajectoryPlot() {
 				</g>
 			</svg>
 
-			<figcaption className="mt-4 space-y-3 text-[10px] leading-snug text-neutral-600 sm:text-[11px] dark:text-neutral-400">
-				<Legend line="border-solid border-sky-600 dark:border-sky-300" label="With drag and spin">
-					<RealSolution />
-				</Legend>
-				<Legend line="border-dashed border-neutral-400 dark:border-neutral-500" label="Without drag or spin">
-					<math display="block">
-						<mi>y</mi>
-						<mrow>
-							<mo>(</mo>
-							<mi>x</mi>
-							<mo>)</mo>
-						</mrow>
-						<mo>=</mo>
-						<mo>−</mo>
-						<mn>0.0389</mn>
-						<msup>
-							<mi>x</mi>
-							<mn>2</mn>
-						</msup>
-						<mo>+</mo>
-						<mn>0.172</mn>
-						<mi>x</mi>
-						<mo>−</mo>
-						<mn>0.000881</mn>
-					</math>
-				</Legend>
+			<figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-700 dark:text-neutral-300">
+				<span className="inline-flex items-center gap-2">
+					<span className="w-5 border-t-2 border-sky-600 dark:border-sky-400" />
+					with drag and spin
+				</span>
+				<span className="inline-flex items-center gap-2">
+					<span className="w-5 border-t-2 border-dashed border-neutral-400 dark:border-neutral-500" />
+					plain parabola
+				</span>
+				<span className="inline-flex items-center gap-2">
+					<span className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />
+					the tracked ball
+				</span>
 			</figcaption>
 		</figure>
 	);
@@ -127,6 +121,39 @@ function Arrow({ at: [x, y], dir: [ux, uy] }) {
 	const [bx, by] = [x1 - ux * HEAD, y1 - uy * HEAD];
 	const [wx, wy] = [-uy * HEAD * 0.8, ux * HEAD * 0.8];
 	return <path d={`M${x0},${y0}L${x1},${y1}M${bx + wx},${by + wy}L${x1},${y1}L${bx - wx},${by - wy}`} />;
+}
+
+// Both models' solutions in small print, as in the paper.
+export function Solutions() {
+	return (
+		<div className="space-y-3 text-[10px] leading-snug text-neutral-600 sm:text-[11px] dark:text-neutral-400">
+			<Legend line="border-solid border-sky-600 dark:border-sky-400" label="With drag and spin">
+				<RealSolution />
+			</Legend>
+			<Legend line="border-dashed border-neutral-400 dark:border-neutral-500" label="Without drag or spin">
+				<math display="block">
+					<mi>y</mi>
+					<mrow>
+						<mo>(</mo>
+						<mi>x</mi>
+						<mo>)</mo>
+					</mrow>
+					<mo>=</mo>
+					<mo>−</mo>
+					<mn>0.0389</mn>
+					<msup>
+						<mi>x</mi>
+						<mn>2</mn>
+					</msup>
+					<mo>+</mo>
+					<mn>0.172</mn>
+					<mi>x</mi>
+					<mo>−</mo>
+					<mn>0.000881</mn>
+				</math>
+			</Legend>
+		</div>
+	);
 }
 
 // A line sample and label, with the equations below, small enough to fit the width.
