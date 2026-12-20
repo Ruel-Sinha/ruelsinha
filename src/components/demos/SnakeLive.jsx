@@ -175,7 +175,7 @@ export default function SnakeLive({ variant = 'card' }) {
 
 	const hero = variant === 'hero';
 
-	const canvas = <canvas ref={canvasRef} role="img" aria-label="A game of two-player Snake in progress" className={`block aspect-square bg-black ${hero ? 'w-full' : 'mx-auto w-56 max-w-full'}`} />;
+	const canvas = <canvas ref={canvasRef} role="img" aria-label="A game of two-player Snake in progress" className={`aspect-square bg-black ${hero ? 'absolute inset-y-0 left-1/2 h-full max-w-full -translate-x-1/2' : 'mx-auto block w-56 max-w-full'}`} />;
 	// What each apple does. On a card it sits beside the board; at the top of the page, under it.
 	const legend = (
 		<ul className={`text-xs text-neutral-600 dark:text-neutral-400 ${hero ? 'mt-2 flex flex-wrap gap-x-4 gap-y-1' : 'flex min-w-0 flex-1 flex-wrap content-start gap-x-4 gap-y-2 p-3 @[22rem]:flex-col @[22rem]:flex-nowrap'}`}>
@@ -224,10 +224,11 @@ export default function SnakeLive({ variant = 'card' }) {
 					</>
 				)
 			}
-			className={hero ? 'w-full' : ''}
+			className={hero ? 'flex w-full flex-1 flex-col' : ''}
 		>
 			{hero ? (
-				canvas
+				// The frame is as tall as the text beside it (square on a phone), and the board fills its height, in the middle of the black.
+				<div className="relative aspect-square min-h-0 flex-1 bg-black lg:aspect-auto lg:min-h-56">{canvas}</div>
 			) : (
 				// The board is kept small on a card, with the legend beside it when there is room.
 				<div className="flex flex-col @[22rem]:flex-row">

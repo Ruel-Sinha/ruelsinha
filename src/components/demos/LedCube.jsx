@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { FRAME_MS, LED_FRAMES } from '../../ledFrames';
+import SectionLink from '../SectionLink';
 import DemoFrame from './Frame';
 import { palette, useDemo } from './shared';
 
@@ -12,7 +13,7 @@ const CAMERA = 14; // distance, in LED spacings
 
 const isLit = (frame, plane, row, col) => (parseInt(frame[plane * N + row], 16) >> col) & 1;
 
-// `variant` is 'hero' at the top of the page (square), or 'card'.
+// `variant` is 'hero' at the top of the page (no top row, as tall as the text beside it), or 'card'.
 export default function LedCube({ variant = 'card' }) {
 	const canvasRef = useRef(null);
 	const view = useRef({ yaw: 0.6, pitch: 0.36, spinAt: 0, last: 0, drag: null });
@@ -120,7 +121,42 @@ export default function LedCube({ variant = 'card' }) {
 		view.current.spinAt = view.current.last + 1.5;
 	};
 
-		const hero = variant === 'hero';
+	const hero = variant === 'hero';
+	const canvas = (
+		<canvas
+			ref={canvasRef}
+			role="img"
+			aria-label="A 4 by 4 by 4 cube of LEDs with three lit, moving through the cube like a snake"
+			onPointerDown={onPointerDown}
+			onPointerMove={onPointerMove}
+			onPointerUp={onPointerUp}
+			onPointerCancel={onPointerUp}
+			className={`cursor-grab touch-pan-y active:cursor-grabbing ${hero ? 'absolute inset-0 h-full w-full' : 'block aspect-[4/3] w-full'}`}
+		/>
+	);
+
+	// At the top of the page: just the cube and one line under it. The frame is as tall as the text beside it
+	// (square on a phone, where it sits under the text), so the canvas fills a box instead of setting its height.
+	if (hero) {
+		return (
+			<DemoFrame
+				paused={paused}
+				onToggle={toggle}
+				caption={
+					<>
+						My{' '}
+						<SectionLink id="cube" className="underline decoration-neutral-400/60 underline-offset-4 hover:decoration-current">
+							4×4×4 LED cube
+						</SectionLink>
+						. Drag to turn it.
+					</>
+				}
+				className="flex w-full flex-1 flex-col"
+			>
+				<div className="relative aspect-square min-h-0 flex-1 lg:aspect-auto lg:min-h-72">{canvas}</div>
+			</DemoFrame>
+		);
+	}
 
 	return (
 		<DemoFrame
@@ -133,18 +169,8 @@ export default function LedCube({ variant = 'card' }) {
 				</span>
 			}
 			caption="64 LEDs · 128 frames · drag to turn"
-			className={hero ? 'w-full' : ''}
 		>
-			<canvas
-				ref={canvasRef}
-				role="img"
-				aria-label="A 4 by 4 by 4 cube of LEDs with three lit, moving through the cube like a snake"
-				onPointerDown={onPointerDown}
-				onPointerMove={onPointerMove}
-				onPointerUp={onPointerUp}
-				onPointerCancel={onPointerUp}
-				className={`block w-full cursor-grab touch-pan-y active:cursor-grabbing ${hero ? 'aspect-square' : 'aspect-[4/3]'}`}
-			/>
+			{canvas}
 		</DemoFrame>
 	);
 }
