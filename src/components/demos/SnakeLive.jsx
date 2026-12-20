@@ -35,6 +35,10 @@ const LEGEND = [
 	['f', 'the other snake freezes'],
 ];
 const WEAK = [code('w'), code('q')]; // player 1's and player 2's weak part
+const PLAYERS = [
+	['green', '#5fc200'],
+	['pink', '#ff1493'],
+];
 
 const MOVES = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 const BACK = { u: 'd', d: 'u', l: 'r', r: 'l' };
@@ -98,6 +102,7 @@ export default function SnakeLive({ variant = 'card' }) {
 	const state = useRef({ moves: 0, due: 0, frozen: [false, false] });
 	const [scores, setScores] = useState([0, 0]);
 	const [failed, setFailed] = useState(false);
+	const [eaten, setEaten] = useState(null); // the apple just eaten and who ate it, for a moment
 
 	const start = (g) => {
 		board.current = Array(SIZE * SIZE);
@@ -116,7 +121,13 @@ export default function SnakeLive({ variant = 'card' }) {
 				const dir = choose(board.current, player);
 				if (dir) g.handleEvent(KEYS[player][dir]);
 			}
-			for (const cell of g.getUpdated(g.loop())) board.current[cell.y * SIZE + cell.x] = cell;
+			for (const cell of g.getUpdated(g.loop())) {
+				const index = cell.y * SIZE + cell.x;
+				// A head arriving on an apple: the key under the board says which apple, and who ate it.
+				const was = board.current[index]?.elem;
+				if ((cell.elem === 1 || cell.elem === 2) && cell.dir !== 0 && APPLES.includes(was)) setEaten({ apple: was, player: cell.elem - 1, move: s.moves });
+				board.current[index] = cell;
+			}
 			s.frozen = [g.getState(1) > 0, g.getState(2) > 0];
 			const next = [g.getScore(1), g.getScore(2)];
 			setScores((old) => (old[0] === next[0] && old[1] === next[1] ? old : next));
@@ -151,6 +162,13 @@ export default function SnakeLive({ variant = 'card' }) {
 		}
 	});
 
+	// The note beside the key goes again after a moment.
+	useEffect(() => {
+		if (!eaten) return undefined;
+		const timer = setTimeout(() => setEaten(null), 2600);
+		return () => clearTimeout(timer);
+	}, [eaten]);
+
 	// Load the game only here, in the browser, so the page itself does not wait for it.
 	useEffect(() => {
 		let cancelled = false;
@@ -180,12 +198,23 @@ export default function SnakeLive({ variant = 'card' }) {
 	const legend = (
 		<ul className={`text-xs text-neutral-600 dark:text-neutral-400 ${hero ? 'mt-2 flex flex-wrap gap-x-4 gap-y-1' : 'flex min-w-0 flex-1 flex-wrap content-start gap-x-4 gap-y-2 p-3 @[22rem]:flex-col @[22rem]:flex-nowrap'}`}>
 			{!hero && <li className="w-full font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Apples</li>}
-			{LEGEND.map(([elem, effect]) => (
-				<li key={elem} className="flex items-start gap-1.5">
-					<span className="mt-0.5 size-3 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
-					{effect}
-				</li>
-			))}
+			{LEGEND.map(([elem, effect]) => {
+				const now = eaten?.apple === code(elem);
+				return (
+					<li key={elem} className={`flex items-start gap-1.5 transition-colors ${now ? 'font-semibold text-neutral-900 dark:text-white' : ''}`}>
+						<span className="mt-0.5 size-3 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
+						<span>
+							{effect}
+							{now && (
+								<span className="whitespace-nowrap" style={{ color: PLAYERS[eaten.player][1] }}>
+									{' '}
+									← {PLAYERS[eaten.player][0]} ate it
+								</span>
+							)}
+						</span>
+					</li>
+				);
+			})}
 		</ul>
 	);
 
@@ -196,9 +225,9 @@ export default function SnakeLive({ variant = 'card' }) {
 			onToggle={toggle}
 			controls={
 				<span aria-label={`Score: green ${scores[0]}, pink ${scores[1]}`} className="mr-1 flex items-center gap-2 font-mono text-sm font-bold tabular-nums">
-					<span style={{ color: '#5fc200' }}>{scores[0]}</span>
+					<span style={{ color: PLAYERS[0][1] }}>{scores[0]}</span>
 					<span className="text-neutral-400">:</span>
-					<span style={{ color: '#ff1493' }}>{scores[1]}</span>
+					<span style={{ color: PLAYERS[1][1] }}>{scores[1]}</span>
 				</span>
 			}
 			caption={
