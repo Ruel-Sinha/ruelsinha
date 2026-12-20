@@ -16,7 +16,7 @@ export default function DraftSwitch() {
 			type="button"
 			onClick={() => setHidden(!hidden)}
 			aria-pressed={hidden}
-			className="fixed bottom-3 left-3 z-40 cursor-pointer border-2 border-dashed border-amber-500/70 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-950 shadow-md dark:bg-[hsl(40_35%_13%)] dark:text-amber-100"
+			className="fixed bottom-3 right-3 z-40 cursor-pointer border-2 border-dashed border-amber-500/70 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-950 shadow-md dark:bg-[hsl(40_35%_13%)] dark:text-amber-100"
 		>
 			{hidden ? 'Show Draft notes' : 'Hide Draft notes'}
 		</button>
