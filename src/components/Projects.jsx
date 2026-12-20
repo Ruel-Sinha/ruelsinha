@@ -26,9 +26,9 @@ export default function Projects({ id, title, reading }) {
 			<Jump reading={reading} />
 			<Cards projects={main} />
 			<Group title={STUDIO.title} intro={STUDIO.intro} />
-			<Cards projects={studio} />
+			<Cards projects={studio} headed />
 			<Group title="In progress" />
-			<Cards projects={last} />
+			<Cards projects={last} headed />
 		</Section>
 	);
 }
@@ -82,11 +82,12 @@ function Group({ title, intro }) {
 	);
 }
 
-function Cards({ projects }) {
+// `headed` cards follow a group heading: a link to the first of them stops a little higher, so the heading stays in view under the strip.
+function Cards({ projects, headed }) {
 	return (
 		<div className="grid gap-8">
-			{projects.map((p) => (
-				<Project key={p.id} {...p} />
+			{projects.map((p, i) => (
+				<Project key={p.id} {...p} underHeading={headed && i === 0} />
 			))}
 		</div>
 	);
@@ -95,7 +96,7 @@ function Cards({ projects }) {
 // A card. Left: the heading, where and when, the tags, the result, the text, and at the foot the links.
 // Right: one visual, a photo of the real thing if there is one, or else the demo.
 // The longer explanation opens under both, across the whole card, when "How it works" is pressed.
-function Project({ id, title, context, tags, date, icon: Icon, demo, links, text, benchmark, photo, figure, how, was, draft }) {
+function Project({ id, title, context, tags, date, icon: Icon, demo, links, text, benchmark, photo, figure, how, was, draft, underHeading }) {
 	const heroDemo = useHeroDemo();
 	const [open, setOpen] = useState(false);
 	const robot = demo === 'robot';
@@ -121,7 +122,7 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, links, text
 	const rewritten = was && `The text above is new: shorter, with the result first. Your lines were: ${was.map((line) => `“${line}”`).join(' ')} Put any back, or rewrite it in your own words.`;
 
 	return (
-		<article id={id} className={`scroll-mt-32 p-6 md:p-8 ${CARD} ${demo ? SPLIT : ''}`}>
+		<article id={id} className={`p-6 md:p-8 ${underHeading ? 'scroll-mt-44' : 'scroll-mt-32'} ${CARD} ${demo ? SPLIT : ''}`}>
 			<header className={HEAD}>
 				<h3 className="flex items-start gap-2.5 text-2xl font-semibold">
 					<Icon aria-hidden className="mt-1 h-6 w-6 shrink-0 text-sky-700 dark:text-sky-300" />

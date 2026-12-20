@@ -29,7 +29,8 @@ function useReading() {
 		let frame = 0;
 		const measure = () => {
 			frame = 0;
-			const line = window.innerHeight * 0.3;
+			// The line is never above where a link to a card stops (see scroll-mt on the cards), however short the window.
+			const line = Math.max(window.innerHeight * 0.3, 190);
 			const section = passed(IDS, line) ?? IDS[0];
 			const card = section === 'projects' ? passed(CARD_IDS, line) : null;
 			setReading((old) => (old.section === section && old.card === card ? old : { section, card }));
