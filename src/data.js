@@ -55,7 +55,7 @@ export const DESIGN_TEAM = {
 		{ icon: Cpu, title: 'State Machine', text: 'Stores the state of the robot using internal code and field position and allocates current to corresponding motors.' },
 		{ icon: Crosshair, title: 'Testing and tuning', text: 'Heavy testing and debugging on the robot along with refining odometry and PID.' },
 	],
-	draft: 'Is there a result to add here? For example a competition placement, or how much time the movement function saves.',
+	draft: 'Is there a result to add here? For example a competition placement, or how much time the movement function saves. And do the two drawings above match what your motion profile and movement function do?',
 };
 
 // In page order. `featured` and `wide` cards span the full width.
