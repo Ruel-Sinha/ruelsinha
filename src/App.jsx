@@ -56,7 +56,8 @@ export default function App() {
 				<Component key={section.id} {...section} />
 			))}
 
-			<section className="mx-auto w-full max-w-4xl px-4 pb-4 pt-10">
+			{/* The background turns more of its dots into notes as this section scrolls into view (data-music-notes). */}
+			<section data-music-notes className="mx-auto w-full max-w-4xl px-4 pb-4 pt-10">
 				<div className="flex flex-col items-center gap-4 text-center">
 					<h2 className="text-3xl font-bold sm:text-4xl">Music</h2>
 					<p className="max-w-xl text-lg text-neutral-700 dark:text-neutral-300">

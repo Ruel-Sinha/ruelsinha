@@ -8,11 +8,13 @@ const FADE = 7 * SPACING; // px past the highlighted area where its green fades 
 // A fixed dot grid behind the page. Two slow waves move across it and interfere,
 // so bands of dots brighten and fade; dots near the cursor glow too.
 // A few dots are "note dots": while a bright band passes over one, it grows into a small music note
-// and shrinks back to a dot as the band moves on. `notes` sets how many (about one dot in that many).
+// and shrinks back to a dot as the band moves on. `notes` sets how many (about one dot in that many),
+// and more of them join in as an element marked `data-music-notes` (the Music section) scrolls into view.
 // Dots behind an element marked `data-dot-highlight` (if the page has one) are green, fading out around it,
 // and a snake wanders along the dots inside the element marked `data-dot-snake` (see dotSnake.js). It glows while that element has `data-glow`.
 const NOTE_FROM = 0.45; // brightness (0 to 1) at which a note dot starts to grow
 const NOTE_SIZE = 5; // px: the note head's width at full brightness
+const NOTES_NEAR_MUSIC = 7; // about one dot in this many is a note dot once the Music section is on screen
 
 // The same choice for a dot on every visit and every frame: a number from 0 to 1 from its column and row.
 const pick = (col, row) => {
@@ -80,6 +82,10 @@ export default function Background({ theme, notes = 26 }) {
 		const draw = (ms) => {
 			const t = ms / 1000;
 			const area = document.querySelector('[data-dot-highlight]')?.getBoundingClientRect();
+			// How far the Music section has come up the screen, from 0 (not yet) to 1 (well in view).
+			const music = document.querySelector('[data-music-notes]')?.getBoundingClientRect();
+			const near = music ? Math.min(1, Math.max(0, (height - music.top) / (height * 0.5))) : 0;
+			const share = 1 / notes + (1 / Math.min(notes, NOTES_NEAR_MUSIC) - 1 / notes) * near;
 			ctx.clearRect(0, 0, width, height);
 			for (let x = SPACING / 2; x < width; x += SPACING) {
 				for (let y = SPACING / 2; y < height; y += SPACING) {
@@ -95,11 +101,10 @@ export default function Background({ theme, notes = 26 }) {
 					ctx.fillStyle = `rgb(${rgb} / ${alpha})`;
 					// A note dot under a bright band is drawn as a note; every other dot is a dot.
 					const [col, row] = [Math.round(x / SPACING), Math.round(y / SPACING)];
-					const choice = pick(col, row);
-					const grown = choice < 1 / notes ? (v - NOTE_FROM) / (1 - NOTE_FROM) : 0;
+					const grown = pick(col, row) < share ? (v - NOTE_FROM) / (1 - NOTE_FROM) : 0;
 					if (grown > 0) {
 						ctx.strokeStyle = ctx.fillStyle = `rgb(${rgb} / ${Math.min(1, alpha + 0.25 * grown)})`;
-						drawNote(ctx, x, y, 2 + (NOTE_SIZE - 2) * grown, Math.floor(choice * notes * 3));
+						drawNote(ctx, x, y, 2 + (NOTE_SIZE - 2) * grown, Math.floor(pick(row + 7, col + 3) * 3));
 						continue;
 					}
 					ctx.beginPath();
