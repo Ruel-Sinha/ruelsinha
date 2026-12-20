@@ -1,197 +1,224 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ChevronDown, MoveLeft, Play } from 'lucide-react';
-import { IN_BROWSER } from '../browser';
-import { PROJECTS, SHOW_DRAFTS, STUDIO } from '../data';
+import { ArrowUp, ArrowUpRight, Play } from 'lucide-react';
+import { PROJECTS, STUDIO } from '../data';
+import { useHeroDemo } from '../heroDemo';
+import BattleRobot from './demos/BattleRobot';
+import DemoFrame from './demos/Frame';
+import { PANEL } from './demos/shared';
+import HeatDiffusion, { Stencil } from './demos/HeatDiffusion';
+import LedCube from './demos/LedCube';
+import Microgrid from './demos/Microgrid';
+import SnakeLive from './demos/SnakeLive';
 import ReactionTest from './ReactionTest';
-import Section, { CARD, Chip, Draft, Logo, MUTED } from './Section';
+import Section, { CARD, Chip, Draft, ExternalLink, Logo, MUTED } from './Section';
+import SectionLink from './SectionLink';
 import TrajectoryPlot from './Trajectory';
 
-const HINT_KEY = 'studio-hint-seen';
+const LINK_BUTTON =
+	'inline-flex items-center gap-1.5 border-2 border-sky-700/25 px-3 py-1 text-sm font-semibold text-sky-800 transition-colors hover:border-sky-700/50 hover:bg-sky-500/10 dark:border-sky-300/25 dark:text-sky-200 dark:hover:border-sky-300/50';
+
+// Demos that go beside the text (they are about square); the others go under it, across the card.
+const BESIDE = ['snake', 'cube', 'trajectory'];
 
 export default function Projects({ id, title }) {
-	// const mediaLink = (
-	// 	<a href={LINKS.media} target="_blank" rel="noopener noreferrer" className={BUTTON}>
-	// 		<Images className="h-5 w-5" />
-	// 		Photos & videos
-	// 	</a>
-	// );
-
+	const main = PROJECTS.filter((p) => !p.studio && !p.last);
 	const studio = PROJECTS.filter((p) => p.studio);
-
-	// The first-visit hint (like the ones in About and Skills): the word "Studio" glows, with an arrow, until the box is opened once.
-	const [hint, setHint] = useState(() => IN_BROWSER && !localStorage.getItem(HINT_KEY));
-	const opened = (e) => {
-		if (!hint || !e.currentTarget.open) return;
-		setHint(false);
-		localStorage.setItem(HINT_KEY, '1');
-	};
+	const last = PROJECTS.filter((p) => p.last);
 
 	return (
 		<Section id={id} title={title}>
-			<div className="grid gap-6 md:grid-cols-2">
-				{PROJECTS.filter((p) => !p.studio && (SHOW_DRAFTS || !p.draftCard)).map((p) => (
-					<Project key={p.title} {...p} />
-				))}
+			<Cards projects={main} />
+
+			{/* The Studio: the older projects, in one tinted box. */}
+			<div className="mt-6 border-2 border-sky-900/10 bg-sky-200/40 p-4 sm:p-6 dark:border-sky-200/10 dark:bg-sky-400/10">
+				<h3 className="text-2xl font-semibold">{STUDIO.title}</h3>
+				<p className="mb-5 mt-1 text-neutral-600 dark:text-neutral-400">{STUDIO.intro}</p>
+				<Cards projects={studio} />
 			</div>
 
-			{/* The Studio: the older projects in one tinted box. It starts folded shut, so the page stays short;
-			    a <details> element keeps the cards in the page's HTML and opens without any script. */}
-			<details onToggle={opened} className="group/studio mt-6 border-2 border-sky-900/10 bg-sky-200/40 dark:border-sky-200/10 dark:bg-sky-400/10">
-				<summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 sm:p-6 [&::-webkit-details-marker]:hidden">
-					<div>
-						<h3 className="flex items-center gap-3 text-2xl font-semibold">
-							<span className="relative">
-								<AnimatePresence>
-									{hint && (
-										<motion.span
-											key="glow"
-											aria-hidden
-											exit={{ opacity: 0 }}
-											className="pointer-events-none absolute -inset-x-2 -inset-y-1 animate-pulse bg-red-500/60 blur-md"
-										/>
-									)}
-								</AnimatePresence>
-								<span className="relative">{STUDIO.title}</span>
-							</span>
-							<AnimatePresence>
-								{hint && (
-									<motion.span
-										key="arrow"
-										aria-hidden
-										initial={{ opacity: 0 }}
-										animate={{ opacity: 1, x: [3, 0, 3] }}
-										exit={{ opacity: 0 }}
-										transition={{ x: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } }}
-										className="flex items-center gap-1 text-sm font-medium text-red-500"
-									>
-										<MoveLeft className="h-6 w-6" />
-										click
-									</motion.span>
-								)}
-							</AnimatePresence>
-						</h3>
-						<p className="mt-1 text-neutral-600 dark:text-neutral-400">{STUDIO.intro}</p>
-					</div>
-					<span className="flex shrink-0 items-center gap-2 text-sm font-semibold text-sky-800 dark:text-sky-200">
-						{studio.length} projects
-						<ChevronDown className="h-5 w-5 transition-transform group-open/studio:rotate-180" />
-					</span>
-				</summary>
-				<div className="grid grid-cols-1 gap-6 px-4 pb-4 sm:px-6 sm:pb-6 md:grid-cols-2">
-					{studio.map((p) => (
-						<Project key={p.title} {...p} />
-					))}
-				</div>
-			</details>
+			<div className="mt-6">
+				<Cards projects={last} />
+			</div>
 		</Section>
 	);
 }
 
-// Featured and wide cards span the full width, with the text beside the title.
-// `demo` adds a button at the bottom (see PROJECTS in data.js).
-function Project({ title, context, tags, date, icon, featured, wide, demo, link, text, draft, draftCard }) {
-	const full = featured || wide;
-	const trajectory = demo === 'trajectory';
-	const [plotting, setPlotting] = useState(false);
-
-	// While the plot shows, the next click or tap anywhere puts the card back.
-	useEffect(() => {
-		if (!plotting) return;
-		const close = () => setPlotting(false);
-		document.addEventListener('pointerdown', close);
-		return () => document.removeEventListener('pointerdown', close);
-	}, [plotting]);
-
-	const card = (
-		<article
-			className={`relative flex-1 flex-col overflow-hidden p-6 ${CARD} ${draftCard ? 'border-dashed border-amber-500/70! dark:border-amber-400/60!' : ''} ${full ? 'md:col-span-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:p-8' : ''} ${
-				trajectory && !plotting ? 'flex' : ''
-			}`}
-		>
-			<div>
-				<div className="flex items-start justify-between gap-4 ml-1.5">
-					<Logo icon={icon} size="h-12 w-12" />
-					<span className={`text-sm ${MUTED}`}>{date}</span>
-				</div>
-				<h3 className={`mt-4 font-semibold ml-1.5 ${featured ? 'text-2xl' : 'text-lg'}`}>{title}</h3>
-				{context && <p className="text-neutral-600 dark:text-neutral-400">{context}</p>}
-				{/* Tags on the left, the link (if any) on the right. */}
-				<div className="mt-3 flex flex-wrap items-center justify-between gap-2 ml-1.5">
-					<div className="flex flex-wrap gap-2">
-						{tags.map((t) => (
-							<Chip key={t}>{t}</Chip>
-						))}
-					</div>
-					{link && <ProjectLink {...link} />}
-				</div>
-        {demo === 'reaction' && <ReactionTest />}
-			</div>
-
-			{/* The body. On the trajectory card it folds away while the plot shows. */}
-			<motion.div
-				initial={false}
-				animate={plotting ? { height: 0, opacity: 0 } : { height: 'auto', opacity: 1 }}
-				transition={{ duration: 0.4, ease: 'easeInOut' }}
-				className={`flex flex-auto flex-col ${trajectory ? 'overflow-hidden' : ''}`}
-			>
-				<div className={`mt-4 space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300 ${full ? 'md:mt-0' : ''}`}>
-					{text.map((t) => (
-						<p key={t}>{t}</p>
-					))}
-				</div>
-				<Draft>{draft}</Draft>
-				{trajectory && <Equation plotting={plotting}/>}
-				{trajectory && (
-					<DemoButton icon={Play} onClick={() => setPlotting(true)}>
-						See graph
-					</DemoButton>
-				)}
-				{demo === 'snake' && (
-					<DemoButton icon={Play} href="/snake/">
-						Play
-					</DemoButton>
-				)}
-			</motion.div>
-		</article>
-	);
-
-	if (!trajectory) return card;
-
-	// The trajectory card spans two rows. Plotting folds it down to its heading and draws the plot below.
+function Cards({ projects }) {
 	return (
-		<div className="flex flex-col gap-6 md:row-span-2">
-			{card}
-			<AnimatePresence>
-				{plotting && (
-					<motion.div
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1, transition: { delay: 0.2, duration: 0.4 } }}
-						exit={{ opacity: 0, transition: { duration: 0.15 } }}
-						className="flex flex-1 flex-col justify-center"
-					>
-						<TrajectoryPlot />
-					</motion.div>
-				)}
-			</AnimatePresence>
+		<div className="grid gap-6 md:grid-cols-2">
+			{projects.map((p) => (
+				<Project key={p.title} {...p} />
+			))}
 		</div>
 	);
 }
 
-// A button (or a link, with `href`) at the bottom of a card, styled like the project links.
-function DemoButton({ icon: Icon, href, onClick, children }) {
-	const Tag = href ? 'a' : 'button';
+// A card: the heading, the text and, for most projects, a live demo.
+// Small cards share a row. The others span it, with the demo beside the text or under it (see BESIDE).
+function Project({ title, context, tags, date, icon, small, demo, link, text, mine, benchmark, draft }) {
+	const heroDemo = useHeroDemo();
+	const beside = BESIDE.includes(demo);
+	const under = demo && !beside;
+
+	const heading = (
+		<div>
+			<div className="flex items-start justify-between gap-4">
+				<Logo icon={icon} size="h-12 w-12" />
+				<span className={`text-sm ${MUTED}`}>{date}</span>
+			</div>
+			<h3 className={`mt-4 font-semibold ${small ? 'text-lg' : 'text-2xl'}`}>{title}</h3>
+			{context && <p className="text-neutral-600 dark:text-neutral-400">{context}</p>}
+			{/* Tags on the left, the link (if any) on the right. */}
+			<div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+				<div className="flex flex-wrap gap-2">
+					{tags.map((t) => (
+						<Chip key={t}>{t}</Chip>
+					))}
+				</div>
+				{link && <ProjectLink {...link} />}
+			</div>
+		</div>
+	);
+
+	const body = (
+		<div>
+			<div className="space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300">
+				{text.map((t) => (
+					<p key={t}>{t}</p>
+				))}
+			</div>
+			{demo === 'trajectory' && <Equation />}
+			{mine && <Mine mine={mine} />}
+			<Draft>{draft}</Draft>
+		</div>
+	);
+
+	// The demo that is playing at the top of the page is not played twice: its card points up to it.
+	const view = demo === heroDemo ? <AtTheTop demo={demo} /> : <Demo demo={demo} />;
+
+	if (small) {
+		return (
+			<article className={`flex flex-col gap-4 p-6 ${CARD}`}>
+				{heading}
+				{body}
+				{under && <div className="mt-auto pt-1">{view}</div>}
+			</article>
+		);
+	}
+
 	return (
-		<div className="mt-auto pt-5">
-			<Tag
-				href={href}
-				type={href ? undefined : 'button'}
-				onClick={onClick}
-				className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-sky-700/25 px-3 py-1 text-sm font-semibold text-sky-800 transition-colors hover:border-sky-700/50 hover:bg-sky-500/10 dark:border-sky-300/25 dark:text-sky-200 dark:hover:border-sky-300/50"
-			>
-				<Icon className="h-4 w-4" />
-				{children}
-			</Tag>
+		<article className={`p-6 md:col-span-2 md:p-8 ${CARD}`}>
+			{beside ? (
+				<div className="grid items-start gap-6 md:grid-cols-2 md:gap-8">
+					<div className="space-y-4">
+						{heading}
+						{body}
+					</div>
+					{view}
+				</div>
+			) : (
+				<>
+					<div className="grid gap-4 md:grid-cols-[2fr_3fr] md:gap-8">
+						{heading}
+						{body}
+					</div>
+					{benchmark && <Benchmark {...benchmark} />}
+					{under && <div className="mt-6">{view}</div>}
+				</>
+			)}
+		</article>
+	);
+}
+
+function Demo({ demo }) {
+	if (demo === 'heat') return <HeatDiffusion />;
+	if (demo === 'microgrid') return <Microgrid />;
+	if (demo === 'snake') return <SnakeLive />;
+	if (demo === 'cube') return <LedCube />;
+	if (demo === 'robot') return <BattleRobot />;
+	if (demo === 'reaction') return <ReactionTest />;
+	if (demo === 'trajectory') {
+		return (
+			<DemoFrame label="Spinning ball · both models" caption="The solid line is the model with drag and spin, with the three forces on the ball. The dashed line is the plain parabola.">
+				<div className="px-4 py-5">
+					<TrajectoryPlot />
+				</div>
+			</DemoFrame>
+		);
+	}
+	return null;
+}
+
+// In place of a demo that is already playing at the top of the page.
+function AtTheTop({ demo }) {
+	return (
+		<div className={`flex flex-col items-start gap-3 p-4 ${PANEL}`}>
+			<p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+				{demo === 'snake' ? 'The game is playing at the top of this page.' : 'The cube is running at the top of this page.'}
+			</p>
+			<div className="flex flex-wrap gap-2">
+				<SectionLink id="about" className={LINK_BUTTON}>
+					<ArrowUp className="h-4 w-4" />
+					Watch it
+				</SectionLink>
+				{demo === 'snake' && (
+					<a href="/snake/" className={`${LINK_BUTTON} hidden [@media(hover:hover)]:inline-flex`}>
+						<Play className="h-4 w-4" />
+						Play
+					</a>
+				)}
+			</div>
+		</div>
+	);
+}
+
+// Which part of the project was Ruel's own. `mine` is a sentence, or { text, label, url } to end it with a link to the code.
+function Mine({ mine }) {
+	return (
+		<p className="mt-4 border-l-4 border-emerald-600/50 pl-3 text-sm leading-relaxed text-neutral-700 dark:border-emerald-300/50 dark:text-neutral-300">
+			<span className="font-semibold text-neutral-900 dark:text-white">My part: </span>
+			{typeof mine === 'string' ? (
+				mine
+			) : (
+				<>
+					{mine.text} <ExternalLink href={mine.url}>{mine.label}</ExternalLink>.
+				</>
+			)}
+		</p>
+	);
+}
+
+// The benchmark result beside the stencil it timed. The times are the evaluator's, not the browser's.
+function Benchmark({ reference, mine, source }) {
+	const rows = [
+		['Reference', reference, `about ${Math.round(reference)} ms`, 'bg-neutral-400/70 dark:bg-neutral-500/70'],
+		['My submission', mine, `${mine.toFixed(1)} ms`, 'bg-linear-to-r from-sky-500 to-emerald-500'],
+	];
+	return (
+		<div className={`mt-6 grid items-center gap-x-8 gap-y-5 p-4 sm:grid-cols-[auto_1fr] sm:p-5 ${PANEL}`}>
+			<div className="flex items-center gap-4">
+				<Stencil />
+				<p className="max-w-44 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+					The stencil: each new cell is 4⁄8 of itself plus 1⁄8 of each neighbour.
+				</p>
+			</div>
+			<div>
+				<p className={`text-[11px] font-semibold uppercase tracking-wider ${MUTED}`}>Run time on the UWHPC evaluator</p>
+				<div className="mt-2 space-y-2">
+					{rows.map(([label, ms, shown, colour]) => (
+						<div key={label} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 text-sm">
+							<span>{label}</span>
+							<span className="flex items-center gap-2">
+								<span className={`h-3 ${colour}`} style={{ width: `${(ms / reference) * 70}%` }} />
+								<span className="whitespace-nowrap font-semibold tabular-nums">{shown}</span>
+							</span>
+						</div>
+					))}
+				</div>
+				<p className={`mt-3 text-xs leading-relaxed ${MUTED}`}>
+					{(reference / mine).toFixed(1)}× faster than the reference. Measured by the UWHPC evaluator on the{' '}
+					<ExternalLink href={source}>pull request</ExternalLink>, not in your browser.
+				</p>
+			</div>
 		</div>
 	);
 }
@@ -212,7 +239,7 @@ function ProjectLink({ label, url }) {
 }
 
 // The ball's equations of motion in MathML.
-function Equation({ plotting }) {
+function Equation() {
 	const d = (top, bottom) => (
 		<mfrac>
 			<mrow>{top}</mrow>
@@ -229,7 +256,7 @@ function Equation({ plotting }) {
 	);
 
 	return (
-		<div className={`mt-4 space-y-3 ${plotting ? '' : 'overflow-x-auto'} bg-white/60 px-4 py-3 text-lg text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10`}>
+		<div className={`mt-4 space-y-3 overflow-x-auto bg-white/60 px-4 py-3 text-lg text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10`}>
 			<math display="block">
 				<mi>m</mi>
 				{second('x')}

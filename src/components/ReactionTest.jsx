@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import DemoFrame from './demos/Frame';
 import { MUTED } from './Section';
 
 // Start, wait a random 0.5 to 1.5 seconds for green, then click as fast as possible.
@@ -39,7 +40,8 @@ export default function ReactionTest() {
 	const [label, colour] = STATES[state];
 
 	return (
-		<div className="mt-auto flex items-center gap-3 pt-5">
+		<DemoFrame label="Reaction time · try it" caption="Press Start, wait for green, then click as fast as you can. The project timed students this way, morning and afternoon.">
+		<div className="flex items-center gap-3 px-3 py-5">
 			<button
 				type="button"
 				onPointerDown={(e) => e.button === 0 && press()}
@@ -52,5 +54,6 @@ export default function ReactionTest() {
 				{result}
 			</span>
 		</div>
+		</DemoFrame>
 	);
 }

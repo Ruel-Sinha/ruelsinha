@@ -7,6 +7,10 @@ import { Bot, Box, ChartLine, Code, Compass, Cpu, Crosshair, Database, Flame, Ga
 // Set SHOW_DRAFTS to false to hide every note and draft card at once.
 export const SHOW_DRAFTS = true;
 
+// What plays at the top of the main page, beside the introduction: 'snake' (the C++ game, playing itself) or 'cube' (the LED cube).
+// While SHOW_DRAFTS is on, a switch under it lets a reviewer try the other one. Choose one here before the site goes live.
+export const HERO_DEMO = 'snake';
+
 export const LINKS = {
 	email: 'mailto:ruel.sinha.can@gmail.com',
 	github: 'https://github.com/Ruel-Sinha',
@@ -58,40 +62,44 @@ export const DESIGN_TEAM = {
 	draft: 'Is there a result to add here? For example a competition placement, or how much time the movement function saves. And do the two drawings above match what your motion profile and movement function do?',
 };
 
-// In page order. `featured` and `wide` cards span the full width.
-// `studio` puts a card in the Studio box at the end of the Projects section, which opens on a click (see STUDIO below).
-// `demo` adds something to try on the card: 'snake' opens the game, 'trajectory' plots the paper's model
-// (that card also shows the equations of motion and spans two rows), and 'reaction' is a reaction-time test.
+// In page order: the strongest first.
+// `demo` puts a live demo on the card (see components/Projects.jsx): 'heat', 'microgrid', 'snake', 'trajectory', 'cube', 'robot' or 'reaction'.
+// `mine` says which part of the project is Ruel's own. `studio` puts a card in the Studio box (see STUDIO below).
+// `small` cards sit side by side; the others span the full width, with the demo beside the text.
 export const PROJECTS = [
+	{
+		title: 'Parallel Heat Diffusion Benchmark',
+		context: 'UWHPC onboarding problem',
+		tags: ['C++17', 'OpenMP'],
+		date: 'Sep 2026',
+		icon: Flame,
+		demo: 'heat',
+		link: { label: 'Pull request', url: 'https://github.com/UWHPC/onboarding-template/pull/68' },
+		text: [
+			'The task was to write a Grid class and a stencil function in C++17 for a 2D heat diffusion benchmark.',
+			'I keep the grid in one contiguous array, row after row, and split the rows between threads with OpenMP.',
+			'My submission ran in about 27 ms against the reference’s 51 ms, a score of 1.906 where 0.9 is a pass, and it passed the hidden tests.',
+		],
+		mine: 'All of it: the Grid class and the stencil function.',
+		// From the evaluator's comment on the pull request: 26.847 ms, score 1.906 (the reference's time divided by mine).
+		benchmark: { reference: 51.17, mine: 26.847, source: 'https://github.com/UWHPC/onboarding-template/pull/68' },
+		draft: 'Written from your pull request, and now a full card. Check it is right, and rewrite it in your own words. The pull request is still open, so the card does not say it was merged or that you are on the UWHPC team.',
+	},
 	{
 		title: 'Microgrid Controller Model',
 		context: 'Waterloo Engineering Competition (Programming)',
 		tags: ['C++'],
 		date: 'Nov 2026',
 		icon: Zap,
-		featured: true,
+		demo: 'microgrid',
 		link: { label: 'GitHub', url: 'https://github.com/Ruel-Sinha/wec-programming' },
 		text: [
 			'The challenge was to power simulated campus buildings at minimal cost given various power sources and random source failures.',
         'Three teammates and I collaborated effectively in order to combine our ideas and modules into a solution under the 7-hour time limit.',
 			'I wrote an algorithm which predicts the energy demand in the following hour using linear models. Using binomial probabilities, it then calculates the chance that the given battery will be needed and charges it accordingly.',
 		],
+		mine: { text: 'The battery-charging rule,', label: 'charge_battery.cpp', url: 'https://github.com/Ruel-Sinha/wec-programming/blob/main/charge_battery.cpp' },
 		draft: 'The resume says "4 teammates". This card says "Three teammates and I". Which is right? Also, how did the team place?',
-	},
-	{
-		title: 'Heat Diffusion Benchmark',
-		context: 'UWHPC onboarding problem',
-		tags: ['C++'],
-		date: 'Sep 2026',
-		icon: Flame,
-		wide: true,
-		draftCard: true,
-		link: { label: 'Pull request', url: 'https://github.com/UWHPC/onboarding-template/pull/68' },
-		text: [
-			'The task was to write a Grid class and a stencil function in C++17 for a 2D heat diffusion benchmark.',
-			'My submission ran in about 27 ms against the reference’s 51 ms, a score of 1.906 where 0.9 is a pass, and it passed the hidden tests.',
-		],
-		draft: 'New card, written from your pull request. Is this your own work, and do you want it on the site? If yes, add one line on what made it faster. It could then replace Snake in the first line of the page.',
 	},
 	{
 		title: 'Multiplayer Snake Game',
@@ -107,17 +115,6 @@ export const PROJECTS = [
 		draft: 'The resume describes this as Python/Tkinter, Apr 2025. Should the resume change to the C++ version?',
 	},
 	{
-		title: 'Thumbnet',
-		tags: ['React', 'Supabase'],
-		date: 'In progress',
-		icon: Code,
-		text: [
-      'A freelance marketplace web app I\'m building with a partner.',
-      'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
-    ],
-		draft: 'There is no link yet. Ship it with a link, or cut this card?',
-	},
-	{
 		title: 'Spinning Ball Trajectory Paper',
 		tags: ['Calculus', 'Differential equations'],
 		date: 'Jan 2026',
@@ -131,33 +128,39 @@ export const PROJECTS = [
         'I derived the closed-form solution by reducing the parametric equations to second-order ODEs.',
         'Fitted to the ball’s real trajectory, it matches almost exactly, as opposed to the quadratic model.',
 		],
-	},
-	{
-		title: 'Tethered Battle Robot',
-		tags: ['Mechanical design'],
-		date: 'Jan 2025',
-		icon: Bot,
-		studio: true,
-		text: [
-			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
-        'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
-		],
+		mine: 'The closed-form solution.',
 	},
 	{
 		title: '3D LED Cube',
 		tags: ['Arduino', 'C++'],
 		date: 'Oct 2024',
 		icon: Box,
+		demo: 'cube',
 		studio: true,
 		text: ['Etched, drilled and soldered a PCB for a 4×4×4 LED cube.\nProgrammed unique light patterns for it in the Arduino IDE.'],
+		draft: 'The demo replays the pattern table from your LED_TEST.ino (128 frames, "task 2 - snake"). The sketch’s second line says its code was "written by someone else", and the loop that drives the cube matches a public Instructables tutorial. Is the pattern table yours? If so, say here that your part was the PCB and the patterns.',
+	},
+	{
+		title: 'Tethered Battle Robot',
+		tags: ['Mechanical design'],
+		date: 'Jan 2025',
+		icon: Bot,
+		demo: 'robot',
+		studio: true,
+		small: true,
+		text: [
+			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
+        'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
+		],
+		draft: 'The drawing was made from your two sentences. Does the lift really work like this? A photo of the robot would be better still.',
 	},
 	{
 		title: 'Reaction Time Statistics Project',
 		tags: ['Statistics'],
 		date: 'Jan 2026',
 		icon: ChartLine,
-		wide: true,
 		studio: true,
+		small: true,
 		demo: 'reaction',
 		link: { label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' },
 		text: [
@@ -166,12 +169,24 @@ export const PROJECTS = [
         'On average, students were 30.3 ms slower in the afternoon (n = 30, one-sided p = 0.00062), so we rejected the hypothesis of no difference.'
       ],
 	},
+	{
+		title: 'Thumbnet',
+		tags: ['React', 'Supabase'],
+		date: 'In progress',
+		icon: Code,
+		last: true,
+		text: [
+      'A freelance marketplace web app I\'m building with a partner.',
+      'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
+    ],
+		draft: 'There is no link yet. Ship it with a link, or cut this card?',
+	},
 ];
 
-// The box at the end of the Projects section that holds the `studio` projects. It starts folded shut.
+// The box in the Projects section that holds the `studio` projects.
 export const STUDIO = {
 	title: 'Studio',
-	intro: 'Older projects from before Waterloo. Two of them have something to try.',
+	intro: 'Older projects from before Waterloo.',
 };
 
 export const SKILLS = {
