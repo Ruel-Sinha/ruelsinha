@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BATTERY_MAX, createController, GENERATOR_FAIL } from '../../microgrid';
 import DemoFrame, { DemoButton } from './Frame';
 import { FONT, palette, useDemo } from './shared';
@@ -6,9 +6,10 @@ import { FONT, palette, useDemo } from './shared';
 // One day on the microgrid, hour by hour. Each hour the buildings' loads come in, and the charging rule
 // (src/microgrid.js, ported from charge_battery.cpp) forecasts the next hour and decides how far to charge the battery.
 // The loads, the grid price and how the battery is drawn down are sample values; only the charging rule is the project's code.
+// The slider picks an hour, and the two buttons change the conditions, so the rule's answer can be compared at once.
 
-const HOUR = 1.5; // seconds per hour of the day
-const REST = 3; // seconds to hold the finished day
+const HOUR = 1.4; // seconds per hour of the day while it plays
+const REST = 2.5; // seconds to hold the finished day
 const SOLAR = 200; // units of solar an hour, as in the competition
 const BUILDINGS = [
 	{ isLectureHall: true, size: 1 },
@@ -23,89 +24,101 @@ const Y_MAX = 420;
 const clock = (hour) => `${String(hour).padStart(2, '0')}:00`;
 const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 
+// Random numbers from a seed, so the same day can be played again under other conditions.
+function random(seed) {
+	let a = seed;
+	return () => {
+		a = (a + 0x6d2b79f5) | 0;
+		let t = Math.imul(a ^ (a >>> 15), 1 | a);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
 // A sample day: demand climbs until late morning and falls away again, with a little noise.
 const shape = (hour) => (hour <= 11 ? 15 + (50 * hour) / 11 : shape(23 - hour));
-const sampleLoads = (hour) => BUILDINGS.map(({ isLectureHall, size }) => ({ isLectureHall, load: Math.max(5, Math.round(shape(hour) * size + (Math.random() - 0.5) * 10)) }));
-
-function newDay() {
-	return { controller: createController(), hours: [], startedAt: null };
+function sampleDay(seed) {
+	const next = random(seed);
+	return Array.from({ length: 24 }, (_, hour) => ({
+		buildings: BUILDINGS.map(({ isLectureHall, size }) => ({ isLectureHall, load: Math.max(5, Math.round(shape(hour) * size + (next() - 0.5) * 10)) })),
+		gridIsDear: next() < 8 / 15,
+	}));
 }
 
-// Plays one hour: loads arrive, the battery covers what it is asked to, then the rule sets the charge.
-function playHour(day, cloudyForecast, generatorDown) {
-	const { state, chargeBattery } = day.controller;
-	const buildings = sampleLoads(state.hour);
-	const lecture = buildings.filter((b) => b.isLectureHall).reduce((sum, b) => sum + b.load, 0);
-	const other = buildings.reduce((sum, b) => sum + b.load, 0) - lecture;
+// Plays the day through: each hour the loads arrive, the battery covers what it is asked to, then the rule sets the charge.
+function play(sample, cloudyForecast, generatorDown) {
+	const { state, chargeBattery } = createController();
+	return sample.map(({ buildings, gridIsDear }) => {
+		const lecture = buildings.filter((b) => b.isLectureHall).reduce((sum, b) => sum + b.load, 0);
+		const other = buildings.reduce((sum, b) => sum + b.load, 0) - lecture;
 
-	// Sample use of the battery: when the grid is dear, it carries the lecture halls and whatever solar leaves over.
-	const before = state.battery;
-	const gridIsDear = Math.random() < 8 / 15;
-	const used = gridIsDear ? Math.min(state.battery, lecture + Math.max(0, other - SOLAR)) : 0;
-	state.battery -= used;
+		// Sample use of the battery: when the grid is dear, it carries the lecture halls and whatever solar leaves over.
+		const before = state.battery;
+		state.battery -= gridIsDear ? Math.min(state.battery, lecture + Math.max(0, other - SOLAR)) : 0;
 
-	const decision = chargeBattery(cloudyForecast, generatorDown ? GENERATOR_FAIL : 0, buildings);
-	const hour = { hour: state.hour, lecture, other, before, afterUse: state.battery, cloudyForecast, ...decision };
-	state.battery += decision.charge;
-	hour.after = state.battery;
-	state.hour++;
-	day.hours.push(hour);
-	return hour;
+		const decision = chargeBattery(cloudyForecast, generatorDown ? GENERATOR_FAIL : 0, buildings);
+		const hour = { hour: state.hour, lecture, other, before, afterUse: state.battery, cloudyForecast, ...decision };
+		state.battery += decision.charge;
+		hour.after = state.battery;
+		state.hour++;
+		return hour;
+	});
 }
 
-// What the rule did this hour, in a sentence or two, with the numbers it used.
-function explain(h) {
-	if (!h) return 'Each hour the rule forecasts the next hour’s demand and decides how far to charge the battery.';
+// The same sample day under a clear and a cloudy forecast, to compare.
+const newDay = (seed, generatorDown) => {
+	const sample = sampleDay(seed);
+	return { seed, clear: play(sample, false, generatorDown), cloudy: play(sample, true, generatorDown) };
+};
+
+// What the rule did this hour, with the numbers it used. `other` is the same hour under the other forecast.
+function explain(h, other) {
 	const at = clock(h.hour);
-	if (h.rule === 'generator') return `${at}. The generator is down this hour, so there is nothing to charge with.`;
+	if (h.rule === 'generator') return `${at}. The generator is down, so there is nothing to charge with.`;
 	if (h.rule === 'last') return `${at}. The last hour of the day: nothing more to charge for.`;
 	const need = h.needLecture + h.needNonLecture;
 	const now = h.lecture + h.other;
-	let text;
-	if (h.rule === 'first') text = `${at}. One reading so far, so the forecast is a straight line from it up to 65 units a building by 11:00: about ${need} next hour.`;
-	else if (h.rule === 'line') text = `${at}. Morning: carry on in a straight line. Next hour ≈ 2 × ${now} − ${day1(h)} = ${need}.`;
-	else text = `${at}. After noon the day mirrors the morning, so next hour ≈ the ${clock(h.mirrorOf)} reading: ${need}.`;
-
-	if (h.chance !== null) {
-		const solar = h.solar ? ' Solar covers up to 200 of the other buildings.' : ' Cloudy forecast, so no solar to count on.';
-		text += `${solar} Chance the battery is still needed before midnight: 1 − (7/15)^${24 - h.hour} = ${Math.round(h.chance * 100)}%.`;
-	}
-	return `${text} Charge to ${h.chargeTo}${h.chargeTo === BATTERY_MAX ? ', the battery’s limit' : ''}.`;
+	if (h.rule === 'first') return `${at}. One reading so far, so the forecast is a straight line up to 65 units a building by 11:00: about ${need}. Charge to ${h.chargeTo}.`;
+	if (h.rule === 'line') return `${at}. Morning: next hour ≈ 2 × ${now} − ${2 * now - need} = ${need}. Charge to ${h.chargeTo}.`;
+	if (h.chance === null) return `${at}. Afternoon mirrors the morning: next hour ≈ the ${clock(h.mirrorOf)} reading, ${need}. Charge to ${h.chargeTo}.`;
+	const why = h.solar ? `Clear forecast: solar covers up to 200 of the other buildings, so the battery backs ${h.base}.` : `Cloudy forecast: no solar to count on, so the battery backs all ${h.base}.`;
+	return `${at}. ${why} Chance it is still needed tonight: ${Math.round(h.chance * 100)}%. Charge to ${h.chargeTo}. With a ${h.solar ? 'cloudy' : 'clear'} forecast: ${other.chargeTo}.`;
 }
-// The previous hour's total, which the straight-line forecast uses.
-const day1 = (h) => 2 * (h.lecture + h.other) - (h.needLecture + h.needNonLecture);
 
 export default function Microgrid() {
 	const canvasRef = useRef(null);
 	const day = useRef(null);
-	const options = useRef({ cloudy: false, generatorDown: false });
+	const time = useRef({ at: 0.999, last: null }); // `at` is the time of day in hours, with its fraction
 	const [cloudy, setCloudy] = useState(false);
 	const [generatorDown, setGeneratorDown] = useState(false);
-	const [caption, setCaption] = useState(() => explain(null));
+	const [hour, setHour] = useState(0);
 
-	const { paused, toggle } = useDemo(canvasRef, (ctx, width, height, t) => {
+	const today = () => (day.current ??= newDay(20261108, generatorDown));
+
+	const { paused, toggle, setPaused, redraw } = useDemo(canvasRef, (ctx, width, height, t) => {
 		const p = palette();
-		let d = (day.current ??= newDay());
-		if (d.startedAt === null) d.startedAt = t;
-		if (t - d.startedAt > 24 * HOUR + REST) {
-			d = day.current = newDay();
-			d.startedAt = t;
+		const now = time.current;
+		if (now.last !== null && t > now.last) now.at += (t - now.last) / HOUR;
+		now.last = t;
+		if (now.at > 24 + REST / HOUR) {
+			day.current = newDay(today().seed + 1, generatorDown);
+			now.at = 0;
 		}
-		const now = Math.min(23.999, (t - d.startedAt) / HOUR);
-		while (d.hours.length <= Math.floor(now)) {
-			const hour = playHour(d, options.current.cloudy, options.current.generatorDown);
-			setCaption(explain(hour));
-		}
-		const current = d.hours[Math.floor(now)];
-		const part = (t - d.startedAt) / HOUR >= 24 ? 1 : now % 1; // how far through the current hour
+		const d = today();
+		const hours = cloudy ? d.cloudy : d.clear;
+		const index = Math.min(23, Math.floor(now.at));
+		const part = now.at >= 24 ? 1 : now.at % 1; // how far through the current hour
+		const current = hours[index];
+		const other = (cloudy ? d.clear : d.cloudy)[index];
+		setHour((old) => (old === index ? old : index));
 
 		ctx.clearRect(0, 0, width, height);
 		ctx.font = `500 11px ${FONT}`;
 		ctx.textBaseline = 'alphabetic';
 
 		// Layout: the day's chart on the left, the battery on the right.
-		const batteryWidth = Math.max(64, width * 0.16);
-		const chart = { left: 30, right: width - batteryWidth - 18, top: 26, bottom: height - 24 };
+		const batteryWidth = Math.max(58, width * 0.17);
+		const chart = { left: 30, right: width - batteryWidth - 14, top: 26, bottom: height - 24 };
 		const slot = (chart.right - chart.left) / 24;
 		const y = (value) => chart.bottom - (value / Y_MAX) * (chart.bottom - chart.top);
 
@@ -122,13 +135,13 @@ export default function Microgrid() {
 			ctx.fillText(value, chart.left - 6, y(value) + 4);
 		}
 		ctx.textAlign = 'center';
-		for (const hour of [0, 6, 12, 18, 23]) ctx.fillText(clock(hour), chart.left + (hour + 0.5) * slot, chart.bottom + 15);
+		for (const tick of [0, 6, 12, 18]) ctx.fillText(clock(tick), chart.left + (tick + 0.5) * slot, chart.bottom + 15);
 		ctx.textAlign = 'left';
-		ctx.fillText('demand, units an hour', chart.left, chart.top - 12);
+		ctx.fillText('demand an hour', chart.left, chart.top - 12);
 
 		// One bar an hour: lecture halls below, other buildings above. The current hour's bar grows in.
 		const bar = Math.max(3, slot * 0.62);
-		for (const h of d.hours) {
+		for (const h of hours.slice(0, index + 1)) {
 			const grow = h === current ? ease(part / 0.3) : 1;
 			const x = chart.left + (h.hour + 0.5) * slot - bar / 2;
 			const lectureTop = y(h.lecture * grow);
@@ -142,7 +155,7 @@ export default function Microgrid() {
 		// The forecast for each next hour: a dashed outline first, then a tick left on the real bar to compare.
 		ctx.strokeStyle = p.amber;
 		ctx.lineWidth = 1.5;
-		for (const h of d.hours) {
+		for (const h of hours.slice(0, index + 1)) {
 			if (h.needLecture === undefined || h.hour === 23) continue;
 			const x = chart.left + (h.hour + 1.5) * slot;
 			const top = y(h.needLecture + h.needNonLecture);
@@ -165,9 +178,8 @@ export default function Microgrid() {
 		// The battery: drawn down as the hour starts, then charged towards the rule's target.
 		const battery = { left: width - batteryWidth, top: chart.top + 8, bottom: chart.bottom };
 		const level = (value) => battery.bottom - (value / BATTERY_MAX) * (battery.bottom - battery.top);
-		const charging = ease((part - 0.6) / 0.35);
-		const stored = current.before + (current.afterUse - current.before) * ease(part / 0.3) + (current.after - current.afterUse) * charging;
-		const cell = { x: battery.left + batteryWidth * 0.22, width: batteryWidth * 0.5 };
+		const stored = current.before + (current.afterUse - current.before) * ease(part / 0.3) + (current.after - current.afterUse) * ease((part - 0.6) / 0.35);
+		const cell = { x: battery.left + batteryWidth * 0.3, width: batteryWidth * 0.46 };
 		ctx.fillStyle = p.fill;
 		ctx.fillRect(cell.x, battery.top, cell.width, battery.bottom - battery.top);
 		ctx.fillStyle = p.green;
@@ -185,6 +197,21 @@ export default function Microgrid() {
 		ctx.fillText(Math.round(stored), cell.x + cell.width / 2, battery.top - 10);
 
 		if (current.chargeTo !== undefined && part > 0.55) {
+			// In the evening the forecast changes the target: show where it would be under the other forecast, faintly.
+			if (current.chance !== null && other.chargeTo !== undefined && other.chargeTo !== current.chargeTo) {
+				ctx.strokeStyle = p.muted;
+				ctx.lineWidth = 1.5;
+				ctx.setLineDash([3, 3]);
+				ctx.beginPath();
+				ctx.moveTo(cell.x - 6, level(other.chargeTo));
+				ctx.lineTo(cell.x + cell.width + 6, level(other.chargeTo));
+				ctx.stroke();
+				ctx.setLineDash([]);
+				ctx.fillStyle = p.muted;
+				ctx.font = `500 10px ${FONT}`;
+				ctx.textAlign = 'right';
+				ctx.fillText(current.solar ? 'cloudy' : 'clear', cell.x - 9, level(other.chargeTo) + 3);
+			}
 			// The target the rule chose, and how much the generator adds to reach it.
 			ctx.strokeStyle = p.amber;
 			ctx.lineWidth = 2;
@@ -192,52 +219,77 @@ export default function Microgrid() {
 			ctx.moveTo(cell.x - 6, level(current.chargeTo));
 			ctx.lineTo(cell.x + cell.width + 6, level(current.chargeTo));
 			ctx.stroke();
-			if (current.charge > 0) {
-				ctx.fillStyle = p.amber;
-				ctx.font = `700 11px ${FONT}`;
-				ctx.textAlign = 'right';
-				ctx.fillText(`+${current.charge}`, cell.x - 9, level(current.chargeTo) + 4);
-			}
+			ctx.fillStyle = p.amber;
+			ctx.font = `700 11px ${FONT}`;
+			ctx.textAlign = 'right';
+			ctx.fillText(current.charge > 0 ? `+${current.charge}` : 'target', cell.x - 9, level(current.chargeTo) + 4);
 		}
 
 		// The time, and anything unusual about this hour.
 		ctx.font = `700 12px ${FONT}`;
 		ctx.textAlign = 'right';
 		ctx.fillStyle = p.ink;
-		const flags = [current.rule === 'generator' && 'generator down', current.cloudyForecast && 'cloudy forecast'].filter(Boolean);
-		ctx.fillText([clock(current.hour), ...flags].join(' · '), chart.right, chart.top - 12);
+		ctx.fillText([clock(current.hour), current.rule === 'generator' && 'generator down', current.cloudyForecast && 'cloudy'].filter(Boolean).join(' · '), chart.right, chart.top - 12);
 	});
 
-	const flip = (key, value, set) => {
-		options.current[key] = value;
-		set(value);
+	// A paused demo has to be painted again when the conditions change.
+	useEffect(() => {
+		redraw();
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- redraw is new on every render
+	}, [cloudy, generatorDown]);
+
+	// Show a whole hour, finished, and stop there until play is pressed.
+	const show = (index) => {
+		time.current.at = index + 0.999;
+		setHour(index);
+		setPaused(true);
+		redraw();
 	};
+
+	// Changing the forecast only matters from 20:00, so go there to show what it does.
+	const flipCloudy = () => {
+		setCloudy(!cloudy);
+		show(hour >= 20 && hour <= 22 ? hour : 20);
+	};
+
+	// The same day again with the generator down (or back up), at the hour on screen.
+	const flipGenerator = () => {
+		day.current = newDay(today().seed, !generatorDown);
+		setGeneratorDown(!generatorDown);
+	};
+
+	const d = today();
+	const caption = explain((cloudy ? d.cloudy : d.clear)[hour], (cloudy ? d.clear : d.cloudy)[hour]);
 
 	return (
 		<DemoFrame
-			label="Microgrid · when to charge the battery"
+			label="Microgrid · one day"
 			paused={paused}
 			onToggle={toggle}
 			controls={
 				<>
-					<DemoButton pressed={cloudy} onClick={() => flip('cloudy', !cloudy, setCloudy)}>
+					<DemoButton pressed={cloudy} onClick={flipCloudy}>
 						Cloudy
 					</DemoButton>
-					<DemoButton pressed={generatorDown} onClick={() => flip('generatorDown', !generatorDown, setGeneratorDown)}>
+					<DemoButton pressed={generatorDown} onClick={flipGenerator}>
 						Generator down
 					</DemoButton>
 				</>
 			}
-			caption={<span className="block sm:min-h-[4.5em]">{caption}</span>}
+			caption={<span className="block min-h-[5.2em]">{caption}</span>}
 			note={
 				<>
 					<Key className="bg-sky-700 dark:bg-sky-300" /> lecture halls <Key className="ml-2 bg-emerald-600 dark:bg-emerald-300" /> other buildings{' '}
-					<Key className="ml-2 border border-dashed border-amber-700 dark:border-amber-400" /> my forecast for the next hour. The charging rule is the code from the competition; the loads, prices
-					and battery use here are sample values.
+					<Key className="ml-2 border border-dashed border-amber-700 dark:border-amber-400" /> my forecast
 				</>
 			}
 		>
-			<canvas ref={canvasRef} role="img" aria-label="A day of electricity demand, hour by hour, with each hour's forecast and the battery charging towards its target" className="block aspect-[4/3] w-full sm:aspect-[2/1]" />
+			<canvas ref={canvasRef} role="img" aria-label="A day of electricity demand, hour by hour, with each hour's forecast and the battery charging towards its target" className="block aspect-[4/3] w-full" />
+			<label className="flex items-center gap-3 border-t border-neutral-900/5 px-3 py-2 text-xs font-semibold text-neutral-600 dark:border-white/10 dark:text-neutral-300">
+				Hour
+				<input type="range" min="0" max="23" step="1" value={hour} onChange={(e) => show(Number(e.target.value))} className="h-1.5 min-w-0 flex-1 cursor-pointer accent-sky-600 dark:accent-sky-300" />
+				<span className="w-10 text-right font-mono tabular-nums">{clock(hour)}</span>
+			</label>
 		</DemoFrame>
 	);
 }

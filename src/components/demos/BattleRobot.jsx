@@ -127,7 +127,7 @@ export default function BattleRobot() {
 			label="Battle robot · the lift"
 			paused={paused}
 			onToggle={toggle}
-			caption="Side view. Each ramp is hinged to the shell and joined to a wheel’s rim, so when the wheels drive, the ramp swings up under the opponent."
+			caption="Side view: each ramp is joined to a wheel’s rim, so driving swings it up under the opponent."
 			note="A drawing of the idea, not to scale."
 		>
 			<canvas ref={canvasRef} role="img" aria-label="A low robot drives up to a box and its front ramp swings up, tipping the box" className="block aspect-[2/1] w-full" />

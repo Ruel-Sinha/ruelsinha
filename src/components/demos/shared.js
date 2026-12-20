@@ -48,7 +48,7 @@ export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 // about `fps` times a second while the demo is on screen, the tab is showing and it is not paused.
 // `seconds` only counts running time, so a paused demo carries on from where it stopped.
 // People who ask their system for less motion start paused, on a still first frame.
-// Returns { paused, toggle, redraw }.
+// Returns { paused, toggle, setPaused, redraw }.
 export function useDemo(canvasRef, draw, { fps = 30 } = {}) {
 	const [paused, setPaused] = useState(() => IN_BROWSER && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 	const drawRef = useRef(draw);
@@ -122,5 +122,5 @@ export function useDemo(canvasRef, draw, { fps = 30 } = {}) {
 		};
 	}, [canvasRef, fps, paused]);
 
-	return { paused, toggle: () => setPaused((p) => !p), redraw: () => redrawRef.current() };
+	return { paused, toggle: () => setPaused((p) => !p), setPaused, redraw: () => redrawRef.current() };
 }

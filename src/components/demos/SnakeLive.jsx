@@ -27,6 +27,12 @@ const COLORS = {
 };
 const FROZEN = COLORS[code('f')];
 const APPLES = [code('a'), code('d'), code('f')];
+// What each apple does, shown under the board (see "apples" and "apple effects" in multisnake.cpp).
+const LEGEND = [
+	['a', 'grow'],
+	['d', 'the other snake’s tail turns weak'],
+	['f', 'the other snake freezes'],
+];
 const WEAK = [code('w'), code('q')]; // player 1's and player 2's weak part
 
 const MOVES = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
@@ -185,7 +191,15 @@ export default function SnakeLive({ variant = 'card' }) {
 					'The game could not load here.'
 				) : (
 					<>
-						This is my C++ game, compiled to WebAssembly and running in your browser. Two simple bots are playing it.
+						My C++ game, running here as WebAssembly. Two simple bots are playing.
+						<span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-600 dark:text-neutral-400">
+							{LEGEND.map(([elem, effect]) => (
+								<span key={elem} className="inline-flex items-center gap-1.5">
+									<span className="size-3 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
+									{effect}
+								</span>
+							))}
+						</span>
 						<span className="mt-2 flex flex-wrap gap-2">
 							<a href="/snake/" className={`${LINK} hidden [@media(hover:hover)]:inline-flex`}>
 								<Play className="h-3.5 w-3.5" />

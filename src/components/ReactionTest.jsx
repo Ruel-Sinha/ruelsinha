@@ -40,7 +40,7 @@ export default function ReactionTest() {
 	const [label, colour] = STATES[state];
 
 	return (
-		<DemoFrame label="Reaction time · try it" caption="Press Start, wait for green, then click as fast as you can. The project timed students this way, morning and afternoon.">
+		<DemoFrame label="Reaction time · try it" caption="Press Start, wait for green, then click as fast as you can.">
 		<div className="flex items-center gap-3 px-3 py-5">
 			<button
 				type="button"

@@ -7,12 +7,12 @@ import { FONT, palette, useDemo } from './shared';
 // 2. one move that ends on a target heading, beside turning, driving and turning again.
 
 const SCENES = [
-	{ id: 'profile', label: 'Motion profile', seconds: 7 },
 	{ id: 'heading', label: 'Heading move', seconds: 8 },
+	{ id: 'profile', label: 'Motion profile', seconds: 7 },
 ];
 const CAPTIONS = {
-	profile: 'Both robots cover the same distance in the same time. With the plain ramp, acceleration jumps on and off. With the S-curve it builds up and eases off, so the robot moves smoothly.',
-	heading: 'The faint robot turns, drives and turns again. The other makes one move that ends at the target already facing the right way, so it gets there first.',
+	heading: 'One move that ends at the target already facing the right way, against turn, drive, turn. It gets there first.',
+	profile: 'Same distance, same time. The plain ramp’s acceleration jumps on and off; the S-curve’s builds up and eases off.',
 };
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -145,8 +145,8 @@ const curve = (a, b, c, d, u) => {
 
 function drawHeading(ctx, width, height, time, p) {
 	// A square field of six by six tiles, like a VEX field, centred in the frame.
-	const side = Math.min(width - 150, height - 24);
-	const [fx, fy] = [(width - side) / 2, (height - side) / 2];
+	const side = Math.min(width - 118, height - 24);
+	const [fx, fy] = [Math.max(8, (width - side - 104) / 2), (height - side) / 2];
 	ctx.strokeStyle = p.line;
 	ctx.lineWidth = 1;
 	for (let i = 0; i <= 6; i++) {
@@ -254,7 +254,7 @@ export default function VexMotion() {
 
 	return (
 		<DemoFrame
-			label="VEX U · the ideas, drawn"
+			label="VEX U · two ideas"
 			paused={paused}
 			onToggle={toggle}
 			controls={SCENES.map(({ id, label }, index) => (
@@ -262,10 +262,10 @@ export default function VexMotion() {
 					{label}
 				</DemoButton>
 			))}
-			caption={<span className="block sm:min-h-[4.5em]">{CAPTIONS[SCENES[scene].id]}</span>}
-			note="A drawing of the two ideas, not the team’s code or match data."
+			caption={<span className="block min-h-[3.2em]">{CAPTIONS[SCENES[scene].id]}</span>}
+			note="Drawings of the two ideas, not the team’s code or match data."
 		>
-			<canvas ref={canvasRef} role="img" aria-label={`${SCENES[scene].label}: ${CAPTIONS[SCENES[scene].id]}`} className="block aspect-[5/4] w-full sm:aspect-[2/1]" />
+			<canvas ref={canvasRef} role="img" aria-label={`${SCENES[scene].label}: ${CAPTIONS[SCENES[scene].id]}`} className="block aspect-[5/4] w-full" />
 		</DemoFrame>
 	);
 }

@@ -68,6 +68,7 @@ export function createController() {
 			solar = true;
 		}
 
+		const base = chargeTo; // before the evening scaling and the battery's limit, for the demo's caption
 		let chance = null;
 		if (hour > 19) {
 			const chanceBatteryUnneeded = 7 / 15; // chance that the grid is cheaper or there is a battery failure
@@ -78,7 +79,7 @@ export function createController() {
 		chargeTo = Math.min(BATTERY_MAX, chargeTo);
 		const charge = Math.max(0, chargeTo - battery);
 
-		return { charge, chargeTo, needLecture, needNonLecture, chance, solar, rule, mirrorOf: 23 - (hour + 1) };
+		return { charge, chargeTo, base, needLecture, needNonLecture, chance, solar, rule, mirrorOf: 23 - (hour + 1) };
 	}
 
 	return { state, chargeBattery };

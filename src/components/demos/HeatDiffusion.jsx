@@ -11,7 +11,7 @@ import { FONT, palette, useDemo } from './shared';
 const COLS = 128;
 const ROWS = 64;
 const STEPS = 4; // stencil passes per drawn frame
-const THREADS = 4; // bands drawn
+const THREADS = 4; // bands drawn, when thread allocation is shown
 const AUTO = 3.2; // seconds between heat spots when nobody is adding any
 
 // Colour stops for a temperature from 0 (cold, see-through) to 1: [at, r, g, b, alpha].
@@ -86,7 +86,7 @@ function createPlate() {
 export default function HeatDiffusion() {
 	const canvasRef = useRef(null);
 	const sim = useRef(null);
-	const [bands, setBands] = useState(true);
+	const [bands, setBands] = useState(false);
 
 	const { paused, toggle, redraw } = useDemo(canvasRef, (ctx, width, height, t) => {
 		const s = (sim.current ??= { plate: createPlate(), image: null, buffer: null, luts: {}, last: -1, nextSpot: 0, touched: -10 });
@@ -160,16 +160,15 @@ export default function HeatDiffusion() {
 
 	return (
 		<DemoFrame
-			label="Heat diffusion · the same stencil"
+			label="Heat diffusion · live"
 			paused={paused}
 			onToggle={toggle}
 			controls={
 				<DemoButton pressed={bands} onClick={() => setBands(!bands)}>
-					Threads
+					Thread allocation
 				</DemoButton>
 			}
-			caption="Each step, every cell becomes a weighted average of itself and its four neighbours, so heat spreads and fades. Click or drag on the plate to add heat."
-			note="The benchmark splits the rows between threads with OpenMP. Your browser runs this copy on one thread; the bands show how the rows are shared."
+			caption="Heat spreads and fades as each cell averages with its four neighbours. Click or drag to add heat."
 		>
 			<canvas
 				ref={canvasRef}

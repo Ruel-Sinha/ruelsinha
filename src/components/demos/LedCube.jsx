@@ -10,11 +10,9 @@ const N = 4;
 const SPIN = 0.22; // radians per second while nobody is dragging
 const CAMERA = 14; // distance, in LED spacings
 
-// The 16 rows of a frame as the sketch writes them, e.g. "B1000".
-const rowsOf = (frame) => [...frame].map((hex) => `B${parseInt(hex, 16).toString(2).padStart(4, '0')}`);
 const isLit = (frame, plane, row, col) => (parseInt(frame[plane * N + row], 16) >> col) & 1;
 
-// `variant` is 'hero' at the top of the page, or 'card', which also shows the table row being played.
+// `variant` is 'hero' at the top of the page (square), or 'card'.
 export default function LedCube({ variant = 'card' }) {
 	const canvasRef = useRef(null);
 	const view = useRef({ yaw: 0.6, pitch: 0.36, spinAt: 0, last: 0, drag: null });
@@ -122,12 +120,11 @@ export default function LedCube({ variant = 'card' }) {
 		view.current.spinAt = view.current.last + 1.5;
 	};
 
-	const rows = rowsOf(LED_FRAMES[index]);
-	const hero = variant === 'hero';
+		const hero = variant === 'hero';
 
 	return (
 		<DemoFrame
-			label="LED cube · its real pattern"
+			label="4×4×4 LED cube · Arduino"
 			paused={paused}
 			onToggle={toggle}
 			controls={
@@ -135,11 +132,7 @@ export default function LedCube({ variant = 'card' }) {
 					frame {String(index + 1).padStart(3, '0')} / {LED_FRAMES.length}
 				</span>
 			}
-			caption={
-				hero
-					? 'The LED cube I built, replaying the pattern I wrote for it: a snake of three lights that visits all 64 LEDs. Drag to turn it.'
-					: 'Each frame is 16 rows of four bits, one bit per LED. The cube plays the 128 frames I wrote, 80 ms apiece. Drag to turn it.'
-			}
+			caption="64 LEDs · 128 frames · drag to turn"
 			className={hero ? 'w-full' : ''}
 		>
 			<canvas
@@ -152,20 +145,6 @@ export default function LedCube({ variant = 'card' }) {
 				onPointerCancel={onPointerUp}
 				className={`block w-full cursor-grab touch-pan-y active:cursor-grabbing ${hero ? 'aspect-square' : 'aspect-[4/3]'}`}
 			/>
-			{!hero && (
-				<p aria-hidden className="flex flex-wrap gap-x-3 gap-y-0.5 border-t border-neutral-900/5 px-3 py-2 font-mono text-[11px] leading-relaxed text-neutral-400 dark:border-white/10 dark:text-neutral-500">
-					{[0, 1, 2, 3].map((plane) => (
-						<span key={plane} className="whitespace-nowrap">
-							{rows.slice(plane * N, plane * N + N).map((row, k) => (
-								<span key={k} className={row === 'B0000' ? '' : 'font-bold text-sky-700 dark:text-sky-300'}>
-									{row},
-								</span>
-							))}
-						</span>
-					))}
-					<span>4,</span>
-				</p>
-			)}
 		</DemoFrame>
 	);
 }
