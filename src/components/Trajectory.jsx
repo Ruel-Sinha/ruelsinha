@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { TRACKED } from '../trajectoryData';
+import { useTurn } from './demos/shared';
 
 // The trajectory paper's model, with the constants from its fit to the tracked ball (metres and seconds).
 // Drag k_D and Magnus lift k_L act on a ball of mass m; α, β, C_x and C_y come from the launch.
@@ -56,59 +57,99 @@ const DOWN = [0, 1];
 // The tracked ball's points inside the plot.
 const POINTS = TRACKED.filter(([x]) => x <= X_MAX);
 
-// Both models and the tracked points, with a ball looping along the model with drag and spin.
+// The plot tells the paper's story a stage at a time while it is its turn to move (see demos/shared.js):
+// first the plain parabola, then the tracked ball's points, then the model with drag and spin, which runs through them.
+// Each stage lasts [seconds]; its name in the key under the plot lights up as it starts.
+const STAGES = [
+	{ seconds: 2.4, name: 'plain parabola', line: 'border-dashed border-neutral-400 dark:border-neutral-500' },
+	{ seconds: 3, name: 'the tracked ball', dot: true },
+	{ seconds: 8, name: 'with drag and spin', line: 'border-sky-600 dark:border-sky-400' },
+];
+const LOOP = STAGES.reduce((sum, stage) => sum + stage.seconds, 0);
+const [DRAW, FLIGHT, GAP] = [1.3, 1.5, 0.6]; // seconds to draw a line in, for the ball to fly the path, and between flights
+
+// When it is not the plot's turn, and for people who ask for less motion, everything is shown and nothing moves.
 export default function TrajectoryPlot() {
+	const ref = useRef(null);
+	const clip = useId();
+	const turn = useTurn(ref);
 	const reduceMotion = useReducedMotion();
-	const progress = useMotionValue(0);
-	const [f, setF] = useState(0);
-	useMotionValueEvent(progress, 'change', setF);
+	const [time, setTime] = useState(null); // seconds into the story, or null when it is not playing
 
 	useEffect(() => {
-		if (reduceMotion) return;
-		const controls = animate(progress, 1, { duration: 1.5, ease: 'linear', repeat: Infinity, repeatDelay: 0.6 });
-		return () => controls.stop();
-	}, [progress, reduceMotion]);
+		if (!turn || reduceMotion) return undefined;
+		let frame = 0;
+		const start = performance.now();
+		const tick = (ms) => {
+			setTime((Math.max(0, ms - start) / 1000) % LOOP); // a frame's time can be a moment before `start`
+			frame = requestAnimationFrame(tick);
+		};
+		frame = requestAnimationFrame(tick);
+		return () => {
+			cancelAnimationFrame(frame);
+			setTime(null);
+		};
+	}, [turn, reduceMotion]);
 
-	// The direction of travel on screen, from a point slightly further along.
-	const ball = realAt(f);
-	const next = realAt(Math.min(1, f + 0.01));
-	const prev = realAt(f - 0.01);
-	const [dx, dy] = [next[0] - prev[0], next[1] - prev[1]];
-	const d = Math.hypot(dx, dy);
-	const along = [dx / d, dy / d];
+	// Which stage the story is in, and how long it has been there.
+	const playing = time !== null;
+	let stage = STAGES.length - 1;
+	let into = Infinity;
+	if (playing) {
+		into = time;
+		stage = 0;
+		while (into >= STAGES[stage].seconds) into -= STAGES[stage++].seconds;
+	}
+	const drawn = (at) => (stage > at ? 1 : stage < at ? 0 : Math.min(1, into / DRAW)); // how much of stage `at`'s line is drawn
+	const points = stage > 1 ? POINTS.length : stage < 1 ? 0 : Math.ceil(Math.min(1, into / (STAGES[1].seconds * 0.6)) * POINTS.length);
+
+	// The ball flies the modelled path once the line is drawn. The direction of travel on screen comes from a point slightly further along.
+	const flying = playing && stage === 2 && into > DRAW ? ((into - DRAW) % (FLIGHT + GAP)) / FLIGHT : null;
+	const f = flying !== null && flying <= 1 ? flying : null;
+	const ball = f !== null && realAt(f);
+	const next = f !== null && realAt(Math.min(1, f + 0.01));
+	const prev = f !== null && realAt(f - 0.01);
+	const d = ball && Math.hypot(next[0] - prev[0], next[1] - prev[1]);
+	const along = ball && [(next[0] - prev[0]) / d, (next[1] - prev[1]) / d];
 
 	return (
-		<figure>
+		<figure ref={ref}>
 			<svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label="The ball's path with drag and spin, beside the drag-free parabola">
+				<defs>
+					{[0, 2].map((at) => (
+						<clipPath key={at} id={`${clip}-${at}`}>
+							<rect x="0" y="-20" width={W * drawn(at)} height={H + 40} />
+						</clipPath>
+					))}
+				</defs>
 				<line x1={sx(0)} x2={sx(X_MAX)} y1={sy(0)} y2={sy(0)} className="stroke-neutral-500/30" strokeDasharray="2 4" />
-				<path d={PARABOLA_PATH} fill="none" strokeWidth="1.5" strokeDasharray="5 4" className="stroke-neutral-400 dark:stroke-neutral-500" />
-				<path d={REAL_PATH} fill="none" strokeWidth="2" className="stroke-sky-600 dark:stroke-sky-400" />
-				{POINTS.map(([x, y]) => (
+				<path d={PARABOLA_PATH} clipPath={`url(#${clip}-0)`} fill="none" strokeWidth="1.5" strokeDasharray="5 4" className="stroke-neutral-400 dark:stroke-neutral-500" />
+				<path d={REAL_PATH} clipPath={`url(#${clip}-2)`} fill="none" strokeWidth="2" className="stroke-sky-600 dark:stroke-sky-400" />
+				{POINTS.slice(0, points).map(([x, y]) => (
 					<circle key={x} cx={sx(x)} cy={sy(y)} r="1.4" className="fill-rose-600 dark:fill-rose-400" />
 				))}
-				<circle cx={ball[0]} cy={ball[1]} r={BALL} className="fill-sky-500 dark:fill-sky-600" />
 
-				<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
-					<Arrow at={ball} dir={DOWN} />
-					<Arrow at={ball} dir={[-along[0], -along[1]]} />
-					<Arrow at={ball} dir={[-along[1], along[0]]} />
-					{parabolaAt(f) && <Arrow at={parabolaAt(f)} dir={DOWN} />}
-				</g>
+				{ball && (
+					<>
+						<circle cx={ball[0]} cy={ball[1]} r={BALL} className="fill-sky-500 dark:fill-sky-600" />
+						<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
+							<Arrow at={ball} dir={DOWN} />
+							<Arrow at={ball} dir={[-along[0], -along[1]]} />
+							<Arrow at={ball} dir={[-along[1], along[0]]} />
+							{parabolaAt(f) && <Arrow at={parabolaAt(f)} dir={DOWN} />}
+						</g>
+					</>
+				)}
 			</svg>
 
+			{/* The key, in the order of the story. */}
 			<figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-700 dark:text-neutral-300">
-				<span className="inline-flex items-center gap-2">
-					<span className="w-5 border-t-2 border-sky-600 dark:border-sky-400" />
-					with drag and spin
-				</span>
-				<span className="inline-flex items-center gap-2">
-					<span className="w-5 border-t-2 border-dashed border-neutral-400 dark:border-neutral-500" />
-					plain parabola
-				</span>
-				<span className="inline-flex items-center gap-2">
-					<span className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />
-					the tracked ball
-				</span>
+				{STAGES.map(({ name, line, dot }, at) => (
+					<span key={name} className={`inline-flex items-center gap-2 transition-opacity duration-300 ${stage >= at ? '' : 'opacity-35'} ${playing && stage === at ? 'font-semibold text-neutral-900 dark:text-white' : ''}`}>
+						{dot ? <span className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400" /> : <span className={`w-5 border-t-2 ${line}`} />}
+						{at + 1}. {name}
+					</span>
+				))}
 			</figcaption>
 		</figure>
 	);
