@@ -108,6 +108,16 @@ function drawProfile(ctx, width, height, time, p) {
 			ctx.arc(x(t), y(t > 0 && t < 1 ? profile[chart.key](t) : 0), 3.5, 0, Math.PI * 2);
 			ctx.fill();
 		}
+
+		// What to see in the acceleration, written in the gap between the two ramps (in fewer words where the gap is narrow).
+		if (chart.key === 'accel') {
+			const roomy = ctx.measureText('builds up and eases off').width < x(0.7) - x(0.3) - 12;
+			ctx.textAlign = 'center';
+			ctx.fillStyle = p.amber;
+			ctx.fillText(roomy ? 'jumps on and off' : 'jumps', x(0.5), y(1) + 4);
+			ctx.fillStyle = p.sky;
+			ctx.fillText(roomy ? 'builds up and eases off' : 'eases', x(0.5), y(-1) + 4);
+		}
 	}
 
 	// Which line is which, above the first chart.
@@ -216,11 +226,21 @@ function drawHeading(ctx, width, height, time, p) {
 	ctx.fillStyle = p.sky;
 	ctx.fillText('one move', labelX, fy + 14);
 	ctx.fillStyle = u >= 1 ? p.green : p.muted;
-	ctx.fillText(u >= 1 ? 'there' : 'moving', labelX, fy + 30);
+	ctx.fillText(u >= 1 ? (turn2 >= 1 ? 'there' : 'there first') : 'moving', labelX, fy + 30);
+	// The other way, a step at a time: the step it is on is the bright one.
 	ctx.fillStyle = p.muted;
-	ctx.fillText('turn, drive, turn', labelX, fy + 58);
-	ctx.fillStyle = turn2 >= 1 ? p.green : p.muted;
-	ctx.fillText(turn2 >= 1 ? 'there' : turn1 < 1 ? 'turning' : drive < 1 ? 'driving' : 'turning', labelX, fy + 74);
+	ctx.fillText('three moves', labelX, fy + 62);
+	const step = turn1 < 1 ? 0 : drive < 1 ? 1 : turn2 < 1 ? 2 : 3;
+	['1 turn', '2 drive', '3 turn'].forEach((name, k) => {
+		ctx.font = `${k === step ? 700 : 500} 11px ${FONT}`;
+		ctx.fillStyle = k === step ? p.ink : k < step ? p.muted : p.faint;
+		ctx.fillText(name, labelX, fy + 78 + k * 15);
+	});
+	ctx.font = `600 11px ${FONT}`;
+	if (step === 3) {
+		ctx.fillStyle = p.green;
+		ctx.fillText('there', labelX, fy + 78 + 3 * 15);
+	}
 	// Ends over the arrow's tip, so on a narrow drawing it stays clear of the words beside the field.
 	ctx.textAlign = 'right';
 	ctx.fillStyle = p.green;
