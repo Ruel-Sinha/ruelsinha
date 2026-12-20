@@ -1,6 +1,6 @@
 import { DESIGN_TEAM as team } from '../data';
 import VexMotion from './demos/VexMotion';
-import Section, { BODY, CARD, Draft, ExternalLink, HEAD, Logo, MUTED, SPLIT, VISUAL } from './Section';
+import Section, { BODY, CARD, Draft, ExternalLink, HEAD, Logo, MUTED, MORE, SPLIT, VISUAL } from './Section';
 
 // The design team: what it is and what Ruel worked on, with drawings of two of the ideas beside it.
 // The card is laid out like a project card (see SPLIT in Section.jsx).
@@ -38,6 +38,9 @@ export default function Experience({ id, title }) {
 							</div>
 						))}
 					</dl>
+				</div>
+
+				<div className={MORE}>
 					<Draft className="mt-6">{team.draft}</Draft>
 				</div>
 			</article>

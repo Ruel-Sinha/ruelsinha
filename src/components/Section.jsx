@@ -13,13 +13,16 @@ export const MUTED = 'text-neutral-500 dark:text-neutral-400';
 export const WIDTH = 'mx-auto w-full max-w-6xl px-4';
 
 // One grid for every card that has a picture or a demo: the heading and the text on the left, the visual on the right,
-// its top level with the heading. On a phone they stack: heading, visual, text.
-// The children take their places with HEAD, VISUAL and BODY.
+// its top level with the heading. Under both, across the whole card, anything more (the longer explanation, a Draft note).
+// On a phone they stack: heading, visual, text, more.
+// The children take their places with HEAD, VISUAL, BODY and MORE. BODY is a column, so its last child can sit at its foot
+// (mt-auto), level with the foot of the visual.
 export const SPLIT =
-	"grid gap-x-8 gap-y-5 [grid-template-areas:'head'_'visual'_'body'] md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'head_visual'_'body_visual'] lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]";
+	"grid gap-x-8 [grid-template-areas:'head'_'visual'_'body'_'more'] md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:grid-rows-[auto_1fr_auto] md:[grid-template-areas:'head_visual'_'body_visual'_'more_more'] lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]";
 export const HEAD = 'min-w-0 [grid-area:head]';
-export const VISUAL = 'min-w-0 [grid-area:visual]';
-export const BODY = 'min-w-0 [grid-area:body]';
+export const VISUAL = 'mt-5 min-w-0 [grid-area:visual] md:mt-0';
+export const BODY = 'mt-5 flex min-w-0 flex-col [grid-area:body]';
+export const MORE = 'min-w-0 [grid-area:more]';
 
 // A link or a toggle written as text: the evidence link on a card, "How it works", "Play it yourself".
 export const TEXT_LINK =

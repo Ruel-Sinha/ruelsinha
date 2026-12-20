@@ -11,7 +11,7 @@ import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
 import SnakeLive from './demos/SnakeLive';
 import ReactionTest from './ReactionTest';
-import Section, { BODY, CARD, Chip, Draft, ExternalLink, HEAD, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
+import Section, { BODY, CARD, Chip, Draft, ExternalLink, HEAD, MORE, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
 import SectionLink from './SectionLink';
 import TrajectoryPlot, { Solutions } from './Trajectory';
 
@@ -92,17 +92,31 @@ function Cards({ projects }) {
 	);
 }
 
-// A card. Left: the heading, where and when, the tags, the result, the text and the links.
+// A card. Left: the heading, where and when, the tags, the result, the text, and at the foot the links.
 // Right: one visual, a photo of the real thing if there is one, or else the demo.
-// The longer explanation is folded away under "How it works".
-function Project({ id, title, context, tags, date, icon: Icon, demo, link, text, mine, benchmark, photo, figure, how, was, draft }) {
+// The longer explanation opens under both, across the whole card, when "How it works" is pressed.
+function Project({ id, title, context, tags, date, icon: Icon, demo, links, text, benchmark, photo, figure, how, was, draft }) {
 	const heroDemo = useHeroDemo();
+	const [open, setOpen] = useState(false);
 	const robot = demo === 'robot';
 	// The cube's demo may be playing at the top of the page. Then its card shows the real cube and points up to the demo.
 	const atTheTop = demo === 'cube' && heroDemo === 'cube';
 	const photoRight = photo && (robot || atTheTop);
 	const visual = photoRight ? <Photo {...photo} /> : <Demo demo={demo} />;
-	const folded = how || figure || demo === 'trajectory' || robot || (photo && !photoRight);
+	// What "How it works" holds: words (and anything that reads like words) on the left, pictures on the right.
+	const words = [
+		how?.map((t) => <p key={t}>{t}</p>),
+		demo === 'cube' && <TableRow key="row" />,
+		demo === 'trajectory' && <Equation key="equation" />,
+		demo === 'trajectory' && <Solutions key="solutions" />,
+	].flat().filter(Boolean);
+	const pictures = [
+		demo === 'heat' && <Stencil key="stencil" />,
+		figure && <Photo key="figure" {...figure} alt={figure.caption} light />,
+		photo && !photoRight && <Photo key="photo" {...photo} />,
+		robot && <BattleRobot key="robot" />,
+	].filter(Boolean);
+	const folded = words.length + pictures.length > 0;
 	// Where the card's text replaced Ruel's own lines, the Draft note shows them, so he can put them back.
 	const rewritten = was && `The text above is new: shorter, with the result first. Your lines were: ${was.map((line) => `“${line}”`).join(' ')} Put any back, or rewrite it in your own words.`;
 
@@ -123,51 +137,49 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, link, text,
 
 			{demo && <div className={VISUAL}>{visual}</div>}
 
-			<div className={`${BODY} ${demo ? '' : 'mt-5 max-w-3xl'}`}>
+			<div className={`${BODY} ${demo ? '' : 'max-w-3xl'}`}>
 				{benchmark && <Benchmark {...benchmark} />}
 				<div className="space-y-3 leading-relaxed text-neutral-700 dark:text-neutral-300">
 					{text.map((t) => (
 						<p key={t}>{t}</p>
 					))}
 				</div>
-				{mine && <Mine mine={mine} />}
 
-				{(link || atTheTop || folded) && (
-					// The links float to the left of "How it works", so it stays where it is when it opens.
-					<div className="mt-5 flow-root">
-						{link && (
-							<a href={link.url} target="_blank" rel="noopener noreferrer" className={`float-left mr-6 ${TEXT_LINK}`}>
-								{link.label}
+				{(links || atTheTop || folded) && (
+					// At the foot of the column, so on a wide screen the links are level with the foot of the visual.
+					<div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-5">
+						{links?.map(({ label, url }) => (
+							<a key={label} href={url} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+								{label}
 								<ArrowUpRight className="h-4 w-4" />
 							</a>
-						)}
+						))}
 						{atTheTop && (
-							<SectionLink id="about" className={`float-left mr-6 ${TEXT_LINK}`}>
+							<SectionLink id="about" className={TEXT_LINK}>
 								Watch it run
 								<ArrowUp className="h-4 w-4" />
 							</SectionLink>
 						)}
 						{folded && (
-							<Fold>
-								{how?.map((t) => (
-									<p key={t}>{t}</p>
-								))}
-								{demo === 'heat' && <Stencil />}
-								{demo === 'cube' && <TableRow />}
-								{demo === 'trajectory' && (
-									<>
-										<Equation />
-										<Solutions />
-									</>
-								)}
-								{figure && <Photo {...figure} alt={figure.caption} light />}
-								{photo && !photoRight && <Photo {...photo} />}
-								{robot && <BattleRobot />}
-							</Fold>
+							<button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={`${id}-how`} className={TEXT_LINK}>
+								How it works
+								<ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+							</button>
 						)}
 					</div>
 				)}
+			</div>
 
+			<div className={MORE}>
+				{folded && (
+					// Kept in the page while shut (and shown to readers without JavaScript: see data-fold in index.css).
+					<div id={`${id}-how`} data-fold className={open ? '' : 'hidden'}>
+						<div className={`mt-6 border-t border-neutral-900/10 pt-5 text-sm leading-relaxed text-neutral-700 dark:border-white/10 dark:text-neutral-300 ${words.length && pictures.length ? 'grid items-start gap-x-8 gap-y-5 lg:grid-cols-2' : ''}`}>
+							{words.length > 0 && <div className="min-w-0 max-w-3xl space-y-4">{words}</div>}
+							{pictures.length > 0 && <div className="min-w-0 max-w-xl space-y-4">{pictures}</div>}
+						</div>
+					</div>
+				)}
 				{(draft || rewritten) && (
 					<Draft className="mt-5">
 						{draft}
@@ -195,35 +207,6 @@ function Demo({ demo }) {
 		);
 	}
 	return null;
-}
-
-// Which part of the project was Ruel's own. `mine` is a sentence, or { text, label, url } to end it with a link to the code.
-function Mine({ mine }) {
-	return (
-		<p className="mt-3 leading-relaxed text-neutral-700 dark:text-neutral-300">
-			<span className="font-semibold text-neutral-900 dark:text-white">My part: </span>
-			{typeof mine === 'string' ? (
-				mine
-			) : (
-				<>
-					{mine.text} <ExternalLink href={mine.url}>{mine.label}</ExternalLink>.
-				</>
-			)}
-		</p>
-	);
-}
-
-// The longer explanation, shut until asked for. A <details> element opens without any script.
-function Fold({ children }) {
-	return (
-		<details className="group/how">
-			<summary className={`flex! w-fit list-none [&::-webkit-details-marker]:hidden ${TEXT_LINK}`}>
-				How it works
-				<ChevronDown className="h-4 w-4 transition-transform group-open/how:rotate-180" />
-			</summary>
-			<div className="clear-both space-y-4 pt-4 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{children}</div>
-		</details>
-	);
 }
 
 // A photograph (or the paper's figure) with a caption. `light` gives it a white ground, for a figure made on white.

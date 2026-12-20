@@ -68,7 +68,7 @@ export const DESIGN_TEAM = {
 
 // In page order: the strongest first.
 // `id` is the card's link (#heat), used by the strip under the Projects heading and the tiles at the top of the page; `short` is its name on the strip.
-// `text` is what the card says by default: what it is, and the result. `mine` says which part is Ruel's own.
+// `text` is what the card says: what it is, the result, and which part is Ruel's own. `links` go to the evidence: the code, the paper.
 // `demo` puts a live demo beside the text (see components/Projects.jsx): 'heat', 'microgrid', 'snake', 'trajectory', 'cube', 'robot' or 'reaction'.
 // `photo` is a real photograph of the build, with the file's width and height. `how` is extra detail, folded away under "How it works".
 // `was` holds Ruel's own lines that `text` replaced; while SHOW_DRAFTS is on they are shown in the card's Draft note.
@@ -83,12 +83,11 @@ export const PROJECTS = [
 		date: 'Sep 2026',
 		icon: Flame,
 		demo: 'heat',
-		link: { label: 'Pull request', url: 'https://github.com/UWHPC/onboarding-template/pull/68' },
+		links: [{ label: 'Pull request', url: 'https://github.com/UWHPC/onboarding-template/pull/68' }],
 		text: [
 			'My C++17 submission to the UWHPC onboarding benchmark. It passed the evaluator’s hidden tests.',
 			'I keep the grid in one contiguous array, row after row, and split the rows between threads with OpenMP.',
 		],
-		mine: 'All of it: the Grid class and the stencil function.',
 		// From the evaluator's comment on the pull request: 26.847 ms, score 1.906 (the reference's time divided by mine).
 		benchmark: { reference: 51.17, mine: 26.847, source: 'https://github.com/UWHPC/onboarding-template/pull/68' },
 		how: [
@@ -106,12 +105,14 @@ export const PROJECTS = [
 		date: 'Nov 2026',
 		icon: Zap,
 		demo: 'microgrid',
-		link: { label: 'GitHub', url: 'https://github.com/Ruel-Sinha/wec-programming' },
+		links: [
+			{ label: 'GitHub', url: 'https://github.com/Ruel-Sinha/wec-programming' },
+			{ label: 'charge_battery.cpp', url: 'https://github.com/Ruel-Sinha/wec-programming/blob/main/charge_battery.cpp' },
+		],
 		text: [
 			'Three teammates and I had seven hours to power a simulated campus at the lowest cost, with power sources failing at random.',
 			'I wrote the battery-charging rule. It forecasts the next hour’s demand with linear models, works out the chance the battery will be needed, and charges it to match.',
 		],
-		mine: { text: 'The battery-charging rule,', label: 'charge_battery.cpp', url: 'https://github.com/Ruel-Sinha/wec-programming/blob/main/charge_battery.cpp' },
 		how: [
 			'Before noon the rule carries on in a straight line: next hour ≈ 2 × this hour − last hour. After noon it expects the day to mirror the morning.',
 			'From 20:00 it scales the target by the chance the battery is still needed before midnight, 1 − (7/15)^(hours left). The battery holds 100 units.',
@@ -132,7 +133,7 @@ export const PROJECTS = [
 		date: 'Apr 2025 / Dec 2026',
 		icon: Gamepad2,
 		demo: 'snake',
-		link: { label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' },
+		links: [{ label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' }],
 		text: [
 			'Two-player Snake on one keyboard, with apples that change the other player’s snake: one weakens its tail, one freezes it.',
 			'I first wrote it in Python, then rewrote it in C++ and compiled it to WebAssembly with Emscripten, so it runs in the browser.',
@@ -149,12 +150,11 @@ export const PROJECTS = [
 		icon: Sigma,
 		demo: 'trajectory',
 		studio: true,
-		link: { label: 'Paper', url: '/assets/projects/table-tennis-trajectory.pdf' },
+		links: [{ label: 'Paper', url: '/assets/projects/table-tennis-trajectory.pdf' }],
 		text: [
 			'A partner and I tracked a spinning ping pong ball in slow motion and modelled its path, with and without air resistance and spin.',
 			'I derived the closed-form solution by reducing the equations of motion to second-order ODEs. Fitted to the tracked ball, it matches almost exactly; the plain parabola does not.',
 		],
-		mine: 'The closed-form solution.',
 		figure: { src: '/assets/projects/trajectory-figure.jpg', width: 1100, height: 760, caption: 'Figure 1 of the paper: both models against the 68 tracked points.' },
 		was: [
 			'A partner and I tracked and modeled the trajectory of a spinning ping pong ball; sounds simple, right?',
@@ -203,7 +203,7 @@ export const PROJECTS = [
 		icon: ChartLine,
 		studio: true,
 		demo: 'reaction',
-		link: { label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' },
+		links: [{ label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' }],
 		text: [
 			'Students reacted 30.3 ms slower in the afternoon than in the morning (n = 30, paired t-test, one-sided p = 0.00062).',
 			'A partner and I timed randomly sampled students at both times of day, to test whether reaction times slow down over the school day.',

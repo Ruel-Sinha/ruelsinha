@@ -51,6 +51,11 @@ body {
   [data-prerendered] header > div {
     flex-wrap: wrap;
   }
+
+  /* "How it works" cannot be opened, so it is shown. */
+  [data-prerendered] [data-fold] {
+    display: block !important;
+  }
 }
 
 /* For the preview: the corner button (components/DraftSwitch.jsx) hides the Draft notes. */
