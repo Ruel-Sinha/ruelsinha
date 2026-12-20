@@ -184,7 +184,7 @@ export default function HeatDiffusion({ benchmark }) {
 				</DemoButton>
 			}
 			caption={
-				<span className="block min-h-[4.2em]">
+				<span className="block min-h-[5em] @[21rem]:min-h-[3.4em]">
 					{bands
 						? 'On the benchmark, OpenMP gives each thread its own band of rows. Your browser runs them all on one.'
 						: 'Each step, every cell becomes the average of itself and its four neighbours. Click or drag to add heat.'}

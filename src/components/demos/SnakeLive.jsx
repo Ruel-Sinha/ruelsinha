@@ -201,16 +201,21 @@ export default function SnakeLive({ variant = 'card' }) {
 			{LEGEND.map(([elem, effect]) => {
 				const now = eaten?.apple === code(elem);
 				return (
-					<li key={elem} className={`flex items-start gap-1.5 transition-colors ${now ? 'font-semibold text-neutral-900 dark:text-white' : ''}`}>
+					<li key={elem} className={`flex items-start gap-1.5 transition-colors ${now ? 'text-neutral-900 dark:text-white' : ''}`}>
 						<span className="mt-0.5 size-3 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
 						<span>
-							{effect}
-							{now && (
-								<span className="whitespace-nowrap" style={{ color: PLAYERS[eaten.player][1] }}>
-									{' '}
-									← {PLAYERS[eaten.player][0]} ate it
+							{effect}{' '}
+							{/* The note's room is kept on every row (the unseen words), so nothing moves when it appears. */}
+							<span className="relative inline-block whitespace-nowrap font-semibold">
+								<span aria-hidden className="invisible">
+									← green ate it
 								</span>
-							)}
+								{now && (
+									<span className="absolute left-0 top-0" style={{ color: PLAYERS[eaten.player][1] }}>
+										← {PLAYERS[eaten.player][0]} ate it
+									</span>
+								)}
+							</span>
 						</span>
 					</li>
 				);

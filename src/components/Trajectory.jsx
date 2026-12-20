@@ -145,7 +145,7 @@ export default function TrajectoryPlot() {
 			{/* The key, in the order of the story. */}
 			<figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-700 dark:text-neutral-300">
 				{STAGES.map(({ name, line, dot }, at) => (
-					<span key={name} className={`inline-flex items-center gap-2 transition-opacity duration-300 ${stage >= at ? '' : 'opacity-35'} ${playing && stage === at ? 'font-semibold text-neutral-900 dark:text-white' : ''}`}>
+					<span key={name} className={`inline-flex items-center gap-2 transition-opacity duration-300 ${stage >= at ? '' : 'opacity-35'} ${playing && stage === at ? 'text-neutral-900 dark:text-white' : ''}`}>
 						{dot ? <span className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400" /> : <span className={`w-5 border-t-2 ${line}`} />}
 						{at + 1}. {name}
 					</span>

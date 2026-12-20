@@ -287,7 +287,7 @@ export default function Microgrid() {
 					</DemoButton>
 				</>
 			}
-			caption={<span className="block min-h-[5.2em]">{caption}</span>}
+			caption={<span className="block min-h-[8.2em] @[21rem]:min-h-[5.2em]">{caption}</span>}
 			note={
 				<span className="flex flex-wrap gap-x-3 gap-y-0.5">
 					<Key className="bg-sky-700 dark:bg-sky-300">lecture halls</Key>
@@ -304,7 +304,9 @@ export default function Microgrid() {
 						<span className="block whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
 							{k + 1} {name}
 						</span>
-						<span className="font-mono text-sm font-bold tabular-nums text-neutral-900 dark:text-white">{value}</span> <span className="text-neutral-500 dark:text-neutral-400">{unit}</span>
+						<span className="font-mono text-sm font-bold tabular-nums text-neutral-900 dark:text-white">{value}</span>{' '}
+						{/* Beside the number where there is room, under it in a narrow frame: either way the strip keeps its height. */}
+						<span className="block whitespace-nowrap text-neutral-500 @[21rem]:inline dark:text-neutral-400">{unit}</span>
 					</li>
 				))}
 			</ol>
