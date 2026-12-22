@@ -139,7 +139,6 @@ function Exams() {
 						<Chip key={s}>{s}</Chip>
 					))}
 				</div>
-				<p className="mt-3 text-sm text-neutral-700 dark:text-neutral-300">{ap.selfStudied}</p>
 			</div>
 		</Group>
 	);
@@ -154,8 +153,8 @@ function MusicAwards() {
 					<Row key={name} name={name} right={detail} />
 				))}
 			</ul>
-			<p className="mt-4 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{MUSIC.summary}</p>
-			<p className="mt-auto pt-5">
+			<p className="mt-auto pt-6 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{MUSIC.summary}</p>
+			<p className="mt-2">
 				<a href="/music/" className={LINK}>
 					Hear my compositions
 					<ArrowRight className="h-4 w-4" />

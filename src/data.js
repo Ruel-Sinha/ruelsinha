@@ -344,7 +344,6 @@ export const AWARDS = {
 		date: '2025 – 2026',
 		logo: '/assets/logos/college_board.png',
 		subjects: ['Computer Science A', 'Calculus BC', 'Statistics', 'Physics C: Mechanics', 'Physics C: Electricity & Magnetism'],
-		selfStudied: 'I self-studied Computer Science A and both Physics C exams.',
 	},
 	music: {
 		items: [
