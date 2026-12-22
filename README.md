@@ -13,8 +13,8 @@ My personal website: projects, experience, resume, a playable two-player Snake g
 ## Layout
 
 - `src/data.js`: all the page content (links, education, projects, skills, experience, awards, music)
-- `src/components/`: one component per section (About, Experience, Projects, Awards, Education, Skills, Work, Music, Header, Footer). `Section.jsx` holds what they share: one page width (`WIDTH`) and one card grid (`SPLIT`: text on the left, a demo or a photo on the right, and "How it works" across the whole card under them)
-- `src/components/demos/`: the demos on the project cards, and the Snake game at the top of the page. `Frame.jsx` is the frame they share, and `shared.js` their colours and whose turn it is to move: only the demo nearest the middle of the screen runs
+- `src/components/`: one component per section (About, Experience, Projects, Awards, Education, Skills, Work, Music, Header, Footer). `Section.jsx` holds what they share: one page width (`WIDTH`) and one card grid (`SPLIT`: text on the left, a demo or a photo on the right, and "How it works" across the whole card under them), and the fold that "How it works" opens (`FoldButton`, `Fold`, with its state in `src/useFold.js`)
+- `src/components/demos/`: the demos on the project cards, and the Snake game at the top of the page. `Frame.jsx` is the frame they share (with tabs when a demo has more than one view), and `shared.js` their colours and whose turn it is to move: only the demo nearest the middle of the screen runs
 - `src/microgrid.js`: the microgrid battery-charging rule from `charge_battery.cpp`, in JavaScript for its demo
 - `src/ledFrames.js`: the LED cube's pattern table, copied from its Arduino sketch
 - `src/trajectoryData.js`: the trajectory paper's tracked points, read off its Figure 1
@@ -48,4 +48,4 @@ With the Emscripten SDK installed and on the path:
 npm run build:snake
 ```
 
-This runs `em++` with `-sMODULARIZE -sEXPORT_ES6 -sSINGLE_FILE` and writes `snake/build/multisnake.js`, an ES module with the WebAssembly embedded in it. `src/components/Multisnake.jsx` imports that module, calls it each tick and draws the grid with React. `src/components/demos/SnakeLive.jsx` runs the same module on the home page, with two simple bots pressing the keys, and can draw each snake as its linked list. The built file is committed, so the site builds without Emscripten unless you change the C++.
+This runs `em++` with `-sMODULARIZE -sEXPORT_ES6 -sSINGLE_FILE` and writes `snake/build/multisnake.js`, an ES module with the WebAssembly embedded in it. `src/components/Multisnake.jsx` imports that module, calls it each tick and draws the grid with React. `src/components/demos/SnakeLive.jsx` runs the same module on the home page, with two simple bots pressing the keys, and can slow a move down to draw it one cell at a time, in the order the C++ sends the cells. The built file is committed, so the site builds without Emscripten unless you change the C++.
