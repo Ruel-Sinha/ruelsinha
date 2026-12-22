@@ -1,5 +1,5 @@
 import { MUSIC } from '../data';
-import { Draft, WIDTH } from './Section';
+import { WIDTH } from './Section';
 
 export default function Music() {
 	return (
@@ -16,7 +16,6 @@ export default function Music() {
 					</li>
 				))}
 			</ul>
-			<Draft className="mt-4 max-w-3xl">{MUSIC.draft}</Draft>
 
 			<div className="mt-12 grid gap-6 md:grid-cols-3">
 				{MUSIC.videos.map(({ id, title }) =>

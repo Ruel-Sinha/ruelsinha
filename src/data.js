@@ -1,30 +1,13 @@
 // All site content lives here. Keep it in sync with the resume.
-import { Bot, Box, ChartLine, Code, Compass, Cpu, Crosshair, Database, Flame, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
-
-// DRAFTS. Some items below have a `draft` line: a question for Ruel, shown on the page in a dashed "Draft" note
-// next to the item it is about. To settle one, fix the item and delete its `draft` line.
-// A project with `draftCard` is a whole new card that is waiting for a yes or no.
-// Set SHOW_DRAFTS to false to hide every note and draft card at once.
-export const SHOW_DRAFTS = true;
-
-// What plays at the top of the main page, beside the introduction: 'snake' (the C++ game, playing itself) or 'cube' (the LED cube).
-// While SHOW_DRAFTS is on, a switch under it lets a reviewer try the other one. Choose one here before the site goes live.
-export const HERO_DEMO = 'cube';
-
-// A note for Ruel under the introduction at the top of the page.
-export const HERO_DRAFT =
-	'Your first sentence ("I’m a student at the University of Waterloo, studying Software Engineering (Honours, Co-op).") became the line under your name. The sentence under it is new. Rewrite both in your own words.';
+import { Bot, Box, ChartLine, Code, Compass, Cpu, Crosshair, Database, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
 
 export const LINKS = {
 	email: 'mailto:ruel.sinha.can@gmail.com',
 	github: 'https://github.com/Ruel-Sinha',
-	linkedin: 'https://www.linkedin.com/in/ruel-sinha-21534a331',
+	linkedin: 'https://www.linkedin.com/in/ruel-sinha',
 	resume: '/assets/Ruel - Resume.pdf',
 	media: 'https://drive.google.com/drive/folders/1XbML3RBa6BdaWXGFaCqieOFf1JNRcihN?usp=sharing',
 };
-
-// Shown in the footer, under the links.
-export const LINKEDIN_DRAFT = 'The resume gives linkedin.com/in/ruel-sinha. This site links to linkedin.com/in/ruel-sinha-21534a331. Which one is right?';
 
 export const EDUCATION = [
 	{
@@ -63,38 +46,27 @@ export const DESIGN_TEAM = {
 		{ icon: Cpu, title: 'State Machine', text: 'Stores the state of the robot using internal code and field position and allocates current to corresponding motors.' },
 		{ icon: Crosshair, title: 'Testing and tuning', text: 'Heavy testing and debugging on the robot along with refining odometry and PID.' },
 	],
-	draft: 'Is there a result to add here? For example a competition placement, or how much time the movement function saves. And do the two drawings above match what your motion profile and movement function do?',
 };
 
-// In page order: the strongest first.
-// `id` is the card's link (#heat), used by the strip under the Projects heading and the tiles at the top of the page; `short` is its name on the strip.
-// `text` is what the card says: what it is, the result, and which part is Ruel's own. `links` go to the evidence: the code, the paper.
-// `demo` puts a live demo beside the text (see components/Projects.jsx): 'heat', 'microgrid', 'snake', 'trajectory', 'cube', 'robot' or 'reaction'.
-// `photo` is a real photograph of the build, with the file's width and height. `how` is extra detail, folded away under "How it works".
-// `was` holds Ruel's own lines that `text` replaced; while SHOW_DRAFTS is on they are shown in the card's Draft note.
-// `studio` puts a card under the Studio heading (see STUDIO below), and `last` after it.
+// In page order, the same as on the resume.
+// `id` is the card's link (#snake) and `short` its name in the list under the Projects heading.
+// `links` go to the code or the paper. `demo` puts a demo beside the text (see components/Projects.jsx).
+// `photo` is a photograph of the build, with the file's width and height.
+// `how` is more detail, folded away under "How it works". `studio` puts a card under the Studio heading.
 export const PROJECTS = [
 	{
-		id: 'heat',
-		short: 'Heat Diffusion',
-		title: 'Parallel Heat Diffusion Benchmark',
-		context: 'UWHPC onboarding problem',
-		tags: ['C++17', 'OpenMP'],
-		date: 'Sep 2026',
-		icon: Flame,
-		demo: 'heat',
-		links: [{ label: 'Pull request', url: 'https://github.com/UWHPC/onboarding-template/pull/68' }],
+		id: 'snake',
+		short: 'Snake',
+		title: 'Multiplayer Snake Game',
+		tags: ['C++', 'Emscripten', 'Python', 'Tkinter'],
+		date: 'Apr 2025 / Dec 2026',
+		icon: Gamepad2,
+		demo: 'snake',
+		links: [{ label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' }],
 		text: [
-			'My C++17 submission to the UWHPC onboarding benchmark. It passed the evaluator’s hidden tests.',
-			'I keep the grid in one contiguous array, row after row, and split the rows between threads with OpenMP.',
+			'A local two-player Snake game with simultaneous controls and wraparound edges.',
+			'I first built it in Python with Tkinter, then refactored it in C++ and compiled it to WebAssembly with Emscripten, so it runs in the browser.',
 		],
-		// From the evaluator's comment on the pull request: 26.847 ms, score 1.906 (the reference's time divided by mine).
-		benchmark: { reference: 51.17, mine: 26.847, source: 'https://github.com/UWHPC/onboarding-template/pull/68' },
-		how: [
-			'The task was to write a Grid class and a stencil function for a 2D heat diffusion benchmark. Each step, every cell becomes 4⁄8 of itself plus 1⁄8 of each of its four neighbours; the edges stay as they are.',
-			'The score is the reference’s time divided by mine: 1.906, where 0.9 is a pass. The demo runs the same stencil in your browser on one thread; “Thread allocation” shows how OpenMP shares the rows out on the benchmark.',
-		],
-		draft: 'Written from your pull request. Check it is right, and rewrite it in your own words. The pull request is still open, so the card does not say it was merged or that you are on the UWHPC team.',
 	},
 	{
 		id: 'microgrid',
@@ -110,36 +82,14 @@ export const PROJECTS = [
 			{ label: 'charge_battery.cpp', url: 'https://github.com/Ruel-Sinha/wec-programming/blob/main/charge_battery.cpp' },
 		],
 		text: [
-			'Three teammates and I had seven hours to power a simulated campus at the lowest cost, with power sources failing at random.',
-			'I wrote the battery-charging rule. It forecasts the next hour’s demand with linear models, works out the chance the battery will be needed, and charges it to match.',
+			'A controller that supplies simulated campus buildings at the lowest cost, despite random source failures.',
+			'I wrote the battery logic. It predicts energy demand with linear models for the morning rise, mirrored for the evening decline, and uses binomial probability to decide how much energy to reserve.',
+			'Three teammates and I integrated our modules into one solution under the 7-hour time limit.',
 		],
 		how: [
-			'Before noon the rule carries on in a straight line: next hour ≈ 2 × this hour − last hour. After noon it expects the day to mirror the morning.',
-			'From 20:00 it scales the target by the chance the battery is still needed before midnight, 1 − (7/15)^(hours left). The battery holds 100 units.',
-			'The demo runs that rule, ported line for line from the C++. Its loads, grid prices and battery use are sample values.',
+			'Before noon the forecast is a straight line through the last two readings: next hour ≈ 2 × this hour − last hour. After noon it takes the matching hour of the morning.',
+			'From 20:00 the target is multiplied by the chance that the battery is needed in at least one of the hours left, 1 − (7/15)^(hours left). The battery holds 100 units.',
 		],
-		was: [
-			'The challenge was to power simulated campus buildings at minimal cost given various power sources and random source failures.',
-			'Three teammates and I collaborated effectively in order to combine our ideas and modules into a solution under the 7-hour time limit.',
-			'I wrote an algorithm which predicts the energy demand in the following hour using linear models. Using binomial probabilities, it then calculates the chance that the given battery will be needed and charges it accordingly.',
-		],
-		draft: 'The resume says "4 teammates". This card says "Three teammates and I". Which is right? Also, how did the team place?',
-	},
-	{
-		id: 'snake',
-		short: 'Snake',
-		title: 'Multiplayer Snake Game',
-		tags: ['C++', 'Emscripten', 'Python', 'Tkinter'],
-		date: 'Apr 2025 / Dec 2026',
-		icon: Gamepad2,
-		demo: 'snake',
-		links: [{ label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' }],
-		text: [
-			'Two-player Snake on one keyboard, with apples that change the other player’s snake: one weakens its tail, one freezes it.',
-			'I first wrote it in Python, then rewrote it in C++ and compiled it to WebAssembly with Emscripten, so it runs in the browser.',
-		],
-		was: ['A classic game of Snake with a twist! Here, there are two players on one keyboard.', 'It\'s programmed with new and unique apples (new features) that alter the game\'s mechanics.'],
-		draft: 'The resume describes this as Python/Tkinter, Apr 2025. Should the resume change to the C++ version?',
 	},
 	{
 		id: 'trajectory',
@@ -149,20 +99,23 @@ export const PROJECTS = [
 		date: 'Jan 2026',
 		icon: Sigma,
 		demo: 'trajectory',
-		studio: true,
 		links: [{ label: 'Paper', url: '/assets/projects/table-tennis-trajectory.pdf' }],
 		text: [
-			'A partner and I tracked a spinning ping pong ball in slow motion and modelled its path, with and without air resistance and spin.',
-			'I derived the closed-form solution by reducing the equations of motion to second-order ODEs. Fitted to the tracked ball, it matches almost exactly; the plain parabola does not.',
+			'My partner tracked a spinning ping pong ball in slow motion, and I modelled its flight with air resistance and spin-induced (Magnus) force.',
+			'I derived a closed-form solution by reducing the system to second-order non-homogeneous ODEs. It matches the tracked data closely, where a simple quadratic model does not.',
 		],
-		figure: { src: '/assets/projects/trajectory-figure.jpg', width: 1100, height: 760, caption: 'Figure 1 of the paper: both models against the 68 tracked points.' },
-		was: [
-			'A partner and I tracked and modeled the trajectory of a spinning ping pong ball; sounds simple, right?',
-			'We decided to compare a simple model with one which accounts for air-resistance and spin-force.',
-			'I derived the closed-form solution by reducing the parametric equations to second-order ODEs.',
-			'Fitted to the ball’s real trajectory, it matches almost exactly, as opposed to the quadratic model.',
-		],
-		draft: 'The paper is dated May 24, 2026. This card says Jan 2026. Which is right? The red points on the plot were read off the paper’s Figure 1; if you still have the tracked data, send it and the plot can use the exact numbers.',
+	},
+	{
+		id: 'thumbnet',
+		short: 'Thumbnet',
+		title: 'Thumbnet',
+		tags: ['React', 'Supabase'],
+		date: 'In progress',
+		icon: Code,
+		text: [
+      'A freelance marketplace web app I\'m building with a partner.',
+      'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
+    ],
 	},
 	{
 		id: 'cube',
@@ -174,9 +127,11 @@ export const PROJECTS = [
 		demo: 'cube',
 		studio: true,
 		text: ['Etched, drilled and soldered a PCB for a 4×4×4 LED cube.\nProgrammed unique light patterns for it in the Arduino IDE.'],
-		photo: { src: '/assets/projects/led-cube.jpg', width: 1200, height: 900, alt: 'The LED cube: 64 LEDs soldered into a 4 by 4 by 4 lattice on a blue circuit board, with a USB cable', caption: 'The real cube.' },
-		how: ['Each frame of a pattern is 16 rows of four bits, one bit per LED. The cube plays its 128 frames at 80 ms apiece, lighting one layer at a time faster than the eye can follow. The demo replays the same table:'],
-		draft: 'The demo replays the pattern table from your LED_TEST.ino (128 frames, "task 2 - snake"). The sketch’s second line says its code was "written by someone else", and the loop that drives the cube matches a public Instructables tutorial. Is the pattern table yours? If so, say here that your part was the PCB and the patterns. The photo is from your Drive folder.',
+		photo: { src: '/assets/projects/led-cube.jpg', width: 1200, height: 900, alt: 'The LED cube: 64 LEDs soldered into a 4 by 4 by 4 lattice on a blue circuit board, with a USB cable' },
+		how: [
+			'A pattern is a table of frames. Each frame is 16 rows of four bits, one bit per LED, and the cube plays its 128 frames at 80 ms each, one layer at a time. The animation replays that table.',
+			'The loop that drives the LEDs came from a template our robotics teacher gave us. The PCB and the patterns are mine.',
+		],
 	},
 	{
 		id: 'robot',
@@ -191,8 +146,7 @@ export const PROJECTS = [
 			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
         'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
 		],
-		photo: { src: '/assets/projects/battle-robot.jpg', width: 1200, height: 900, alt: 'The battle robot from above: a black sheet metal body on two wooden wheels, with black ramps along the front and a ribbon cable running off to its control board', caption: 'The robot. The ribbon cable runs to its control board.' },
-		draft: 'The photo is from your Drive folder. The drawing under "How it works" was made from your two sentences. Does the lift really work like that?',
+		photo: { src: '/assets/projects/battle-robot.jpg', width: 1200, height: 900, alt: 'The battle robot from above: a black sheet metal body on two wooden wheels, with black ramps along the front and a ribbon cable running off to its control board', caption: 'The ribbon cable runs to its control board.' },
 	},
 	{
 		id: 'reaction',
@@ -201,32 +155,14 @@ export const PROJECTS = [
 		tags: ['Statistics'],
 		date: 'Jan 2026',
 		icon: ChartLine,
-		studio: true,
 		demo: 'reaction',
+		studio: true,
 		links: [{ label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' }],
 		text: [
-			'Students reacted 30.3 ms slower in the afternoon than in the morning (n = 30, paired t-test, one-sided p = 0.00062).',
-			'A partner and I timed randomly sampled students at both times of day, to test whether reaction times slow down over the school day.',
-		],
-		was: [
 			'A partner and I tested whether students’ reaction times slow down over the school day.',
-			'We timed randomly sampled students in the morning and afternoon, then performed a paired t-test on the data.',
+			'My partner timed randomly sampled students in the morning and afternoon. I ran a paired t-test on the data and made the poster.',
 			'On average, students were 30.3 ms slower in the afternoon (n = 30, one-sided p = 0.00062), so we rejected the hypothesis of no difference.',
 		],
-		draft: 'The chart is drawn from the table of 30 students on your poster (src/reactionData.js). Its numbers give your mean, 30.3 ms. Check that the chart is right.',
-	},
-	{
-		id: 'thumbnet',
-		title: 'Thumbnet',
-		tags: ['React', 'Supabase'],
-		date: 'In progress',
-		icon: Code,
-		last: true,
-		text: [
-      'A freelance marketplace web app I\'m building with a partner.',
-      'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
-    ],
-		draft: 'There is no link yet. Ship it with a link, or cut this card?',
 	},
 ];
 
@@ -327,7 +263,6 @@ export const SKILLS = {
 		// { name: 'Eclipse', icon: 'eclipse' },
 		{ name: 'LaTeX', icon: 'latex' },
 	],
-	draft: 'Two outside reviews asked what backs up Java, Node.js, Flask, MySQL, AWS S3 and Google Cloud. Keep the ones you can show work for or talk about in an interview, and cut the rest.',
 };
 
 export const EXPERIENCE = [
@@ -337,7 +272,6 @@ export const EXPERIENCE = [
 		date: 'Nov 2025 – Jun 2026',
 		logo: '/assets/logos/VanTech.jpg',
 		text: 'The school selected me to tutor 1–2 students each semester in math and physics, spanning 2–4 hours per week.',
-		draft: 'LinkedIn gives Sep 2024 to 2026 for this. Which dates are right?',
 	},
 	{
 		role: 'Volunteer Patient',
@@ -352,11 +286,10 @@ export const EXPERIENCE = [
 		date: 'Oct 2024',
 		icon: Vote,
 		text: 'Guided voters through the voting process and helped process ballots.',
-		draft: 'LinkedIn says "Elections Officer". Which title is right?',
 	},
 ];
 
-// The Awards section, in four groups. Each contest result links to the CEMC's published results, which is where its wording comes from.
+// The Awards section, in four groups. Each contest result links to the CEMC's published results.
 export const AWARDS = {
 	scholarships: [
 		{
@@ -376,27 +309,25 @@ export const AWARDS = {
 		logo: '/assets/logos/CEMC.png',
 		results: [
 			{
-				result: 'Group I Honour Roll',
+				result: 'Tied for 8th',
 				contest: 'Fryer Contest',
 				year: '2023',
-				detail: '39 or 40 out of 40',
+				detail: '39 out of 40, among more than 5,500 contestants',
 				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2023/2023FGHResults.pdf',
-				draft: 'This said "2nd place". The CEMC results list you in Group I (39 or 40 out of 40), with 20 names. In their rank table a 40 is rank 1 and a 39 is rank 8, so neither is 2nd. Which score did you get? Put the exact score here.',
 			},
 			{
-				result: 'Rank 150',
+				result: 'Top 150',
 				contest: 'Cayley Contest',
 				year: '2024',
 				detail: '142 out of 150, among 17,998 contestants',
 				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2024/2024CayleyResults.pdf',
 			},
 			{
-				result: 'Group IV Honour Roll',
+				result: 'Top 300',
 				contest: 'Fermat Contest',
 				year: '2025',
-				detail: '137 to 141 out of 150, among 16,065 contestants',
+				detail: '138 out of 150, among 16,065 contestants',
 				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2025/2025FermatResults.pdf',
-				draft: 'This said "Top 300". The CEMC results list you in Group IV (137 to 141). Their rank table gives rank 295 or better for 138 and up, but 508 for 137. If your score was 138 or more, put the score and "Top 300" back.',
 			},
 		],
 	},
@@ -413,6 +344,7 @@ export const AWARDS = {
 		date: '2025 – 2026',
 		logo: '/assets/logos/college_board.png',
 		subjects: ['Computer Science A', 'Calculus BC', 'Statistics', 'Physics C: Mechanics', 'Physics C: Electricity & Magnetism'],
+		selfStudied: 'I self-studied Computer Science A and both Physics C exams.',
 	},
 	music: {
 		items: [
@@ -420,14 +352,12 @@ export const AWARDS = {
 			{ name: 'RCM Piano', detail: 'Level 6' },
 			{ name: 'Principal Trombonist', detail: 'School jazz band' },
 		],
-		draft: 'These three come from the Music line of your 12 Dec resume. They were not on the site before. Check them, and add the instrument you played in the Honour Orchestra.',
 	},
 };
 
 export const MUSIC = {
 	// Shown under the introduction on the Music page.
 	facts: ['BC Provincial Honour Orchestra, 2024 and 2025', 'RCM Piano, Level 6', 'Principal Trombonist, school jazz band'],
-	draft: 'Two changes here. "Hey, I’d say I’m a fair enjoyer of classical music" became "I enjoy classical music"; put it back or reword it if you like. The three facts under it come from your 12 Dec resume.',
 	// The titles are the ones on the YouTube videos.
 	videos: [
 		{ id: 'pan-Vk-0ans', title: 'String Quartet No. 1 in A-flat major' },

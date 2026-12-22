@@ -1,5 +1,5 @@
 // Each section has its own URL hash: #projects points to the section with id "projects".
-// So does each project card: #heat points to the card with id "heat".
+// So does each project card: #snake points to the card with id "snake".
 // Old links like /#/projects still work.
 
 import { IN_BROWSER } from './browser';
@@ -12,7 +12,7 @@ export const urlFor = (id) => (id === 'about' ? window.location.pathname : `#${i
 // Sections that were merged into another keep their old links working.
 const MOVED = { 'design-team': 'experience' };
 
-// The id the URL's hash points to: a section (#projects), a project card (#heat) or a group of awards. '' when there is none.
+// The id the URL's hash points to: a section (#projects), a project card (#snake) or a group of awards. '' when there is none.
 export function idFromLocation() {
 	if (!IN_BROWSER) return '';
 	const hash = window.location.hash.replace(/^#\/?/, '');

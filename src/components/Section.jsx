@@ -1,8 +1,7 @@
 import { motion } from 'framer-motion';
-import { SHOW_DRAFTS } from '../data';
 
 // gradient and dot pattern in index.css.
-export const CARD = 'card border-2 border-neutral-900/10 dark:border-white/10 whitespace-pre-line';
+export const CARD = 'card border border-neutral-900/10 dark:border-white/10 whitespace-pre-line';
 
 export const BUTTON =
 	'inline-flex items-center gap-2 bg-sky-100 px-5 py-2 font-semibold text-sky-950 ring-1 ring-sky-900/10 transition-colors hover:bg-sky-200 dark:bg-sky-950 dark:text-sky-50 dark:ring-white/10 dark:hover:bg-sky-900';
@@ -13,7 +12,7 @@ export const MUTED = 'text-neutral-500 dark:text-neutral-400';
 export const WIDTH = 'mx-auto w-full max-w-6xl px-4';
 
 // One grid for every card that has a picture or a demo: the heading and the text on the left, the visual on the right,
-// its top level with the heading. Under both, across the whole card, anything more (the longer explanation, a Draft note).
+// its top level with the heading. Under both, across the whole card, anything more ("How it works").
 // On a phone they stack: heading, visual, text, more.
 // The children take their places with HEAD, VISUAL, BODY and MORE. BODY is a column, so its last child can sit at its foot
 // (mt-auto), level with the foot of the visual.
@@ -24,7 +23,7 @@ export const VISUAL = 'mt-5 min-w-0 [grid-area:visual] md:mt-0';
 export const BODY = 'mt-5 flex min-w-0 flex-col [grid-area:body]';
 export const MORE = 'min-w-0 [grid-area:more]';
 
-// A link or a toggle written as text: the evidence link on a card, "How it works", "Play it yourself".
+// A link or a toggle written as text: a card's link to the code or the paper, "How it works", "Play it yourself".
 export const TEXT_LINK =
 	'inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-sky-800 underline-offset-4 hover:underline dark:text-sky-200';
 
@@ -66,17 +65,6 @@ export function Logo({ logo, icon: Icon, size = 'h-14 w-14' }) {
 		>
 			{logo ? <img src={logo} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Icon className="h-1/2 w-1/2" />}
 		</div>
-	);
-}
-
-// A question for Ruel about the item it sits in, until it is settled (see DRAFTS in data.js).
-export function Draft({ children, className = 'mt-4' }) {
-	if (!SHOW_DRAFTS || !children) return null;
-	return (
-		<p data-draft className={`border-2 border-dashed border-amber-500/70 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-950 dark:bg-amber-400/10 dark:text-amber-100 ${className}`}>
-			<span className="mr-2 text-xs font-bold uppercase tracking-wide">Draft</span>
-			{children}
-		</p>
 	);
 }
 

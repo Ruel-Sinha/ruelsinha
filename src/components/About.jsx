@@ -1,13 +1,10 @@
 import { motion } from 'framer-motion';
 import { FileText, Github, Linkedin, Mail } from 'lucide-react';
-import { HERO_DRAFT, LINKS, SHOW_DRAFTS } from '../data';
-import { HERO_DEMOS, setHeroDemo, useHeroDemo } from '../heroDemo';
-import LedCube from './demos/LedCube';
+import { LINKS } from '../data';
 import SnakeLive from './demos/SnakeLive';
-import { BUTTON, Draft, WIDTH } from './Section';
+import { BUTTON, WIDTH } from './Section';
 import SectionLink from './SectionLink';
 
-// The two things a recruiter does next are buttons. The profiles are quieter links beside them.
 const BUTTONS = [
 	{ label: 'Resume', href: LINKS.resume, Icon: FileText },
 	{ label: 'Email', href: LINKS.email, Icon: Mail },
@@ -17,24 +14,19 @@ const PROFILES = [
 	{ label: 'LinkedIn', href: LINKS.linkedin, Icon: Linkedin },
 ];
 
-// Four things to know at a glance: [value, what it is, the id of the card or section that backs it up].
+// [value, what it is, the id of the section that backs it up]
 const HIGHLIGHTS = [
 	['99.67%', 'admission average', 'education'],
-	['1.91× speedup', 'on a C++ parallel benchmark', 'heat'],
-	['Group I Honour Roll', 'CEMC Fryer Contest, 2023', 'awards-contests'],
+	['5/5 on five AP exams', 'CS A and both Physics C self-studied', 'awards-exams'],
+	['Tied for 8th', 'CEMC Fryer Contest 2023, 5,500+ contestants', 'awards-contests'],
 	['Honour Orchestra', 'BC Provincial, 2024 and 2025', 'awards-music'],
 ];
 
-// Where each part sits. On a wide screen: the text on the left and the demo on the right, in one row,
-// so the last tile and the demo end on the same line; the Draft notes under them, in a row of their own.
-// On a phone, one after another.
-const AREAS =
-	"[grid-template-areas:'text'_'note'_'demo'_'switch'] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:[grid-template-areas:'text_demo'_'note_switch'_'strip_strip']";
-const DEMO_WIDTH = 'mx-auto w-full min-w-0 max-w-sm lg:max-w-none';
+// On a wide screen the text and the game share one row, so the last tile and the game end on the same line.
+// On a phone, one after the other.
+const AREAS = "[grid-template-areas:'text'_'demo'] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:[grid-template-areas:'text_demo'_'strip_strip']";
 
 export default function About({ id }) {
-	const demo = useHeroDemo();
-
 	return (
 		<motion.section
 			id={id}
@@ -98,39 +90,13 @@ export default function About({ id }) {
 					))}
 				</ul>
 			</div>
-			<Draft className="max-w-2xl self-start [grid-area:note]">{HERO_DRAFT}</Draft>
 
-			{/* The demo's frame is as tall as the text beside it. */}
-			<div className={`flex flex-col [grid-area:demo] ${DEMO_WIDTH}`}>{demo === 'cube' ? <LedCube variant="hero" /> : <SnakeLive variant="hero" />}</div>
-			{SHOW_DRAFTS && <HeroSwitch demo={demo} />}
+			<div className="mx-auto flex w-full min-w-0 max-w-sm flex-col [grid-area:demo] lg:max-w-none">
+				<SnakeLive hero />
+			</div>
 
 			{/* Nothing is drawn here: the background canvas draws a snake wandering along its dots inside this strip (Background.jsx). */}
 			<div data-dot-snake aria-hidden className="pointer-events-none hidden h-32 [grid-area:strip] lg:block" />
 		</motion.section>
-	);
-}
-
-// For the preview only: try either demo at the top of the page. The site itself gets one (HERO_DEMO in data.js).
-function HeroSwitch({ demo }) {
-	return (
-		<div data-draft className={`flex flex-wrap items-center gap-x-3 gap-y-2 self-start [grid-area:switch] ${DEMO_WIDTH} border-2 border-dashed border-amber-500/70 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-400/10 dark:text-amber-100`}>
-			<span className="text-xs font-bold uppercase tracking-wide">Draft</span>
-			<span className="flex gap-1">
-				{HERO_DEMOS.map(([id, label]) => (
-					<button
-						key={id}
-						type="button"
-						onClick={() => setHeroDemo(id)}
-						aria-pressed={demo === id}
-						className={`cursor-pointer px-2 py-0.5 font-semibold ring-1 ring-amber-700/40 transition-colors dark:ring-amber-300/40 ${
-							demo === id ? 'bg-amber-500 text-amber-950' : 'hover:bg-amber-500/20'
-						}`}
-					>
-						{label}
-					</button>
-				))}
-			</span>
-			<span className="basis-full text-xs">Ruel: which one goes here? This switch is for the preview only.</span>
-		</div>
 	);
 }

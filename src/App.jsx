@@ -29,8 +29,8 @@ function useReading() {
 		let frame = 0;
 		const measure = () => {
 			frame = 0;
-			// The line is never above where a link to a card stops (see scroll-mt on the cards), however short the window.
-			const line = Math.max(window.innerHeight * 0.3, 190);
+			// Never above where a link to a card stops (see scroll-mt on the cards), however short the window.
+			const line = Math.max(window.innerHeight * 0.3, 160);
 			const section = passed(IDS, line) ?? IDS[0];
 			const card = section === 'projects' ? passed(CARD_IDS, line) : null;
 			setReading((old) => (old.section === section && old.card === card ? old : { section, card }));
@@ -77,7 +77,7 @@ export default function App() {
 	return (
 		<Page active={active}>
 			{SECTIONS.map(({ Component, ...section }) => (
-				<Component key={section.id} {...section} reading={card} />
+				<Component key={section.id} {...section} />
 			))}
 
 			{/* The background turns more of its dots into notes as this section scrolls into view (data-music-notes). */}

@@ -58,11 +58,6 @@ body {
   }
 }
 
-/* For the preview: the corner button (components/DraftSwitch.jsx) hides the Draft notes. */
-.no-drafts [data-draft] {
-  display: none;
-}
-
 /* Card background: close to the page colour, with a faint dot pattern and a hint of the page's blue and green.
    Nearly solid, so the moving dots behind the page do not show through the text. */
 .card {

@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
 import { FRAME_MS, LED_FRAMES } from '../../ledFrames';
-import SectionLink from '../SectionLink';
-import DemoFrame from './Frame';
+import DemoFrame, { DemoButton } from './Frame';
 import { palette, useDemo } from './shared';
 
-// The 4x4x4 LED cube, drawn in 3D and replaying its real pattern table frame for frame (src/ledFrames.js).
-// Drag to turn it. Nothing here is made up: each frame lights exactly the LEDs the sketch lights.
+// The 4x4x4 LED cube in 3D, replaying its pattern table frame for frame (src/ledFrames.js). Drag to turn it.
+// The card can switch between this and the photo of the real cube.
 
 const N = 4;
 const SPIN = 0.22; // radians per second while nobody is dragging
@@ -13,11 +12,10 @@ const CAMERA = 14; // distance, in LED spacings
 
 const isLit = (frame, plane, row, col) => (parseInt(frame[plane * N + row], 16) >> col) & 1;
 
-// `variant` is 'hero' at the top of the page (no top row, as tall as the text beside it), or 'card'.
-export default function LedCube({ variant = 'card' }) {
+export default function LedCube({ photo }) {
 	const canvasRef = useRef(null);
 	const view = useRef({ yaw: 0.6, pitch: 0.36, spinAt: 0, last: 0, drag: null });
-	const [index, setIndex] = useState(0);
+	const [showPhoto, setShowPhoto] = useState(false);
 
 	const { paused, toggle, redraw } = useDemo(canvasRef, (ctx, width, height, t) => {
 		const p = palette();
@@ -25,9 +23,7 @@ export default function LedCube({ variant = 'card' }) {
 		if (!v.drag && t > v.spinAt) v.yaw += SPIN * Math.min(0.1, t - v.last);
 		v.last = t;
 
-		const i = Math.floor((t * 1000) / FRAME_MS) % LED_FRAMES.length;
-		setIndex((old) => (old === i ? old : i));
-		const frame = LED_FRAMES[i];
+		const frame = LED_FRAMES[Math.floor((t * 1000) / FRAME_MS) % LED_FRAMES.length];
 
 		const unit = Math.min(width, height) / 6;
 		const [cx, cy] = [width / 2, height / 2 - unit * 0.6];
@@ -121,56 +117,35 @@ export default function LedCube({ variant = 'card' }) {
 		view.current.spinAt = view.current.last + 1.5;
 	};
 
-	const hero = variant === 'hero';
-	const canvas = (
-		<canvas
-			ref={canvasRef}
-			role="img"
-			aria-label="A 4 by 4 by 4 cube of LEDs with three lit, moving through the cube like a snake"
-			onPointerDown={onPointerDown}
-			onPointerMove={onPointerMove}
-			onPointerUp={onPointerUp}
-			onPointerCancel={onPointerUp}
-			className={`cursor-grab touch-pan-y active:cursor-grabbing ${hero ? 'absolute inset-0 h-full w-full' : 'block aspect-[4/3] w-full'}`}
-		/>
-	);
-
-	// At the top of the page: just the cube and one line under it. The frame is as tall as the text beside it
-	// (square on a phone, where it sits under the text), so the canvas fills a box instead of setting its height.
-	if (hero) {
-		return (
-			<DemoFrame
-				paused={paused}
-				onToggle={toggle}
-				caption={
-					<>
-						My{' '}
-						<SectionLink id="cube" className="underline decoration-neutral-400/60 underline-offset-4 hover:decoration-current">
-							4×4×4 LED cube
-						</SectionLink>
-						. Drag to turn it.
-					</>
-				}
-				className="flex w-full flex-1 flex-col"
-			>
-				<div className="relative aspect-square min-h-0 flex-1 lg:aspect-auto lg:min-h-72">{canvas}</div>
-			</DemoFrame>
-		);
-	}
-
 	return (
 		<DemoFrame
-			label="4×4×4 LED cube · Arduino"
+			label="4×4×4 LED cube"
 			paused={paused}
-			onToggle={toggle}
+			onToggle={showPhoto ? undefined : toggle}
 			controls={
-				<span className="mr-1 font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
-					frame {String(index + 1).padStart(3, '0')} / {LED_FRAMES.length}
-				</span>
+				<>
+					<DemoButton pressed={!showPhoto} onClick={() => setShowPhoto(false)}>
+						Animation
+					</DemoButton>
+					<DemoButton pressed={showPhoto} onClick={() => setShowPhoto(true)}>
+						Photo
+					</DemoButton>
+				</>
 			}
-			caption="64 LEDs · 128 frames · drag to turn"
+			caption={showPhoto ? 'The real cube.' : '64 LEDs, 128 frames. Drag to turn it.'}
 		>
-			{canvas}
+			{/* The canvas stays in the page while the photo shows, so the animation carries on from where it was. */}
+			<canvas
+				ref={canvasRef}
+				role="img"
+				aria-label="A 4 by 4 by 4 cube of LEDs with three lit, moving through the cube like a snake"
+				onPointerDown={onPointerDown}
+				onPointerMove={onPointerMove}
+				onPointerUp={onPointerUp}
+				onPointerCancel={onPointerUp}
+				className={`aspect-[4/3] w-full cursor-grab touch-pan-y active:cursor-grabbing ${showPhoto ? 'hidden' : 'block'}`}
+			/>
+			{showPhoto && <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} className="block aspect-[4/3] w-full object-cover" />}
 		</DemoFrame>
 	);
 }
