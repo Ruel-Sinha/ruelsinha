@@ -6,7 +6,7 @@ import Projects from './components/Projects';
 import Skills from './components/Skills';
 import Work from './components/Work';
 
-// The main page, in order: the engineering first. The id is a section's URL hash (#projects).
+// The main page, in order. The id is a section's URL hash (#projects).
 export const SECTIONS = [
 	{ id: 'about', title: 'About', Component: About },
 	{ id: 'experience', title: 'Experience', Component: Experience },
@@ -19,7 +19,7 @@ export const SECTIONS = [
 
 // The header's tabs for the main page. A tab scrolls to its first section
 // and is highlighted while any of its sections is being read.
-// The header adds the Music page and the resume after these (see components/Header.jsx).
+// The header adds the Music page after these (see components/Header.jsx).
 export const TABS = [
 	{ label: 'Experience', sections: ['experience'] },
 	{ label: 'Projects', sections: ['projects'] },

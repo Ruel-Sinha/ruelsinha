@@ -13,14 +13,13 @@ const tabClass = (current) =>
 		current ? 'bg-neutral-900/10 text-neutral-900 dark:bg-white/15 dark:text-white' : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
 	}`;
 
-// The resume is not a section, so it looks like a button, not a tab.
+// The resume is not a section, so it is a button beside the name, not a tab.
 const RESUME =
-	'ml-1 inline-flex shrink-0 items-center gap-1.5 border-2 border-sky-700/40 px-3 py-1 font-semibold text-sky-800 transition-colors hover:bg-sky-500/10 dark:border-sky-300/40 dark:text-sky-200';
+	'inline-flex shrink-0 items-center gap-1.5 border border-sky-700/40 px-3 py-1 font-semibold text-sky-800 transition-colors hover:bg-sky-500/10 dark:border-sky-300/40 dark:text-sky-200';
 
-// A tab: a group of the main page's sections, the Music page (/music/), or the resume.
+// A tab: a group of the main page's sections, or the Music page (/music/).
 // On the main page section tabs scroll; on the other pages they go back to the main page.
-function TabLink({ id, href, page, ...props }) {
-	if (href) return <a href={href} target="_blank" rel="noopener noreferrer" {...props} />;
+function TabLink({ id, page, ...props }) {
 	if (id === 'music') return <a href="/music/" {...props} />;
 	if (page === 'home') return <SectionLink id={id} {...props} />;
 	return <a href={id === 'about' ? '/' : `/#${id}`} {...props} />;
@@ -32,12 +31,11 @@ export default function Header({ page, active, theme, toggleTheme }) {
 	const tabs = [
 		...TABS.map(({ label, sections }) => ({ id: sections[0], label, current: sections.includes(active) })),
 		{ id: 'music', label: 'Music', current: active === 'music' },
-		{ id: 'resume', label: 'Resume', href: LINKS.resume },
 	];
 	const [collapsed, setCollapsed] = useState(false);
 	const [open, setOpen] = useState(false);
 
-	// When the tabs don't fit beside the name, they move into a sidebar behind a menu button.
+	// When the tabs don't fit beside the name and the resume button, they move into a sidebar behind a menu button.
 	// The tab row is always rendered (hidden when collapsed) so its full width can be measured.
 	const rowRef = useRef(null);
 	const nameRef = useRef(null);
@@ -63,21 +61,26 @@ export default function Header({ page, active, theme, toggleTheme }) {
 
 	return (
 		<>
-			<header className="fixed inset-x-0 top-0 z-50 border-b-2 border-neutral-900/10 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/60">
+			<header className="fixed inset-x-0 top-0 z-50 border-b border-neutral-900/10 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-slate-900/60">
 				<div className={WIDTH}>
 					<div ref={rowRef} className="relative flex items-center gap-2 py-2.5">
-						<TabLink id="about" page={page} ref={nameRef} className="mr-auto shrink-0 text-2xl font-bold">
-							Ruel Sinha
-						</TabLink>
+						<div ref={nameRef} className="mr-auto flex shrink-0 items-center gap-3">
+							<TabLink id="about" page={page} className="text-2xl font-bold">
+								Ruel Sinha
+							</TabLink>
+							<a href={LINKS.resume} target="_blank" rel="noopener noreferrer" aria-label="Resume" className={RESUME}>
+								<FileText className="h-4 w-4" />
+								<span className="max-[359px]:hidden">Resume</span>
+							</a>
+						</div>
 
 						<nav
 							ref={tabsRef}
 							aria-hidden={collapsed || undefined}
 							className={`flex w-max shrink-0 items-center gap-1 ${collapsed ? 'invisible absolute right-0' : ''}`}
 						>
-							{tabs.map(({ id, label, href, current }) => (
-								<TabLink key={id} id={id} href={href} page={page} aria-current={current ? 'location' : undefined} className={href ? RESUME : tabClass(current)}>
-									{href && <FileText className="h-4 w-4" />}
+							{tabs.map(({ id, label, current }) => (
+								<TabLink key={id} id={id} page={page} aria-current={current ? 'location' : undefined} className={tabClass(current)}>
 									{label}
 								</TabLink>
 							))}
@@ -133,14 +136,13 @@ function Sidebar({ tabs, page, close }) {
 				animate={{ x: 0 }}
 				exit={{ x: '100%' }}
 				transition={{ type: 'tween', duration: 0.25, ease: 'easeOut' }}
-				className="fixed inset-y-0 right-0 z-50 flex w-64 max-w-[80vw] flex-col gap-1 border-l-2 border-neutral-900/10 bg-[hsl(205_40%_97%)] p-4 dark:border-white/10 dark:bg-[hsl(224_45%_8%)]"
+				className="fixed inset-y-0 right-0 z-50 flex w-64 max-w-[80vw] flex-col gap-1 border-l border-neutral-900/10 bg-[hsl(205_40%_97%)] p-4 dark:border-white/10 dark:bg-[hsl(224_45%_8%)]"
 			>
 				<button ref={closeRef} type="button" onClick={close} aria-label="Close sections menu" className={`mb-2 self-end ${ICON_BUTTON}`}>
 					<X className="h-5 w-5" />
 				</button>
-				{tabs.map(({ id, label, href, current }) => (
-					<TabLink key={id} id={id} href={href} page={page} onClick={close} aria-current={current ? 'location' : undefined} className={`text-lg ${href ? `${RESUME} ml-0! mt-2 w-fit` : tabClass(current)}`}>
-						{href && <FileText className="h-4 w-4" />}
+				{tabs.map(({ id, label, current }) => (
+					<TabLink key={id} id={id} page={page} onClick={close} aria-current={current ? 'location' : undefined} className={`text-lg ${tabClass(current)}`}>
 						{label}
 					</TabLink>
 				))}
