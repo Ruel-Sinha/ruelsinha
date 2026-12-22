@@ -133,7 +133,7 @@ function Exams() {
 					<p className="text-lg font-semibold">AP Exams</p>
 					<span className={`text-sm ${MUTED}`}>{ap.date}</span>
 				</div>
-				<p className="mt-1 text-neutral-700 dark:text-neutral-300">A 5 out of 5 in each of:</p>
+				<p className="mt-1 text-neutral-700 dark:text-neutral-300">5 out of 5 in each of:</p>
 				<div className="mt-3 flex flex-wrap gap-2">
 					{ap.subjects.map((s) => (
 						<Chip key={s}>{s}</Chip>
