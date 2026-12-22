@@ -6,7 +6,7 @@ import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
 import SnakeLive from './demos/SnakeLive';
 import Thumbnet from './demos/Thumbnet';
-import ReactionTest from './ReactionTest';
+import { ReactionPlots, ReactionTest, TTest } from './ReactionTest';
 import useFold from '../useFold';
 import Section, { BODY, CARD, Chip, Fold, FoldButton, HEAD, MORE, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
 import SectionLink from './SectionLink';
@@ -48,7 +48,7 @@ function Cards({ projects, headed }) {
 function Project({ id, title, context, tags, date, icon: Icon, demo, links, text, photo, how, underHeading }) {
 	const card = useRef(null);
 	const { open, instant, toggle } = useFold(card);
-	const more = [how?.map((t) => <p key={t}>{t}</p>), demo === 'trajectory' && <Equations key="equations" />].flat().filter(Boolean);
+	const more = [how?.map((t) => <p key={t}>{t}</p>), demo === 'trajectory' && <Equations key="equations" />, demo === 'reaction' && <TTest key="t-test" />].flat().filter(Boolean);
 
 	return (
 		<article ref={card} id={id} className={`p-6 md:p-8 ${underHeading ? 'scroll-mt-36' : 'scroll-mt-24'} ${CARD} ${demo ? SPLIT : ''}`}>
@@ -77,12 +77,13 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, links, text
 						<p key={t}>{t}</p>
 					))}
 				</div>
+				{demo === 'reaction' && <ReactionTest />}
 
 				{(links || more.length > 0) && (
 					<div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-5">
 						{more.length > 0 && (
 							<FoldButton open={open} onClick={toggle} controls={`${id}-how`}>
-								How it works
+								{demo === 'reaction' ? 'The t-test' : 'How it works'}
 							</FoldButton>
 						)}
 						{links?.map(({ label, url }) => (
@@ -110,7 +111,7 @@ function Visual({ demo, photo }) {
 	if (demo === 'trajectory') return <Trajectory />;
 	if (demo === 'thumbnet') return <Thumbnet />;
 	if (demo === 'cube') return <LedCube photo={photo} />;
-	if (demo === 'reaction') return <ReactionTest />;
+	if (demo === 'reaction') return <ReactionPlots />;
 	if (demo === 'robot') return <Photo {...photo} />;
 	return null;
 }
