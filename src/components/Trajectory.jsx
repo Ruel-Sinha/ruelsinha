@@ -52,19 +52,33 @@ const parabolaAt = (f) => {
 };
 
 // Force arrows: all the same short length, starting at the ball's edge.
-const [ARROW, HEAD, BALL] = [14, 3.5, 6];
+const [ARROW, HEAD, BALL] = [14, 3.5, 8];
 const DOWN = [0, 1];
 
 // The tracked ball's points inside the plot.
 const POINTS = TRACKED.filter(([x]) => x <= X_MAX);
 
-const [FLIGHT, GAP] = [1.5, 0.6]; // seconds for one flight, and the wait before the next
+const [FLIGHT, GAP] = [2.1, 0.7]; // seconds for one flight, and the wait before the next
 const SPIN = 2; // turns per flight. Topspin: clockwise when going left to right. The real rate isn't measured yet.
 const STILL = 0.55; // where the balls sit when nothing is moving
 
+// The orange ball's surface: specks at fixed places, so the spin can be seen, and three dots near its edge.
+// [x, y, radius, light or dark], with x and y as fractions of the ball's radius.
+const SPECKS = [
+	[-0.35, -0.5, 0.13, 1],
+	[0.3, -0.25, 0.1, 0],
+	[-0.6, 0.1, 0.1, 0],
+	[0.1, 0.2, 0.14, 1],
+	[0.5, 0.45, 0.1, 1],
+	[-0.25, 0.6, 0.11, 0],
+	[0.62, -0.5, 0.09, 0],
+	[-0.05, -0.15, 0.08, 0],
+];
+const DOTS = [0, 120, 240].map((degrees) => [0.72 * Math.cos((degrees * Math.PI) / 180), 0.72 * Math.sin((degrees * Math.PI) / 180)]);
+
 const KEY = [
-	['with drag and spin', <span key="line" className="w-5 border-t-2 border-sky-600 dark:border-sky-400" />],
-	['without', <span key="line" className="w-5 border-t-2 border-dashed border-neutral-400 dark:border-neutral-500" />],
+	['with drag and spin', <span key="line" className="w-5 border-t-2 border-sky-600 dark:border-sky-400" />, <span key="ball" className="size-2.5 rounded-full bg-orange-500" />],
+	['without', <span key="line" className="w-5 border-t-2 border-dashed border-neutral-400 dark:border-neutral-500" />, <span key="ball" className="size-2.5 rounded-full bg-neutral-400 dark:bg-neutral-500" />],
 	['tracked ball', <span key="dot" className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />],
 ];
 
@@ -114,11 +128,15 @@ export default function Trajectory() {
 						<circle key={x} cx={sx(x)} cy={sy(y)} r="1.4" className="fill-rose-600 dark:fill-rose-400" />
 					))}
 
-					{plain && <circle cx={plain[0]} cy={plain[1]} r={BALL} fill="none" strokeWidth="1.5" className="stroke-neutral-400 dark:stroke-neutral-500" />}
+					{plain && <circle cx={plain[0]} cy={plain[1]} r={BALL} className="fill-neutral-400 dark:fill-neutral-500" />}
 					<g transform={`translate(${ball[0]} ${ball[1]}) rotate(${360 * SPIN * f})`}>
-						<circle r={BALL} className="fill-sky-500 dark:fill-sky-600" />
-						<path d={`M0,${BALL - 1}L0,${1 - BALL}`} strokeWidth="1.5" strokeLinecap="round" className="stroke-white/90" />
-						<circle cx={BALL * 0.5} r="1" className="fill-white/90" />
+						<circle r={BALL} className="fill-orange-500" />
+						{SPECKS.map(([x, y, r, light]) => (
+							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={r * BALL} className={light ? 'fill-orange-200/80' : 'fill-orange-800/60'} />
+						))}
+						{DOTS.map(([x, y]) => (
+							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={BALL * 0.16} className="fill-orange-950" />
+						))}
 					</g>
 					<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
 						<Arrow at={ball} dir={DOWN} />
@@ -129,9 +147,9 @@ export default function Trajectory() {
 				</svg>
 
 				<figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-700 dark:text-neutral-300">
-					{KEY.map(([name, mark]) => (
-						<span key={name} className="inline-flex items-center gap-2">
-							{mark}
+					{KEY.map(([name, ...marks]) => (
+						<span key={name} className="inline-flex items-center gap-1.5">
+							{marks}
 							{name}
 						</span>
 					))}
