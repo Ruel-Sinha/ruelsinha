@@ -20,11 +20,11 @@ export default function Education({ id, title }) {
 
 				<div className="grid border-y border-neutral-900/5 md:grid-cols-3 dark:border-white/10">
 					{uw.stats.map(([value, label], i) => (
-						<div key={label} className={`px-6 py-5 flex md:px-8 ${i > 0 ? 'border-t border-neutral-900/5 md:border-t-0 md:border-l dark:border-white/10' : ''}`}>
-							<p className="bg-linear-to-r from-sky-600 to-emerald-600 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl dark:from-slate-400 dark:to-sky-200">
+						<div key={label} className={`flex items-center gap-3 px-6 py-5 md:px-8 ${i > 0 ? 'border-t border-neutral-900/5 md:border-t-0 md:border-l dark:border-white/10' : ''}`}>
+							<p className="shrink-0 bg-linear-to-r from-sky-600 to-emerald-600 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl dark:from-slate-400 dark:to-sky-200">
 								{value}
 							</p>
-							<p className={`ml-3 self-center text-lg ${MUTED}`}>{label}</p>
+							<p className={`text-lg leading-snug ${MUTED}`}>{label}</p>
 						</div>
 					))}
 				</div>
