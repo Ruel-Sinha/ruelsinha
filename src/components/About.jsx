@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { LINKS } from '../data';
@@ -7,11 +8,9 @@ import SectionLink from './SectionLink';
 
 const BUTTONS = [
 	{ label: 'Resume', href: LINKS.resume, Icon: FileText },
-	{ label: 'Email', href: LINKS.email, Icon: Mail },
-];
-const PROFILES = [
 	{ label: 'GitHub', href: LINKS.github, Icon: Github },
 	{ label: 'LinkedIn', href: LINKS.linkedin, Icon: Linkedin },
+	{ label: 'Email', href: LINKS.email, Icon: Mail },
 ];
 
 // [value, what it is, the id of the section that backs it up]
@@ -22,52 +21,61 @@ const HIGHLIGHTS = [
 	['Honour Orchestra', 'BC Provincial, 2024 and 2025', 'awards-music'],
 ];
 
-// On a wide screen the text and the game share one row, so the last tile and the game end on the same line.
-// On a phone, one after the other.
-const AREAS = "[grid-template-areas:'text'_'demo'] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:[grid-template-areas:'text_demo'_'strip_strip']";
+// On a wide screen the text and the game sit side by side. On a phone, one after the other.
+const AREAS = "[grid-template-areas:'text'_'demo'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'text_demo'_'strip_strip']";
 
 export default function About({ id }) {
+	// On a wide screen the game's frame is as tall as the text. The board in it is a square, so the frame is made as wide
+	// as it takes for the board and the caption to fill that height. (At its widest, the caption takes up what is left.)
+	const text = useRef(null);
+	const demo = useRef(null);
+	const [width, setWidth] = useState(null);
+	useLayoutEffect(() => {
+		const wide = window.matchMedia('(min-width: 1024px)');
+		let frame = 0;
+		const fit = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				if (!wide.matches) return setWidth(null);
+				const caption = demo.current.querySelector('figcaption');
+				const style = getComputedStyle(caption);
+				const needs = caption.firstElementChild.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth);
+				const next = Math.round(Math.min(448, Math.max(256, text.current.offsetHeight - needs)));
+				setWidth((was) => (was !== null && Math.abs(was - next) < 2 ? was : next));
+			});
+		};
+		const observer = new ResizeObserver(fit);
+		observer.observe(text.current);
+		observer.observe(demo.current);
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+		};
+	}, []);
+
 	return (
 		<motion.section
 			id={id}
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.6 }}
-			className={`grid scroll-mt-20 content-center gap-x-12 gap-y-6 pb-4 pt-10 md:min-h-[calc(100dvh_-_4rem)] ${AREAS} ${WIDTH}`}
+			className={`grid scroll-mt-20 content-center items-start gap-x-12 gap-y-6 pb-4 pt-10 md:min-h-[calc(100dvh_-_4rem)] ${AREAS} ${WIDTH}`}
 		>
-			<div className="min-w-0 [grid-area:text]">
-				<p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-					<span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500 align-middle" />
-					Looking for a 4-month co-op: May 10 – Aug 20, 2027
-				</p>
+			<div ref={text} className="min-w-0 [grid-area:text]">
+				<h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Ruel Sinha</h1>
 
-				<h1 className="mt-3 text-5xl font-bold tracking-tight sm:text-6xl">Ruel Sinha</h1>
-				<p className="mt-3 text-xl font-medium text-neutral-800 dark:text-neutral-200">
-					Software Engineering ·{' '}
-					<a href="https://uwaterloo.ca/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+				<p className="mt-6 max-w-2xl text-xl leading-8 text-neutral-700 dark:text-neutral-300">
+					I’m a student at the{' '}
+					<a href="https://uwaterloo.ca/" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
 						University of Waterloo
 					</a>
+					, studying Software Engineering (Honours, Co-op).
 				</p>
+				<p className="mt-2 text-xl text-neutral-700 dark:text-neutral-300">I’m looking for a co-op position for May to August 2027.</p>
 
-				<p className="mt-4 max-w-2xl text-xl leading-8 text-neutral-700 dark:text-neutral-300">
-					I program competition robots in C++, build mathematical models and write classical music.
-				</p>
-
-				<div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-3">
+				<div id="top-links" className="mt-8 flex flex-wrap gap-3">
 					{BUTTONS.map(({ label, href, Icon }) => (
 						<a key={label} href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer" className={BUTTON}>
-							<Icon className="h-5 w-5" />
-							{label}
-						</a>
-					))}
-					{PROFILES.map(({ label, href, Icon }) => (
-						<a
-							key={label}
-							href={href}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="inline-flex items-center gap-1.5 px-2 py-2 font-medium text-neutral-600 underline-offset-4 transition-colors hover:text-neutral-900 hover:underline dark:text-neutral-400 dark:hover:text-white"
-						>
 							<Icon className="h-5 w-5" />
 							{label}
 						</a>
@@ -91,7 +99,7 @@ export default function About({ id }) {
 				</ul>
 			</div>
 
-			<div className="mx-auto flex w-full min-w-0 max-w-sm flex-col [grid-area:demo] lg:max-w-none">
+			<div ref={demo} style={width ? { width } : undefined} className="mx-auto w-full min-w-0 max-w-sm [grid-area:demo] lg:w-88 lg:max-w-none lg:self-stretch">
 				<SnakeLive hero />
 			</div>
 
