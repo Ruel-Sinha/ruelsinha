@@ -195,7 +195,6 @@ export default function Microgrid() {
 
 	return (
 		<DemoFrame
-			label="Microgrid · battery logic"
 			paused={paused}
 			onToggle={toggle}
 			caption="Each hour the rule forecasts the next hour’s demand (dashed) and charges the battery to cover it. From 20:00 the target is scaled by the binomial chance that the battery is still needed: 95%, 90%, then 78%."

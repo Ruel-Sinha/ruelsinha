@@ -103,9 +103,7 @@ export default function Trajectory() {
 
 	return (
 		<DemoFrame
-			label="Spinning ball · model against data"
 			caption="Both balls leave together. The one with drag and spin follows the tracked points."
-			note="The spin shows its direction (topspin), not its measured rate."
 		>
 			<figure ref={ref} className="px-4 py-5">
 				<svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label="The ball's path with drag and spin, through the tracked points, beside the drag-free parabola">

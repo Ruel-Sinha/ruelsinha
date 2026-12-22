@@ -1,16 +1,15 @@
 import { useRef, useState } from 'react';
-import DemoFrame, { DemoButton } from './Frame';
+import DemoFrame, { Captions } from './Frame';
 import { FONT, palette, useDemo } from './shared';
 
-// Two drawings of ideas from the VEX U work on this card (not the team's code):
+// Two drawings from the VEX U work on this card (drawings of the ideas, not the team's code):
 // one move that ends on a target heading, beside turning, driving and turning again;
 // and an S-curve motion profile beside a plain ramp (same distance, same time, no jumps in acceleration).
 
 const SCENES = [
-	{ id: 'heading', label: 'Heading move', seconds: 8 },
-	{ id: 'profile', label: 'Motion profile', seconds: 7 },
+	{ id: 'heading', label: 'Heading move', seconds: 8, caption: 'One move that ends on the target heading, against turning, driving and turning again.' },
+	{ id: 'profile', label: 'Motion profile', seconds: 7, caption: 'An S-curve motion profile against a plain ramp: the same distance in the same time.' },
 ];
-const CAPTION = 'One move that ends on the target heading, against turn, drive, turn. Then an S-curve motion profile against a plain ramp: same distance, same time.';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
@@ -142,9 +141,9 @@ const curve = (a, b, c, d, u) => {
 };
 
 function drawHeading(ctx, width, height, time, p) {
-	// A square field of six by six tiles, like a VEX field, centred in the frame.
-	const side = Math.min(width - 118, height - 24);
-	const [fx, fy] = [Math.max(8, (width - side - 104) / 2), (height - side) / 2];
+	// A square field of six by six tiles, like a VEX field, centred under the names of the two robots.
+	const side = Math.min(width - 24, height - 46);
+	const [fx, fy] = [(width - side) / 2, 34];
 	ctx.strokeStyle = p.line;
 	ctx.lineWidth = 1;
 	for (let i = 0; i <= 6; i++) {
@@ -207,15 +206,21 @@ function drawHeading(ctx, width, height, time, p) {
 	const [point, heading] = curve(start, ...handles, goal, Math.max(0.001, Math.min(0.999, u)));
 	robot(ctx, point[0], point[1], u >= 1 ? 0 : heading, size, p.sky, p.skySoft);
 
-	// Which robot is which.
+	// Which robot is which, in a row above the field.
 	ctx.font = `600 11px ${FONT}`;
 	ctx.textAlign = 'left';
-	const labelX = fx + side + 12;
-	ctx.fillStyle = p.sky;
-	ctx.fillText('one move', labelX, fy + 14);
-	ctx.fillStyle = p.muted;
-	ctx.fillText('turn, drive, turn', labelX, fy + 32);
-	// Ends over the arrow's tip, so on a narrow drawing it stays clear of the words beside the field.
+	const names = [
+		['one move', p.sky],
+		['turn, drive, turn', p.muted],
+	];
+	const [swatch, gap] = [9, 18];
+	let x = (width - names.reduce((sum, [name]) => sum + swatch + 6 + ctx.measureText(name).width, gap * (names.length - 1))) / 2;
+	for (const [name, colour] of names) {
+		ctx.fillStyle = colour;
+		ctx.fillRect(x, 12, swatch, swatch);
+		ctx.fillText(name, x + swatch + 6, 21);
+		x += swatch + 6 + ctx.measureText(name).width + gap;
+	}
 	ctx.textAlign = 'right';
 	ctx.fillStyle = p.green;
 	ctx.fillText('target and heading', goal[0] + size * 1.75, goal[1] - size * 0.85);
@@ -249,18 +254,14 @@ export default function VexMotion() {
 
 	return (
 		<DemoFrame
-			label="VEX U · two ideas"
+			tabs={SCENES.map(({ id, label }) => [id, label])}
+			tab={SCENES[scene].id}
+			onTab={(id) => pick(SCENES.findIndex((s) => s.id === id))}
 			paused={paused}
 			onToggle={toggle}
-			controls={SCENES.map(({ id, label }, index) => (
-				<DemoButton key={id} pressed={scene === index} onClick={() => pick(index)}>
-					{label}
-				</DemoButton>
-			))}
-			caption={CAPTION}
-			note="Drawings of the two ideas, not the team’s code or match data."
+			caption={<Captions texts={Object.fromEntries(SCENES.map(({ id, caption }) => [id, caption]))} show={SCENES[scene].id} />}
 		>
-			<canvas ref={canvasRef} role="img" aria-label={CAPTION} className="block aspect-[5/4] w-full" />
+			<canvas ref={canvasRef} role="img" aria-label={SCENES[scene].caption} className="block aspect-[5/4] w-full" />
 		</DemoFrame>
 	);
 }

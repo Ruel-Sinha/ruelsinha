@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { FRAME_MS, LED_FRAMES } from '../../ledFrames';
-import DemoFrame, { DemoButton } from './Frame';
+import DemoFrame from './Frame';
 import { palette, useDemo } from './shared';
 
 // The 4x4x4 LED cube in 3D, replaying its pattern table frame for frame (src/ledFrames.js). Drag to turn it.
@@ -15,7 +15,9 @@ const isLit = (frame, plane, row, col) => (parseInt(frame[plane * N + row], 16) 
 export default function LedCube({ photo }) {
 	const canvasRef = useRef(null);
 	const view = useRef({ yaw: 0.6, pitch: 0.36, spinAt: 0, last: 0, drag: null });
-	const [showPhoto, setShowPhoto] = useState(false);
+	const [tab, setTab] = useState('animation');
+	const [index, setIndex] = useState(0); // the frame showing, for the counter
+	const showPhoto = tab === 'photo';
 
 	const { paused, toggle, redraw } = useDemo(canvasRef, (ctx, width, height, t) => {
 		const p = palette();
@@ -23,7 +25,9 @@ export default function LedCube({ photo }) {
 		if (!v.drag && t > v.spinAt) v.yaw += SPIN * Math.min(0.1, t - v.last);
 		v.last = t;
 
-		const frame = LED_FRAMES[Math.floor((t * 1000) / FRAME_MS) % LED_FRAMES.length];
+		const i = Math.floor((t * 1000) / FRAME_MS) % LED_FRAMES.length;
+		setIndex((was) => (was === i ? was : i));
+		const frame = LED_FRAMES[i];
 
 		const unit = Math.min(width, height) / 6;
 		const [cx, cy] = [width / 2, height / 2 - unit * 0.6];
@@ -119,19 +123,21 @@ export default function LedCube({ photo }) {
 
 	return (
 		<DemoFrame
-			label="4×4×4 LED cube"
+			tabs={[
+				['animation', 'Animation'],
+				['photo', 'Photo'],
+			]}
+			tab={tab}
+			onTab={setTab}
+			extra={
+				!showPhoto && (
+					<span className="hidden px-1.5 font-mono text-xs tabular-nums text-neutral-500 @[21rem]:inline dark:text-neutral-400">
+						frame {String(index + 1).padStart(3, '0')} / {LED_FRAMES.length}
+					</span>
+				)
+			}
 			paused={paused}
 			onToggle={showPhoto ? undefined : toggle}
-			controls={
-				<>
-					<DemoButton pressed={!showPhoto} onClick={() => setShowPhoto(false)}>
-						Animation
-					</DemoButton>
-					<DemoButton pressed={showPhoto} onClick={() => setShowPhoto(true)}>
-						Photo
-					</DemoButton>
-				</>
-			}
 			caption={showPhoto ? 'The real cube.' : '64 LEDs, 128 frames. Drag to turn it.'}
 		>
 			{/* The canvas stays in the page while the photo shows, so the animation carries on from where it was. */}
