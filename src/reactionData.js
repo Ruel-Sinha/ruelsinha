@@ -1,6 +1,5 @@
-// The reaction times of the 30 students, in milliseconds, copied from the table on the poster
+// The 30 students' reaction times in milliseconds, from the table on the poster
 // (public/assets/projects/ruel-stats-project.pdf): [1st period, 4th period], in the table's order.
-// The poster's own figures follow from them: mean difference 30.3 ms, s = 46.42 ms, t = 3.58.
 export const TIMES = [
 	[287, 379], [233, 320], [209, 349], [327, 331], [361, 351], [302, 381],
 	[267, 268], [223, 268], [245, 280], [276, 356], [271, 312], [302, 310],

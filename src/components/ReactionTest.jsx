@@ -3,7 +3,7 @@ import { TIMES } from '../reactionData';
 import DemoFrame from './demos/Frame';
 import { MUTED } from './Section';
 
-// The project's result as a chart, and under it the same kind of test for the reader to try.
+// The project's result as a chart, and under it the same kind of test to try.
 
 // Start, wait a random 0.75 to 2 seconds for green, then click as fast as possible.
 const STATES = {
@@ -14,11 +14,13 @@ const STATES = {
 
 // Each student's change from the morning to the afternoon, in ms: above zero is slower in the afternoon.
 const CHANGES = TIMES.map(([morning, afternoon]) => afternoon - morning);
-const MEAN = CHANGES.reduce((sum, ms) => sum + ms, 0) / CHANGES.length;
-const SLOWER = CHANGES.filter((ms) => ms > 0).length;
+const N = CHANGES.length;
+const MEAN = CHANGES.reduce((sum, ms) => sum + ms, 0) / N;
+const SD = Math.sqrt(CHANGES.reduce((sum, ms) => sum + (ms - MEAN) ** 2, 0) / (N - 1));
+const ERROR = SD / Math.sqrt(N); // the standard error of the mean
 
 // The chart's drawing area, in its own units: an axis from -60 to +150 ms, with the dots stacked on it.
-const [WIDTH, LEFT, RIGHT, AXIS, HEIGHT] = [320, 12, 308, 96, 130];
+const [WIDTH, LEFT, RIGHT, TOP, AXIS, HEIGHT] = [320, 12, 308, 24, 104, 138];
 const [FROM, TO, BIN] = [-60, 150, 10];
 const x = (ms) => LEFT + ((ms - FROM) / (TO - FROM)) * (RIGHT - LEFT);
 
@@ -30,60 +32,39 @@ const DOTS = (() => {
 		.map((ms, key) => {
 			const bin = Math.floor(ms / BIN);
 			stacked[bin] = (stacked[bin] ?? 0) + 1;
-			return { key, slower: ms > 0, cx: x(bin * BIN + BIN / 2), cy: AXIS - 7 - (stacked[bin] - 1) * 11 };
+			return { key, cx: x(bin * BIN + BIN / 2), cy: AXIS - 7 - (stacked[bin] - 1) * 11 };
 		});
 })();
 
-// The chart builds up once, the first time most of it is on screen: the students' dots from left to right, then the mean.
-// (At once for people who ask for less motion. Readers without JavaScript get the finished chart: see index.css.)
+// Where the mean of the 30 would fall if the time of day made no difference: a t-distribution (29 degrees of freedom)
+// around zero, one standard error wide. It shares the dots' axis and is drawn as tall as the chart.
+const density = (ms) => (1 + (ms / ERROR) ** 2 / (N - 1)) ** (-N / 2);
+const CURVE = Array.from({ length: 121 }, (_, i) => -45 + i * 0.75)
+	.map((ms, i) => `${i ? 'L' : 'M'}${x(ms).toFixed(1)},${(AXIS - density(ms) * (AXIS - TOP)).toFixed(1)}`)
+	.join('');
+
 function Results() {
-	const ref = useRef(null);
-	const [shown, setShown] = useState(false);
-	const [still, setStill] = useState(false);
-
-	useEffect(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			setStill(true);
-			setShown(true);
-			return undefined;
-		}
-		const seen = new IntersectionObserver(
-			([entry]) => {
-				if (!entry.isIntersecting) return;
-				setShown(true);
-				seen.disconnect();
-			},
-			{ threshold: 0.6 },
-		);
-		seen.observe(ref.current);
-		return () => seen.disconnect();
-	}, []);
-
-	// Fades a part in, `after` seconds from the start.
-	const appear = (after) => ({ opacity: shown ? 1 : 0, transition: still ? 'none' : `opacity 0.35s ease-out ${after}s` });
 	const label = 'fill-neutral-600 text-[10px] dark:fill-neutral-400';
 	return (
 		<svg
-			ref={ref}
 			viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
 			role="img"
-			aria-label={`Dot plot of how much each of the ${CHANGES.length} students' reaction time changed from the morning to the afternoon. ${SLOWER} were slower in the afternoon. The mean change is ${MEAN.toFixed(1)} milliseconds slower.`}
+			aria-label={`Dot plot of how much each of the ${N} students' reaction time changed from the morning to the afternoon, over the curve of where their mean would fall if the time of day made no difference. The mean change, ${MEAN.toFixed(1)} milliseconds slower, lies far out in the curve's tail.`}
 			className="block w-full"
 		>
-			{/* No change, and the mean change. */}
-			<line x1={x(0)} y1={22} x2={x(0)} y2={AXIS} strokeDasharray="3 3" className="stroke-neutral-400 dark:stroke-neutral-500" />
-			<text x={x(0) - 4} y={18} textAnchor="end" className={label}>
-				no change
+			<path d={`${CURVE}L${x(45)},${AXIS}L${x(-45)},${AXIS}Z`} className="fill-sky-500/15 dark:fill-sky-300/15" />
+			<path d={CURVE} fill="none" strokeWidth="1.5" className="stroke-sky-600/70 dark:stroke-sky-300/70" />
+			<text x={x(0)} y={TOP - 8} textAnchor="middle" className={label}>
+				no difference
 			</text>
-			<g style={appear(0.5 + DOTS.length * 0.05)}>
-				<line x1={x(MEAN)} y1={22} x2={x(MEAN)} y2={AXIS} strokeWidth="1.5" className="stroke-emerald-600 dark:stroke-emerald-300" />
-				<text x={x(MEAN) + 4} y={18} className="fill-emerald-700 text-[10px] font-semibold dark:fill-emerald-300">
-					mean: {MEAN.toFixed(1)} ms slower
-				</text>
-			</g>
 
-			{DOTS.map(({ key, slower, cx, cy }) => (
-				<circle key={key} cx={cx} cy={cy} r="4.5" style={appear(0.3 + key * 0.05)} className={slower ? 'fill-sky-600 dark:fill-sky-300' : 'fill-neutral-400 dark:fill-neutral-500'} />
+			<line x1={x(MEAN)} y1={TOP} x2={x(MEAN)} y2={AXIS} strokeWidth="1.5" className="stroke-orange-600 dark:stroke-orange-400" />
+			<text x={x(MEAN) + 4} y={TOP + 2} className="fill-orange-700 text-[10px] font-semibold dark:fill-orange-300">
+				mean: {MEAN.toFixed(1)} ms slower
+			</text>
+
+			{DOTS.map(({ key, cx, cy }) => (
+				<circle key={key} cx={cx} cy={cy} r="4.5" className="fill-blue-700 dark:fill-blue-300" />
 			))}
 
 			{/* The axis: the afternoon time minus the morning time. */}
@@ -141,7 +122,7 @@ export default function ReactionTest() {
 			<div className="px-3 pb-3 pt-4">
 				<Results />
 				<p className="mt-3 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-					Each dot is one student: the afternoon time minus the morning time. {SLOWER} of the {CHANGES.length} were slower in the afternoon.
+					Each dot is one student: the afternoon time minus the morning time. The curve is where their mean would fall if the time of day made no difference. It fell at {MEAN.toFixed(1)} ms.
 				</p>
 			</div>
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-neutral-900/5 px-3 py-3 dark:border-white/10">
