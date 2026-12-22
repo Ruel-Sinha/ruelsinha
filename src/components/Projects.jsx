@@ -5,6 +5,7 @@ import LedCube from './demos/LedCube';
 import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
 import SnakeLive from './demos/SnakeLive';
+import Thumbnet from './demos/Thumbnet';
 import ReactionTest from './ReactionTest';
 import useFold from '../useFold';
 import Section, { BODY, CARD, Chip, Fold, FoldButton, HEAD, MORE, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
@@ -107,6 +108,7 @@ function Visual({ demo, photo }) {
 	if (demo === 'snake') return <SnakeLive />;
 	if (demo === 'microgrid') return <Microgrid />;
 	if (demo === 'trajectory') return <Trajectory />;
+	if (demo === 'thumbnet') return <Thumbnet />;
 	if (demo === 'cube') return <LedCube photo={photo} />;
 	if (demo === 'reaction') return <ReactionTest />;
 	if (demo === 'robot') return <Photo {...photo} />;

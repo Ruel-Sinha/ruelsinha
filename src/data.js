@@ -112,6 +112,7 @@ export const PROJECTS = [
 		tags: ['React', 'Supabase'],
 		date: 'In progress',
 		icon: Code,
+		demo: 'thumbnet',
 		text: [
       'A freelance marketplace web app I\'m building with a partner.',
       'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
