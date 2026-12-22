@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { PROJECTS, STUDIO } from '../data';
-import BattleRobot from './demos/BattleRobot';
 import LedCube from './demos/LedCube';
 import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
@@ -47,8 +46,7 @@ function Cards({ projects, headed }) {
 function Project({ id, title, context, tags, date, icon: Icon, demo, links, text, photo, how, underHeading }) {
 	const [open, setOpen] = useState(false);
 	const words = [how?.map((t) => <p key={t}>{t}</p>), demo === 'trajectory' && <Equations key="equations" />].flat().filter(Boolean);
-	const picture = demo === 'robot' && <BattleRobot />;
-	const folded = words.length > 0 || picture;
+	const folded = words.length > 0;
 
 	return (
 		<article id={id} className={`p-6 md:p-8 ${underHeading ? 'scroll-mt-36' : 'scroll-mt-24'} ${CARD} ${demo ? SPLIT : ''}`}>
@@ -99,10 +97,7 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, links, text
 			{folded && (
 				// Stays in the page while shut, and is shown open without JavaScript (data-fold in index.css).
 				<div id={`${id}-how`} data-fold className={`${MORE} ${open ? '' : 'hidden'}`}>
-					<div className={`mt-6 border-t border-neutral-900/10 pt-5 text-sm leading-relaxed text-neutral-700 dark:border-white/10 dark:text-neutral-300 ${words.length && picture ? 'grid items-start gap-x-8 gap-y-5 lg:grid-cols-2' : ''}`}>
-						{words.length > 0 && <div className="min-w-0 max-w-3xl space-y-4">{words}</div>}
-						{picture && <div className="min-w-0 max-w-xl">{picture}</div>}
-					</div>
+					<div className="mt-6 max-w-3xl space-y-4 border-t border-neutral-900/10 pt-5 text-sm leading-relaxed text-neutral-700 dark:border-white/10 dark:text-neutral-300">{words}</div>
 				</div>
 			)}
 		</article>
