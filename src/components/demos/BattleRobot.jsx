@@ -118,7 +118,7 @@ export default function BattleRobot() {
 		ctx.fillStyle = p.muted;
 		ctx.fillText('opponent', box.far - box.width * 0.45, ground - box.height - 10 - box.width * Math.sin(tilt) * 0.6);
 		ctx.fillStyle = p.green;
-		ctx.fillText(lift > 0.05 ? 'ramp lifts' : 'ramp', hinge[0] + reach * 0.45, ground + 16);
+		ctx.fillText('ramp', hinge[0] + reach * 0.45, ground + 16);
 		ctx.globalAlpha = 1;
 	});
 

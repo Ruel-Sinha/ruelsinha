@@ -2,18 +2,15 @@ import { useRef, useState } from 'react';
 import DemoFrame, { DemoButton } from './Frame';
 import { FONT, palette, useDemo } from './shared';
 
-// Two pictures of the ideas behind the VEX U work on this card. They are drawings of the ideas, not the team's code:
-// 1. an S-curve motion profile beside a plain ramp (same distance, same time, but no jumps in acceleration);
-// 2. one move that ends on a target heading, beside turning, driving and turning again.
+// Two drawings of ideas from the VEX U work on this card (not the team's code):
+// one move that ends on a target heading, beside turning, driving and turning again;
+// and an S-curve motion profile beside a plain ramp (same distance, same time, no jumps in acceleration).
 
 const SCENES = [
 	{ id: 'heading', label: 'Heading move', seconds: 8 },
 	{ id: 'profile', label: 'Motion profile', seconds: 7 },
 ];
-const CAPTIONS = {
-	heading: 'One move that ends at the target already facing the right way, against turn, drive, turn. It gets there first.',
-	profile: 'Same distance, same time. The plain ramp’s acceleration jumps on and off; the S-curve’s builds up and eases off.',
-};
+const CAPTION = 'One move that ends on the target heading, against turn, drive, turn. Then an S-curve motion profile against a plain ramp: same distance, same time.';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
@@ -109,15 +106,6 @@ function drawProfile(ctx, width, height, time, p) {
 			ctx.fill();
 		}
 
-		// What to see in the acceleration, written in the gap between the two ramps (in fewer words where the gap is narrow).
-		if (chart.key === 'accel') {
-			const roomy = ctx.measureText('builds up and eases off').width < x(0.7) - x(0.3) - 12;
-			ctx.textAlign = 'center';
-			ctx.fillStyle = p.amber;
-			ctx.fillText(roomy ? 'jumps on and off' : 'jumps', x(0.5), y(1) + 4);
-			ctx.fillStyle = p.sky;
-			ctx.fillText(roomy ? 'builds up and eases off' : 'eases', x(0.5), y(-1) + 4);
-		}
 	}
 
 	// Which line is which, above the first chart.
@@ -219,28 +207,14 @@ function drawHeading(ctx, width, height, time, p) {
 	const [point, heading] = curve(start, ...handles, goal, Math.max(0.001, Math.min(0.999, u)));
 	robot(ctx, point[0], point[1], u >= 1 ? 0 : heading, size, p.sky, p.skySoft);
 
-	// Who has arrived.
+	// Which robot is which.
 	ctx.font = `600 11px ${FONT}`;
 	ctx.textAlign = 'left';
 	const labelX = fx + side + 12;
 	ctx.fillStyle = p.sky;
 	ctx.fillText('one move', labelX, fy + 14);
-	ctx.fillStyle = u >= 1 ? p.green : p.muted;
-	ctx.fillText(u >= 1 ? (turn2 >= 1 ? 'there' : 'there first') : 'moving', labelX, fy + 30);
-	// The other way, a step at a time: the step it is on is the bright one.
 	ctx.fillStyle = p.muted;
-	ctx.fillText('three moves', labelX, fy + 62);
-	const step = turn1 < 1 ? 0 : drive < 1 ? 1 : turn2 < 1 ? 2 : 3;
-	['1 turn', '2 drive', '3 turn'].forEach((name, k) => {
-		ctx.font = `${k === step ? 700 : 500} 11px ${FONT}`;
-		ctx.fillStyle = k === step ? p.ink : k < step ? p.muted : p.faint;
-		ctx.fillText(name, labelX, fy + 78 + k * 15);
-	});
-	ctx.font = `600 11px ${FONT}`;
-	if (step === 3) {
-		ctx.fillStyle = p.green;
-		ctx.fillText('there', labelX, fy + 78 + 3 * 15);
-	}
+	ctx.fillText('turn, drive, turn', labelX, fy + 32);
 	// Ends over the arrow's tip, so on a narrow drawing it stays clear of the words beside the field.
 	ctx.textAlign = 'right';
 	ctx.fillStyle = p.green;
@@ -283,10 +257,10 @@ export default function VexMotion() {
 					{label}
 				</DemoButton>
 			))}
-			caption={<span className="block min-h-[3.2em]">{CAPTIONS[SCENES[scene].id]}</span>}
+			caption={CAPTION}
 			note="Drawings of the two ideas, not the team’s code or match data."
 		>
-			<canvas ref={canvasRef} role="img" aria-label={`${SCENES[scene].label}: ${CAPTIONS[SCENES[scene].id]}`} className="block aspect-[5/4] w-full" />
+			<canvas ref={canvasRef} role="img" aria-label={CAPTION} className="block aspect-[5/4] w-full" />
 		</DemoFrame>
 	);
 }
