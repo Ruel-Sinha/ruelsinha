@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react';
-import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { TRACKED } from '../trajectoryData';
+import DemoFrame from './demos/Frame';
+import { useTurn } from './demos/shared';
 
 // The trajectory paper's model, with the constants from its fit to the tracked ball (metres and seconds).
 // Drag k_D and Magnus lift k_L act on a ball of mass m; α, β, C_x and C_y come from the launch.
@@ -20,7 +23,7 @@ const real = (t) => {
 	];
 };
 
-// The paper's drag-free model of the same launch: a parabola (shown in the legend as written there).
+// The paper's drag-free model of the same launch: a parabola.
 const parabola = (x) => -0.03888872258 * x * x + 0.1721152838 * x - 0.0008807043;
 
 // The plot covers the tracked distance. END is when the modelled ball gets there.
@@ -45,78 +48,114 @@ const PARABOLA_PATH = path(steps.map((f) => [f * X_MAX, parabola(f * X_MAX)]));
 const realAt = (f) => [sx(real(f * END)[0]), sy(real(f * END)[1])];
 const parabolaAt = (f) => {
 	const x = 11.23072174 * f * END;
-	return x <= X_MAX ? [sx(x), sy(parabola(x) + 0.01)] : null;
+	return x <= X_MAX ? [sx(x), sy(parabola(x))] : null;
 };
 
 // Force arrows: all the same short length, starting at the ball's edge.
-const [ARROW, HEAD, BALL] = [14, 3.5, 4.5];
+const [ARROW, HEAD, BALL] = [14, 3.5, 8];
 const DOWN = [0, 1];
 
-// Both models, with a ball looping along the real one, and their solutions in small print.
-export default function TrajectoryPlot() {
+// The tracked ball's points inside the plot.
+const POINTS = TRACKED.filter(([x]) => x <= X_MAX);
+
+const [FLIGHT, GAP] = [2.1, 0.7]; // seconds for one flight, and the wait before the next
+const SPIN = 2; // turns per flight. Topspin: clockwise when going left to right. The real rate isn't measured yet.
+const STILL = 0.55; // where the balls sit when nothing is moving
+
+// The orange ball's surface: specks at fixed places, so the spin can be seen, and three dots near its edge.
+// [x, y, radius, light or dark], with x and y as fractions of the ball's radius.
+const SPECKS = [
+	[-0.35, -0.5, 0.13, 1],
+	[0.3, -0.25, 0.1, 0],
+	[-0.6, 0.1, 0.1, 0],
+	[0.1, 0.2, 0.14, 1],
+	[0.5, 0.45, 0.1, 1],
+	[-0.25, 0.6, 0.11, 0],
+	[0.62, -0.5, 0.09, 0],
+	[-0.05, -0.15, 0.08, 0],
+];
+const DOTS = [0, 120, 240].map((degrees) => [0.72 * Math.cos((degrees * Math.PI) / 180), 0.72 * Math.sin((degrees * Math.PI) / 180)]);
+
+const KEY = [
+	['with drag and spin', <span key="line" className="w-5 border-t-2 border-sky-600 dark:border-sky-400" />, <span key="ball" className="size-2.5 rounded-full bg-orange-500" />],
+	['without', <span key="line" className="w-5 border-t-2 border-dashed border-neutral-400 dark:border-neutral-500" />, <span key="ball" className="size-2.5 rounded-full bg-neutral-400 dark:bg-neutral-500" />],
+	['tracked ball', <span key="dot" className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />],
+];
+
+// Both models over the tracked points. Two balls leave together: one spinning along the real path, one on the parabola.
+export default function Trajectory() {
+	const ref = useRef(null);
+	const turn = useTurn(ref);
 	const reduceMotion = useReducedMotion();
-	const progress = useMotionValue(0);
-	const [f, setF] = useState(0);
-	useMotionValueEvent(progress, 'change', setF);
+	const [time, setTime] = useState(null); // seconds since it started moving, or null while still
 
 	useEffect(() => {
-		if (reduceMotion) return;
-		const controls = animate(progress, 1, { duration: 1.5, ease: 'linear', repeat: Infinity, repeatDelay: 0.6 });
-		return () => controls.stop();
-	}, [progress, reduceMotion]);
+		if (!turn || reduceMotion) return undefined;
+		let frame = 0;
+		const start = performance.now();
+		const tick = (ms) => {
+			setTime(Math.max(0, ms - start) / 1000);
+			frame = requestAnimationFrame(tick);
+		};
+		frame = requestAnimationFrame(tick);
+		return () => {
+			cancelAnimationFrame(frame);
+			setTime(null);
+		};
+	}, [turn, reduceMotion]);
+
+	// The balls wait at the end of a flight before the next one starts.
+	const f = time === null ? STILL : Math.min(1, (time % (FLIGHT + GAP)) / FLIGHT);
 
 	// The direction of travel on screen, from a point slightly further along.
 	const ball = realAt(f);
 	const next = realAt(Math.min(1, f + 0.01));
 	const prev = realAt(f - 0.01);
-	const [dx, dy] = [next[0] - prev[0], next[1] - prev[1]];
-	const d = Math.hypot(dx, dy);
-	const along = [dx / d, dy / d];
+	const d = Math.hypot(next[0] - prev[0], next[1] - prev[1]);
+	const along = [(next[0] - prev[0]) / d, (next[1] - prev[1]) / d];
+	const plain = parabolaAt(f);
 
 	return (
-		<figure>
-			<svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label="The ball's path with drag and spin, beside the drag-free parabola">
-				<line x1={sx(0)} x2={sx(X_MAX)} y1={sy(0)} y2={sy(0)} className="stroke-neutral-500/30" strokeDasharray="2 4" />
-				<path d={PARABOLA_PATH} fill="none" strokeWidth="1.5" strokeDasharray="5 4" className="stroke-neutral-400 dark:stroke-neutral-500" />
-				<path d={REAL_PATH} fill="none" strokeWidth="2" className="stroke-sky-600 dark:stroke-blue-800" />
-				<circle cx={ball[0]} cy={ball[1]} r={BALL} className="fill-sky-500 dark:fill-sky-600" />
+		<DemoFrame
+			caption="Both balls leave together. The one with drag and spin follows the tracked points."
+		>
+			<figure ref={ref} className="px-4 py-5">
+				<svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label="The ball's path with drag and spin, through the tracked points, beside the drag-free parabola">
+					<line x1={sx(0)} x2={sx(X_MAX)} y1={sy(0)} y2={sy(0)} className="stroke-neutral-500/30" strokeDasharray="2 4" />
+					<path d={PARABOLA_PATH} fill="none" strokeWidth="1.5" strokeDasharray="5 4" className="stroke-neutral-400 dark:stroke-neutral-500" />
+					<path d={REAL_PATH} fill="none" strokeWidth="2" className="stroke-sky-600 dark:stroke-sky-400" />
+					{POINTS.map(([x, y]) => (
+						<circle key={x} cx={sx(x)} cy={sy(y)} r="1.4" className="fill-rose-600 dark:fill-rose-400" />
+					))}
 
-				<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
-					<Arrow at={ball} dir={DOWN} />
-					<Arrow at={ball} dir={[-along[0], -along[1]]} />
-					<Arrow at={ball} dir={[-along[1], along[0]]} />
-					{parabolaAt(f) && <Arrow at={parabolaAt(f)} dir={DOWN} />}
-				</g>
-			</svg>
+					{plain && <circle cx={plain[0]} cy={plain[1]} r={BALL} className="fill-neutral-400 dark:fill-neutral-500" />}
+					<g transform={`translate(${ball[0]} ${ball[1]}) rotate(${360 * SPIN * f})`}>
+						<circle r={BALL} className="fill-orange-500" />
+						{SPECKS.map(([x, y, r, light]) => (
+							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={r * BALL} className={light ? 'fill-orange-200/80' : 'fill-orange-800/60'} />
+						))}
+						{DOTS.map(([x, y]) => (
+							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={BALL * 0.16} className="fill-orange-800" />
+						))}
+					</g>
+					<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
+						<Arrow at={ball} dir={DOWN} />
+						<Arrow at={ball} dir={[-along[0], -along[1]]} />
+						<Arrow at={ball} dir={[-along[1], along[0]]} />
+						{plain && <Arrow at={plain} dir={DOWN} />}
+					</g>
+				</svg>
 
-			<figcaption className="mt-4 space-y-3 text-[10px] leading-snug text-neutral-600 sm:text-[11px] dark:text-neutral-400">
-				<Legend line="border-solid border-sky-600 dark:border-sky-300" label="With drag and spin">
-					<RealSolution />
-				</Legend>
-				<Legend line="border-dashed border-neutral-400 dark:border-neutral-500" label="Without drag or spin">
-					<math display="block">
-						<mi>y</mi>
-						<mrow>
-							<mo>(</mo>
-							<mi>x</mi>
-							<mo>)</mo>
-						</mrow>
-						<mo>=</mo>
-						<mo>−</mo>
-						<mn>0.0389</mn>
-						<msup>
-							<mi>x</mi>
-							<mn>2</mn>
-						</msup>
-						<mo>+</mo>
-						<mn>0.172</mn>
-						<mi>x</mi>
-						<mo>−</mo>
-						<mn>0.000881</mn>
-					</math>
-				</Legend>
-			</figcaption>
-		</figure>
+				<figcaption className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-700 dark:text-neutral-300">
+					{KEY.map(([name, ...marks]) => (
+						<span key={name} className="inline-flex items-center gap-1.5">
+							{marks}
+							{name}
+						</span>
+					))}
+				</figcaption>
+			</figure>
+		</DemoFrame>
 	);
 }
 
@@ -129,122 +168,86 @@ function Arrow({ at: [x, y], dir: [ux, uy] }) {
 	return <path d={`M${x0},${y0}L${x1},${y1}M${bx + wx},${by + wy}L${x1},${y1}L${bx - wx},${by - wy}`} />;
 }
 
-// A line sample and label, with the equations below, small enough to fit the width.
-function Legend({ line, label, children }) {
+// The equations of motion, and the second-order ODE they reduce to, in MathML.
+export function Equations() {
+	const frac = (top, bottom) => (
+		<mfrac>
+			<mrow>{top}</mrow>
+			<mrow>{bottom}</mrow>
+		</mfrac>
+	);
+	const k = (s) => (
+		<msub>
+			<mi>k</mi>
+			<mi>{s}</mi>
+		</msub>
+	);
+	const squared = (x) => (
+		<msup>
+			{x}
+			<mn>2</mn>
+		</msup>
+	);
+	const first = (v) => frac(<><mi>d</mi><mi>{v}</mi></>, <><mi>d</mi><mi>t</mi></>);
+	const second = (v) => frac(<>{squared(<mi>d</mi>)}<mi>{v}</mi></>, <><mi>d</mi>{squared(<mi>t</mi>)}</>);
+	const box = 'space-y-3 overflow-x-auto bg-white/60 px-4 py-3 text-base text-neutral-800 ring-1 ring-neutral-900/5 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10';
+
 	return (
-		<div className="space-y-1.5">
-			<p className="flex items-center gap-3 font-semibold text-neutral-800 dark:text-neutral-200">
-				<span className={`w-6 shrink-0 border-t-2 ${line}`} />
-				{label}
+		<>
+			<p>Gravity, drag and the spin force on the ball give its equations of motion:</p>
+			<div className={box}>
+				<math display="block">
+					<mi>m</mi>
+					{second('x')}
+					<mo>=</mo>
+					<mo>−</mo>
+					{k('D')}
+					{first('x')}
+					<mo>+</mo>
+					{k('L')}
+					{first('y')}
+				</math>
+				<math display="block">
+					<mi>m</mi>
+					{second('y')}
+					<mo>=</mo>
+					<mo>−</mo>
+					{k('L')}
+					{first('x')}
+					<mo>−</mo>
+					{k('D')}
+					{first('y')}
+					<mo>−</mo>
+					<mi>m</mi>
+					<mi>g</mi>
+				</math>
+			</div>
+			<p>
+				With <math><mi>u</mi><mo>=</mo>{first('x')}</math>, they reduce to one second-order ODE:
 			</p>
-			<div className="flex flex-col items-start gap-1.5 overflow-x-auto overflow-y-hidden text-[clamp(7px,calc((100vw-2rem)/40),10px)]">{children}</div>
-		</div>
-	);
-}
-
-// The paper's final x(t) and y(t), written with its shorter constants p = k_D/m and q = k_L/m.
-function RealSolution() {
-	// (qt), in its own row so the brackets stay small.
-	const qt = (
-		<mrow>
-			<mo>(</mo>
-			<mi>q</mi>
-			<mi>t</mi>
-			<mo>)</mo>
-		</mrow>
-	);
-	// A term such as qα sin(qt).
-	const term = (a, b, fn) => (
-		<>
-			<mi>{a}</mi>
-			<mi>{b}</mi>
-			<mi>{fn}</mi>
-			<mo>{'⁡'}</mo>
-			{qt}
-		</>
-	);
-	const equation = (v, terms, k) => (
-		<math display="block">
-			<mi>{v}</mi>
-			<mrow>
-				<mo>(</mo>
-				<mi>t</mi>
-				<mo>)</mo>
-			</mrow>
-			<mo>=</mo>
-			<mfrac>
-				<msup>
-					<mi>e</mi>
+			<div className={box}>
+				<math display="block">
+					{frac(squared(<mi>m</mi>), k('L'))}
+					{second('u')}
+					<mo>+</mo>
+					{frac(<><mn>2</mn><mi>m</mi>{k('D')}</>, k('L'))}
+					{first('u')}
+					<mo>+</mo>
 					<mrow>
-						<mo>−</mo>
-						<mi>p</mi>
-						<mi>t</mi>
+						<mo>(</mo>
+						{k('L')}
+						<mo>+</mo>
+						{frac(squared(k('D')), k('L'))}
+						<mo>)</mo>
 					</mrow>
-				</msup>
-				<mrow>
-					<msup>
-						<mi>q</mi>
-						<mn>2</mn>
-					</msup>
+					<mi>u</mi>
 					<mo>+</mo>
-					<msup>
-						<mi>p</mi>
-						<mn>2</mn>
-					</msup>
-				</mrow>
-			</mfrac>
-			<mrow>
-				<mo>(</mo>
-				{terms}
-				<mo>−</mo>
-				<mi>g</mi>
-				<mi>{k}</mi>
-				<mi>t</mi>
-				<msup>
-					<mi>e</mi>
-					<mrow>
-						<mi>p</mi>
-						<mi>t</mi>
-					</mrow>
-				</msup>
-				<mo>)</mo>
-			</mrow>
-			<mo>+</mo>
-			<msub>
-				<mi>C</mi>
-				<mi>{v}</mi>
-			</msub>
-		</math>
-	);
-
-	return (
-		<>
-			{equation(
-				'x',
-				<>
-					{term('q', 'α', 'sin')}
-					<mo>−</mo>
-					{term('p', 'α', 'cos')}
-					<mo>−</mo>
-					{term('q', 'β', 'cos')}
-					<mo>−</mo>
-					{term('p', 'β', 'sin')}
-				</>,
-				'q',
-			)}
-			{equation(
-				'y',
-				<>
-					{term('q', 'β', 'sin')}
-					<mo>−</mo>
-					{term('p', 'β', 'cos')}
-					<mo>+</mo>
-					{term('q', 'α', 'cos')}
-					<mo>+</mo>
-					{term('p', 'α', 'sin')}
-				</>,
-				'p',
-			)}
+					<mi>m</mi>
+					<mi>g</mi>
+					<mo>=</mo>
+					<mn>0</mn>
+				</math>
+			</div>
 		</>
 	);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { SECTIONS } from '../sections';
+import { IN_BROWSER } from '../browser';
 import Background from './Background';
 import Footer from './Footer';
 import Header from './Header';
@@ -9,7 +9,7 @@ import Header from './Header';
 // `page` is 'home' for the main page, or 'snake' or 'music' for those pages.
 export default function Page({ page = 'home', active, children }) {
 	// index.html sets the initial class before React loads, to avoid a flash of the wrong theme.
-	const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
+	const [theme, setTheme] = useState(() => (IN_BROWSER && document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
 
 	useEffect(() => {
 		document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -19,9 +19,9 @@ export default function Page({ page = 'home', active, children }) {
 	return (
 		// reducedMotion="user" turns off animations for people who ask their system for less motion.
 		<MotionConfig reducedMotion="user">
-			<Background theme={theme} />
+			{/* More of the background's dots turn into music notes on the Music page. */}
+			<Background theme={theme} notes={page === 'music' ? 4 : 9} />
 			<Header
-				sections={SECTIONS}
 				page={page}
 				active={active}
 				theme={theme}

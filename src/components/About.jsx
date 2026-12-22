@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, FileText, Github, Linkedin, Mail, MoveLeft } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { LINKS } from '../data';
-import { BUTTON } from './Section';
+import SnakeLive from './demos/SnakeLive';
+import { BUTTON, WIDTH } from './Section';
 import SectionLink from './SectionLink';
 
 const BUTTONS = [
@@ -12,18 +13,45 @@ const BUTTONS = [
 	{ label: 'Email', href: LINKS.email, Icon: Mail },
 ];
 
-const HINT_KEY = 'snake-hint-seen';
+// [value, what it is, the id of the section that backs it up]
+const HIGHLIGHTS = [
+	['99.67%', 'admission average', 'education'],
+	['5/5 on five AP exams', 'CS A and both Physics C self-studied', 'awards-exams'],
+	['Tied for 8th', 'CEMC Fryer Contest 2023, 5,500+ contestants', 'awards-contests'],
+	['Honour Orchestra', 'BC Provincial, 2024 and 2025', 'awards-music'],
+];
 
-const QUICK_LINK = 'inline-flex items-center gap-1 text-lg text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white';
+// On a wide screen the text and the game sit side by side. On a phone, one after the other.
+const AREAS = "[grid-template-areas:'text'_'demo'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'text_demo'_'strip_strip']";
 
 export default function About({ id }) {
-	// The first-visit hint (like the one in Skills): an arrow pointing at the snake, which glows until the area is hovered.
-	const [hint, setHint] = useState(() => !localStorage.getItem(HINT_KEY));
-	const seen = () => {
-		if (!hint) return;
-		setHint(false);
-		localStorage.setItem(HINT_KEY, '1');
-	};
+	// On a wide screen the game's frame is as tall as the text. The board in it is a square, so the frame is made as wide
+	// as it takes for the board and the caption to fill that height. (At its widest, the caption takes up what is left.)
+	const text = useRef(null);
+	const demo = useRef(null);
+	const [width, setWidth] = useState(null);
+	useLayoutEffect(() => {
+		const wide = window.matchMedia('(min-width: 1024px)');
+		let frame = 0;
+		const fit = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				if (!wide.matches) return setWidth(null);
+				const caption = demo.current.querySelector('figcaption');
+				const style = getComputedStyle(caption);
+				const needs = caption.firstElementChild.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth);
+				const next = Math.round(Math.min(448, Math.max(256, text.current.offsetHeight - needs)));
+				setWidth((was) => (was !== null && Math.abs(was - next) < 2 ? was : next));
+			});
+		};
+		const observer = new ResizeObserver(fit);
+		observer.observe(text.current);
+		observer.observe(demo.current);
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+		};
+	}, []);
 
 	return (
 		<motion.section
@@ -31,10 +59,14 @@ export default function About({ id }) {
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.6 }}
-			className="mx-auto flex min-h-[70vh] w-full max-w-4xl scroll-mt-20 flex-col justify-center gap-10 px-4 py-12 md:flex-row md:items-center md:justify-between"
+			className={`grid scroll-mt-20 content-center items-start gap-x-12 gap-y-6 pb-4 pt-10 md:min-h-[calc(100dvh_-_4rem)] ${AREAS} ${WIDTH}`}
 		>
-			<div className="min-w-0">
-				<h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Ruel Sinha</h1>
+			<div ref={text} className="min-w-0 [grid-area:text]">
+				<p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+					<span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500 align-middle" />
+					Looking for a 4-month co-op: May 10 – Aug 20, 2027
+				</p>
+				<h1 className="mt-3 text-5xl font-bold tracking-tight sm:text-6xl">Ruel Sinha</h1>
 
 				<p className="mt-6 max-w-2xl text-xl leading-8 text-neutral-700 dark:text-neutral-300">
 					I’m a student at the{' '}
@@ -43,9 +75,8 @@ export default function About({ id }) {
 					</a>
 					, studying Software Engineering (Honours, Co-op).
 				</p>
-				<p className="mt-2 text-xl text-neutral-700 dark:text-neutral-300">I’m looking for a co-op position for May to August 2027.</p>
 
-				<div className="mt-8 flex flex-wrap gap-3">
+				<div id="top-links" className="mt-8 flex flex-wrap gap-3">
 					{BUTTONS.map(({ label, href, Icon }) => (
 						<a key={label} href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer" className={BUTTON}>
 							<Icon className="h-5 w-5" />
@@ -54,49 +85,29 @@ export default function About({ id }) {
 					))}
 				</div>
 
-				<SectionLink id="skills" className={`mt-8 ${QUICK_LINK}`}>
-					<ArrowDown className="h-5 w-5" />
-					See skills
-				</SectionLink>
+				<ul className="mt-8 grid max-w-2xl grid-cols-2 gap-3">
+					{HIGHLIGHTS.map(([value, label, target]) => (
+						<li key={value}>
+							<SectionLink
+								id={target}
+								className="block h-full bg-white/60 px-4 py-3 ring-1 ring-neutral-900/5 transition-colors hover:bg-white/90 dark:bg-white/5 dark:ring-white/10 dark:hover:bg-white/10"
+							>
+								<span className="block bg-linear-to-r from-sky-600 to-emerald-600 bg-clip-text text-lg font-bold text-transparent sm:text-xl dark:from-sky-300 dark:to-emerald-300">
+									{value}
+								</span>
+								<span className="mt-0.5 block text-sm leading-snug text-neutral-600 dark:text-neutral-400">{label}</span>
+							</SectionLink>
+						</li>
+					))}
+				</ul>
 			</div>
 
-			<div className="flex shrink-0 flex-col items-center gap-3 lg:-mr-10 xl:-mr-32">
-				{/* Nothing is drawn here: the background canvas colours the dots behind it and draws a snake
-				    wandering along them (Background.jsx). The coloured dots reach a little further, behind the text. */}
-				<div className="relative w-full">
-					<div data-dot-highlight className="pointer-events-none absolute inset-x-0 -inset-y-[26px] md:-left-[78px]" />
-					<a
-						href="/snake/"
-						data-dot-snake
-						aria-label="Play Multiplayer Snake"
-						data-glow={hint || undefined}
-						onPointerEnter={seen}
-						onFocus={seen}
-						className="relative block h-72 w-full outline-offset-4 focus-visible:outline-2 focus-visible:outline-emerald-500 md:size-80 lg:size-88 xl:size-104"
-					>
-						<AnimatePresence>
-							{hint && (
-								<motion.span
-									key="arrow"
-									aria-hidden
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1, x: [3, 0, 3] }}
-									exit={{ opacity: 0 }}
-									transition={{ x: { duration: 1.2, repeat: Infinity, ease: 'easeInOut' } }}
-									className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 text-sm font-medium text-red-500 lg:-right-11"
-								>
-									<MoveLeft className="h-6 w-6" />
-									click
-								</motion.span>
-							)}
-						</AnimatePresence>
-					</a>
-				</div>
-				<SectionLink id="projects" className={QUICK_LINK}>
-					<ArrowDown className="h-5 w-5" />
-					See more projects
-				</SectionLink>
+			<div ref={demo} style={width ? { width } : undefined} className="mx-auto w-full min-w-0 max-w-sm [grid-area:demo] lg:w-88 lg:max-w-none lg:self-stretch">
+				<SnakeLive hero />
 			</div>
+
+			{/* Nothing is drawn here: the background canvas draws a snake wandering along its dots inside this strip (Background.jsx). */}
+			<div data-dot-snake aria-hidden className="pointer-events-none hidden h-32 [grid-area:strip] lg:block" />
 		</motion.section>
 	);
 }

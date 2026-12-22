@@ -32,17 +32,46 @@ body {
   }
 }
 
-/* Card background: close to the page colour, with a faint dot pattern and a hint of the page's blue and green. */
+/* The build writes a plain HTML copy of each page into its file (scripts/prerender.js), for readers without JavaScript.
+   With JavaScript the copy is never shown: React draws the page as before, and replaces the copy when it starts. */
+@media (scripting: enabled) {
+  [data-prerendered] {
+    display: none;
+  }
+}
+
+/* Without JavaScript nothing fades in and the header cannot fold its tabs into a menu,
+   so show what the animations would reveal and let the tabs wrap. */
+@media (scripting: none) {
+  [data-prerendered] [style*="opacity"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-prerendered] header > div {
+    flex-wrap: wrap;
+  }
+
+  /* A fold cannot be opened, so it is shown. */
+  [data-prerendered] [data-fold] {
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+/* Card background: close to the page colour, with a faint dot pattern and a hint of the page's blue and green.
+   Nearly solid, so the moving dots behind the page do not show through the text. */
 .card {
   background-image:
     radial-gradient(rgb(15 23 42 / 0.04) 1px, transparent 1px),
-    linear-gradient(135deg, hsl(205 40% 99% / 0.7), hsl(205 40% 98.5% / 0.68) 60%, hsl(170 35% 98.5% / 0.68));
+    linear-gradient(135deg, hsl(205 40% 99% / 0.95), hsl(205 40% 98.5% / 0.94) 60%, hsl(170 35% 98.5% / 0.94));
   background-size: 16px 16px, auto;
 }
 
 .dark .card {
   background-image:
     radial-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(135deg, hsl(222 40% 12% / 0.72), hsl(222 40% 11.5% / 0.7) 60%, hsl(205 38% 11.5% / 0.7));
+    linear-gradient(135deg, hsl(222 40% 12% / 0.95), hsl(222 40% 11.5% / 0.94) 60%, hsl(205 38% 11.5% / 0.94));
 }
 

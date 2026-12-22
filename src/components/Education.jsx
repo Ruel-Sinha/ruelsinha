@@ -7,7 +7,7 @@ export default function Education({ id, title }) {
 	return (
 		<Section id={id} title={title}>
 			<article className={`relative z-10 overflow-hidden ${CARD}`}>
-				<div className="flex items-center gap-5 p-6">
+				<div className="flex items-center gap-5 p-6 md:px-8">
 					<Logo logo={uw.logo} size="h-16 w-16 sm:h-20 sm:w-20" />
 					<div className="flex-1">
 						<h3 className="text-xl font-semibold sm:text-2xl">
@@ -18,19 +18,19 @@ export default function Education({ id, title }) {
 					</div>
 				</div>
 
-				<div className="grid grid-cols-2 border-y border-neutral-900/5 dark:border-white/10">
+				<div className="grid border-y border-neutral-900/5 md:grid-cols-3 dark:border-white/10">
 					{uw.stats.map(([value, label], i) => (
-						<div key={label} className={`px-6 py-5 flex ${i > 0 ? 'border-l border-neutral-900/5 dark:border-white/10' : ''}`}>
-							<p className="bg-linear-to-r from-sky-600 to-emerald-600 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl dark:from-slate-400 dark:to-sky-200">
+						<div key={label} className={`flex items-center gap-3 px-6 py-5 md:px-8 ${i > 0 ? 'border-t border-neutral-900/5 md:border-t-0 md:border-l dark:border-white/10' : ''}`}>
+							<p className="shrink-0 bg-linear-to-r from-sky-600 to-emerald-600 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl dark:from-slate-400 dark:to-sky-200">
 								{value}
 							</p>
-							<p className={`ml-3 self-center text-lg ${MUTED}`}>{label}</p>
+							<p className={`text-lg leading-snug ${MUTED}`}>{label}</p>
 						</div>
 					))}
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2 p-6">
-					<span className={`mr-1 text-sm ${MUTED}`}>Current Courses</span>
+				<div className="flex flex-wrap items-center gap-2 p-6 md:px-8">
+					<span className={`mr-1 text-sm ${MUTED}`}>1A courses</span>
 					{uw.courses.map((c) => (
 						<Chip key={c}>{c}</Chip>
 					))}
@@ -46,7 +46,7 @@ export default function Education({ id, title }) {
 
 function School({ name, url, degree, date, logo, text }) {
 	return (
-		<article className={`mt-6 flex gap-5 p-6 ${CARD}`}>
+		<article className={`mt-8 flex gap-5 p-6 md:px-8 ${CARD}`}>
 			<Logo logo={logo} />
 			<div className="flex-1">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-4">
