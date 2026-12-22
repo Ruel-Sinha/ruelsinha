@@ -135,7 +135,7 @@ export default function Trajectory() {
 							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={r * BALL} className={light ? 'fill-orange-200/80' : 'fill-orange-800/60'} />
 						))}
 						{DOTS.map(([x, y]) => (
-							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={BALL * 0.16} className="fill-orange-950" />
+							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={BALL * 0.16} className="fill-orange-800" />
 						))}
 					</g>
 					<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
