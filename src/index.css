@@ -52,9 +52,11 @@ body {
     flex-wrap: wrap;
   }
 
-  /* "How it works" cannot be opened, so it is shown. */
+  /* A fold cannot be opened, so it is shown. */
   [data-prerendered] [data-fold] {
-    display: block !important;
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 }
 

@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { PROJECTS, STUDIO } from '../data';
 import LedCube from './demos/LedCube';
 import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
 import SnakeLive from './demos/SnakeLive';
 import ReactionTest from './ReactionTest';
-import Section, { BODY, CARD, Chip, HEAD, MORE, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
+import useFold from '../useFold';
+import Section, { BODY, CARD, Chip, Fold, FoldButton, HEAD, MORE, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
 import SectionLink from './SectionLink';
 import Trajectory, { Equations } from './Trajectory';
 
@@ -42,14 +43,14 @@ function Cards({ projects, headed }) {
 }
 
 // Left: the heading, the tags, the text and the links. Right: a demo or a photo.
-// "How it works" opens under both, across the whole card.
+// The fold ("How it works") opens under both, across the whole card.
 function Project({ id, title, context, tags, date, icon: Icon, demo, links, text, photo, how, underHeading }) {
-	const [open, setOpen] = useState(false);
-	const words = [how?.map((t) => <p key={t}>{t}</p>), demo === 'trajectory' && <Equations key="equations" />].flat().filter(Boolean);
-	const folded = words.length > 0;
+	const card = useRef(null);
+	const { open, instant, toggle } = useFold(card);
+	const more = [how?.map((t) => <p key={t}>{t}</p>), demo === 'trajectory' && <Equations key="equations" />].flat().filter(Boolean);
 
 	return (
-		<article id={id} className={`p-6 md:p-8 ${underHeading ? 'scroll-mt-36' : 'scroll-mt-24'} ${CARD} ${demo ? SPLIT : ''}`}>
+		<article ref={card} id={id} className={`p-6 md:p-8 ${underHeading ? 'scroll-mt-36' : 'scroll-mt-24'} ${CARD} ${demo ? SPLIT : ''}`}>
 			<header className={HEAD}>
 				<h3 className="flex items-start gap-2.5 text-2xl font-semibold">
 					<Icon aria-hidden className="mt-1 h-6 w-6 shrink-0 text-sky-700 dark:text-sky-300" />
@@ -76,29 +77,27 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, links, text
 					))}
 				</div>
 
-				{(links || folded) && (
-					<div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-5">
+				{(links || more.length > 0) && (
+					<div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-5">
+						{more.length > 0 && (
+							<FoldButton open={open} onClick={toggle} controls={`${id}-how`}>
+								How it works
+							</FoldButton>
+						)}
 						{links?.map(({ label, url }) => (
 							<a key={label} href={url} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
 								{label}
 								<ArrowUpRight className="h-4 w-4" />
 							</a>
 						))}
-						{folded && (
-							<button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={`${id}-how`} className={TEXT_LINK}>
-								How it works
-								<ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-							</button>
-						)}
 					</div>
 				)}
 			</div>
 
-			{folded && (
-				// Stays in the page while shut, and is shown open without JavaScript (data-fold in index.css).
-				<div id={`${id}-how`} data-fold className={`${MORE} ${open ? '' : 'hidden'}`}>
-					<div className="mt-6 max-w-3xl space-y-4 border-t border-neutral-900/10 pt-5 text-sm leading-relaxed text-neutral-700 dark:border-white/10 dark:text-neutral-300">{words}</div>
-				</div>
+			{more.length > 0 && (
+				<Fold id={`${id}-how`} open={open} instant={instant} className={MORE}>
+					<div className="mt-6 max-w-3xl space-y-4 border-t border-neutral-900/10 pt-5 text-sm leading-relaxed text-neutral-700 dark:border-white/10 dark:text-neutral-300">{more}</div>
+				</Fold>
 			)}
 		</article>
 	);

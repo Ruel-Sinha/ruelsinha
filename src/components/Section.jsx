@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
 
 // gradient and dot pattern in index.css.
 export const CARD = 'card border border-neutral-900/10 dark:border-white/10 whitespace-pre-line';
@@ -23,7 +24,7 @@ export const VISUAL = 'mt-5 min-w-0 [grid-area:visual] md:mt-0';
 export const BODY = 'mt-5 flex min-w-0 flex-col [grid-area:body]';
 export const MORE = 'min-w-0 [grid-area:more]';
 
-// A link or a toggle written as text: a card's link to the code or the paper, "How it works", "Play it yourself".
+// A link written as text: a card's link to the code or the paper, "Play it yourself".
 export const TEXT_LINK =
 	'inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-sky-800 underline-offset-4 hover:underline dark:text-sky-200';
 
@@ -79,5 +80,34 @@ export function ExternalLink({ href, className = '', children }) {
 		>
 			{children}
 		</a>
+	);
+}
+
+// The button that opens a fold.
+export function FoldButton({ open, onClick, controls, children }) {
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			aria-expanded={open}
+			aria-controls={controls}
+			className="inline-flex cursor-pointer items-center gap-1.5 border border-sky-700/25 bg-sky-600/10 px-3 py-1.5 text-sm font-semibold text-sky-900 transition-colors hover:bg-sky-600/20 dark:border-sky-300/25 dark:bg-sky-300/10 dark:text-sky-100 dark:hover:bg-sky-300/20"
+		>
+			{children}
+			<ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+		</button>
+	);
+}
+
+// The fold itself. It slides open and shut, stays in the page while shut, and is shown open without JavaScript (data-fold in index.css).
+export function Fold({ id, open, instant, className = '', children }) {
+	return (
+		<div
+			id={id}
+			data-fold
+			className={`grid ${instant ? '' : 'transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none'} ${open ? 'grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0'} ${className}`}
+		>
+			<div className="min-h-0 overflow-hidden">{children}</div>
+		</div>
 	);
 }
