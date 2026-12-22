@@ -62,7 +62,11 @@ export default function About({ id }) {
 			className={`grid scroll-mt-20 content-center items-start gap-x-12 gap-y-6 pb-4 pt-10 md:min-h-[calc(100dvh_-_4rem)] ${AREAS} ${WIDTH}`}
 		>
 			<div ref={text} className="min-w-0 [grid-area:text]">
-				<h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Ruel Sinha</h1>
+				<p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+					<span aria-hidden className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-500 align-middle" />
+					Looking for a 4-month co-op: May 10 – Aug 20, 2027
+				</p>
+				<h1 className="mt-3 text-5xl font-bold tracking-tight sm:text-6xl">Ruel Sinha</h1>
 
 				<p className="mt-6 max-w-2xl text-xl leading-8 text-neutral-700 dark:text-neutral-300">
 					I’m a student at the{' '}
@@ -71,7 +75,6 @@ export default function About({ id }) {
 					</a>
 					, studying Software Engineering (Honours, Co-op).
 				</p>
-				<p className="mt-2 text-xl text-neutral-700 dark:text-neutral-300">I’m looking for a co-op position for May to August 2027.</p>
 
 				<div id="top-links" className="mt-8 flex flex-wrap gap-3">
 					{BUTTONS.map(({ label, href, Icon }) => (
