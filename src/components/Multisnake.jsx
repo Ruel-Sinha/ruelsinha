@@ -27,11 +27,11 @@ const FROZEN = COLORS[code('f')];
 const PANEL = 'border-4 border-[#1f1f1f] bg-black text-neutral-200';
 const SOURCE = 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp';
 
-// What each apple does, shown under the board (see "apples" and "apple effects" in multisnake.cpp).
+// The three apples, named under the board.
 const APPLES = [
-	['a', 'grow'],
-	['d', 'grow, and the end of the other snake turns weak, so it can be bitten off'],
-	['f', 'grow, and the other snake freezes for a few moves'],
+	['a', 'apple'],
+	['d', 'cut'],
+	['f', 'freeze'],
 ];
 
 // Eyes face the way the head is going.
@@ -173,11 +173,11 @@ function Game() {
 					<SizePicker size={size} onChange={changeSize} open={picking} setOpen={openPicker} />
 				</div>
 
-				<ul className="flex flex-col gap-1 text-sm text-neutral-600 dark:text-neutral-400">
-					{APPLES.map(([elem, effect]) => (
-						<li key={elem} className="flex items-start gap-2">
-							<span className="mt-0.5 size-4 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
-							{effect}
+				<ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-neutral-600 dark:text-neutral-400">
+					{APPLES.map(([elem, name]) => (
+						<li key={elem} className="flex items-center gap-2">
+							<span className="size-4 shrink-0 border-2 ring-1 ring-neutral-500/40" style={{ backgroundColor: COLORS[code(elem)][0], borderColor: COLORS[code(elem)][1] }} />
+							{name}
 						</li>
 					))}
 				</ul>
