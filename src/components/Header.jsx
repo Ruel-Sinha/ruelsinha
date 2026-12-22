@@ -15,7 +15,7 @@ const tabClass = (current) =>
 
 // The resume is not a section, so it is a button beside the name, not a tab.
 const RESUME =
-	'inline-flex shrink-0 items-center gap-1.5 border border-sky-700/40 px-3 py-1 font-semibold text-sky-800 transition-colors hover:bg-sky-500/10 dark:border-sky-300/40 dark:text-sky-200';
+	'inline-flex shrink-0 items-center gap-1.5 border border-sky-700/40 px-3 py-1 font-semibold text-sky-800 transition-[opacity,visibility,background-color] duration-200 hover:bg-sky-500/10 dark:border-sky-300/40 dark:text-sky-200';
 
 // A tab: a group of the main page's sections, or the Music page (/music/).
 // On the main page section tabs scroll; on the other pages they go back to the main page.
@@ -34,6 +34,17 @@ export default function Header({ page, active, theme, toggleTheme }) {
 	];
 	const [collapsed, setCollapsed] = useState(false);
 	const [open, setOpen] = useState(false);
+
+	// The resume button appears once the buttons at the top of the main page have scrolled up out of view.
+	// The other pages have no such buttons, so there it always shows.
+	const [pastTop, setPastTop] = useState(page !== 'main');
+	useEffect(() => {
+		const links = document.getElementById('top-links');
+		if (!links) return undefined;
+		const observer = new IntersectionObserver(([entry]) => setPastTop(!entry.isIntersecting && entry.boundingClientRect.top < 64), { rootMargin: '-64px 0px 0px 0px' });
+		observer.observe(links);
+		return () => observer.disconnect();
+	}, [page]);
 
 	// When the tabs don't fit beside the name and the resume button, they move into a sidebar behind a menu button.
 	// The tab row is always rendered (hidden when collapsed) so its full width can be measured.
@@ -68,7 +79,7 @@ export default function Header({ page, active, theme, toggleTheme }) {
 							<TabLink id="about" page={page} className="text-2xl font-bold">
 								Ruel Sinha
 							</TabLink>
-							<a href={LINKS.resume} target="_blank" rel="noopener noreferrer" aria-label="Resume" className={RESUME}>
+							<a href={LINKS.resume} target="_blank" rel="noopener noreferrer" aria-label="Resume" className={`${RESUME} ${pastTop ? '' : 'invisible opacity-0'}`}>
 								<FileText className="h-4 w-4" />
 								<span className="max-[359px]:hidden">Resume</span>
 							</a>
