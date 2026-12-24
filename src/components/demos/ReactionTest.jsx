@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { IN_BROWSER } from '../browser';
-import { TIMES } from '../reactionData';
-import DemoFrame from './demos/Frame';
-import { MUTED } from './Section';
+import { IN_BROWSER } from '../../browser';
+import { TIMES } from './reactionData';
+import DemoFrame from './Frame';
+import { MUTED } from '../Section';
 
 // The reaction time project: the students' times as three dot plots, the same kind of test to try,
 // and the t-test as a picture. A visitor's own times are kept in their browser and join the plots in orange.

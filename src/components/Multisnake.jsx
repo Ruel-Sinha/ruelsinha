@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import createModule from '../../snake/build/multisnake.js';
 
@@ -73,6 +73,7 @@ function Game() {
 	const [running, setRunning] = useState(false);
 	const [picking, setPicking] = useState(false);
 	const queues = useRef([[], []]); // key presses waiting for a tick, for players 1 and 2
+	const across = Math.sqrt(board.length); // cells across the board on show: when the size changes, the new board comes a moment later
 
 	useEffect(() => {
 		let cancelled = false;
@@ -147,15 +148,20 @@ function Game() {
 					<Score player={1} keys="↑ ← ↓ →" score={scores[0]} mirrored />
 				</div>
 
-				<div
-					role="img"
-					aria-label={`The ${size} by ${size} game grid`}
-					className="@container grid aspect-square bg-black"
-					style={{ gridTemplateColumns: `repeat(${size}, 1fr)`, gridTemplateRows: `repeat(${size}, 1fr)`, '--size': size }}
-				>
-					{board.map((cell, i) => (
-						<Square key={i} cell={cell} frozen={(cell.elem === 1 && frozen[0]) || (cell.elem === 2 && frozen[1])} />
-					))}
+				{/* Around the board is a ring of dimmed cells from the far side, half of each cut off by the frame:
+				    what leaves by one edge comes back in by the other. */}
+				<div role="img" aria-label={`The ${size} by ${size} game grid`} className="@container aspect-square overflow-hidden bg-black">
+					<div
+						className="-m-[calc(var(--cell)/2)] grid"
+						style={{ '--cell': `calc(100cqw / ${across + 1})`, gridTemplateColumns: `repeat(${across + 2}, var(--cell))`, gridAutoRows: 'var(--cell)' }}
+					>
+						{Array.from({ length: board.length && (across + 2) ** 2 }, (_, i) => {
+							const [x, y] = [(i % (across + 2)) - 1, Math.floor(i / (across + 2)) - 1];
+							const cell = board[((y + across) % across) * across + ((x + across) % across)];
+							const inside = cell.x === x && cell.y === y;
+							return <Square key={i} cell={cell} dim={!inside} frozen={(cell.elem === 1 && frozen[0]) || (cell.elem === 2 && frozen[1])} />;
+						})}
+					</div>
 				</div>
 
 				<div className="flex items-center justify-between gap-3">
@@ -199,10 +205,11 @@ function Built({ className = '' }) {
 }
 
 // A cell: a square with a thick border, and eyes on a head.
-function Square({ cell, frozen }) {
+// With `memo`, a move only renders the cells that the C++ updated: the others are still the same objects.
+const Square = memo(function Square({ cell, dim, frozen }) {
 	const [fill, border] = frozen ? FROZEN : COLORS[cell.elem];
 	return (
-		<div className="relative border-solid [border-width:calc(100cqw/var(--size)/8)]" style={{ backgroundColor: fill, borderColor: border }}>
+		<div className={`relative border-solid [border-width:calc(var(--cell)/8)] ${dim ? 'opacity-30' : ''}`} style={{ backgroundColor: fill, borderColor: border }}>
 			{cell.dir !== 0 && (
 				<span className="absolute inset-0" style={{ rotate: `${ROTATE[cell.dir]}deg` }}>
 					<span className="absolute left-[56%] top-[22%] size-[22%] rounded-full bg-black" />
@@ -211,7 +218,7 @@ function Square({ cell, frozen }) {
 			)}
 		</div>
 	);
-}
+});
 
 // A player's score, with their colour and keys. The right one is mirrored.
 function Score({ player, keys, score, mirrored }) {

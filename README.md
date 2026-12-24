@@ -14,11 +14,11 @@ My personal website: projects, experience, resume, a playable two-player Snake g
 
 - `src/data.js`: all the page content (links, education, projects, skills, experience, awards, music)
 - `src/components/`: one component per section (About, Experience, Projects, Awards, Education, Skills, Work, Music, Header, Footer). `Section.jsx` holds what they share: one page width (`WIDTH`) and one card grid (`SPLIT`: text on the left, a demo or a photo on the right, and "How it works" across the whole card under them), and the fold that "How it works" opens (`FoldButton`, `Fold`, with its state in `src/useFold.js`)
-- `src/components/demos/`: the demos on the project cards, and the Snake game at the top of the page. `Frame.jsx` is the frame they share (with tabs when a demo has more than one view), and `shared.js` their colours and whose turn it is to move: only the demo nearest the middle of the screen runs
-- `src/microgrid.js`: the microgrid battery-charging rule from `charge_battery.cpp`, in JavaScript for its demo
-- `src/ledFrames.js`: the LED cube's pattern table, copied from its Arduino sketch
-- `src/trajectoryData.js`: the trajectory paper's tracked points, read off its Figure 1
-- `src/reactionData.js`: the reaction-time project's 30 pairs of times, copied from the table on its poster
+- `src/components/demos/`: the demos on the project cards, and the Snake game at the top of the page, each beside the data it uses. `Frame.jsx` is the frame they share (with tabs when a demo has more than one view), and `shared.js` their colours and whose turn it is to move: only the demo nearest the middle of the screen runs
+  - `microgridController.js`: the microgrid battery-charging rule from `charge_battery.cpp`, in JavaScript for its demo
+  - `ledFrames.js`: the LED cube's pattern table, copied from its Arduino sketch
+  - `trajectoryData.js`: the trajectory paper's tracked points, read off its Figure 1
+  - `reactionData.js`: the reaction-time project's 30 pairs of times, copied from the table on its poster
 - `src/sections.js`: the order of the home page's sections, and the header's tabs
 - `src/nav.js`: links to a section (`#projects`) or a project card (`#snake`), and scrolling to them
 - `snake/multisnake.cpp`: the Snake game in C++

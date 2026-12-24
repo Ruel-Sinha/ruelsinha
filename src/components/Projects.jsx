@@ -4,13 +4,13 @@ import { PROJECTS } from '../data';
 import LedCube from './demos/LedCube';
 import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
+import { ReactionPlots, ReactionTest, TTest } from './demos/ReactionTest';
 import SnakeLive from './demos/SnakeLive';
 import Thumbnet from './demos/Thumbnet';
-import { ReactionPlots, ReactionTest, TTest } from './ReactionTest';
+import Trajectory, { Equations } from './demos/Trajectory';
 import useFold from '../useFold';
 import Section, { BODY, CARD, Chip, Fold, FoldButton, HEAD, MORE, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
 import SectionLink from './SectionLink';
-import Trajectory, { Equations } from './Trajectory';
 
 export default function Projects({ id, title }) {
 	return (
@@ -22,19 +22,13 @@ export default function Projects({ id, title }) {
 					</SectionLink>
 				))}
 			</nav>
-			<Cards projects={PROJECTS.filter((p) => p)} headed />
+			{/* A link to the first card stops a little higher, so the heading stays in view. */}
+			<div className="grid gap-8">
+				{PROJECTS.map((p, i) => (
+					<Project key={p.id} {...p} underHeading={i === 0} />
+				))}
+			</div>
 		</Section>
-	);
-}
-
-// A link to the first card under a heading stops a little higher, so the heading stays in view.
-function Cards({ projects, headed }) {
-	return (
-		<div className="grid gap-8">
-			{projects.map((p, i) => (
-				<Project key={p.id} {...p} underHeading={headed && i === 0} />
-			))}
-		</div>
 	);
 }
 

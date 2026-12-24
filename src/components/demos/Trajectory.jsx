@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { TRACKED } from '../trajectoryData';
-import DemoFrame from './demos/Frame';
-import { useTurn } from './demos/shared';
+import { TRACKED } from './trajectoryData';
+import DemoFrame from './Frame';
+import { useTurn } from './shared';
 
 // The trajectory paper's model, with the constants from its fit to the tracked ball (metres and seconds).
 // Drag k_D and Magnus lift k_L act on a ball of mass m; α, β, C_x and C_y come from the launch.

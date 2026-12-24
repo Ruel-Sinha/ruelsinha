@@ -21,7 +21,6 @@ export function palette() {
 				sky: 'rgb(125 211 252)',
 				skySoft: 'rgb(125 211 252 / 0.25)',
 				green: 'rgb(110 231 183)',
-				greenSoft: 'rgb(110 231 183 / 0.25)',
 				amber: 'rgb(251 191 36)',
 				amberSoft: 'rgb(251 191 36 / 0.25)',
 			}
@@ -35,14 +34,12 @@ export function palette() {
 				sky: 'rgb(3 105 161)',
 				skySoft: 'rgb(3 105 161 / 0.18)',
 				green: 'rgb(5 150 105)',
-				greenSoft: 'rgb(5 150 105 / 0.18)',
 				amber: 'rgb(180 83 9)',
 				amberSoft: 'rgb(180 83 9 / 0.18)',
 			};
 }
 
 export const FONT = 'ui-sans-serif, system-ui, sans-serif';
-export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 // Only one demo moves at a time: of the demos on screen, the one nearest the middle of the screen.
 // A demo the reader touches takes the turn, and keeps it for as long as it stays on screen.

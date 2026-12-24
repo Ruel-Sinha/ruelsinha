@@ -262,18 +262,19 @@ int loop() {
       u_index++;
 
       prev.cell->dir = 0;
+      updated[u_index] = *(prev.cell);
+      u_index++;
+
       Snake* last = temp;
       temp = temp->next;
-      updated[u_index] = *(temp->cell);
-      u_index++;
       while (temp) {
         Snake next = *temp;
-        if (!temp->next) {
+        temp->cell = prev.cell;
+        if (temp->cell->elem != temp->player) {
+          temp->cell->elem = temp->player;
           updated[u_index] = *(temp->cell);
           u_index++;
         }
-        temp->cell = prev.cell;
-        temp->cell->elem = temp->player;
         prev = next;
         last = temp;
         temp = temp->next;

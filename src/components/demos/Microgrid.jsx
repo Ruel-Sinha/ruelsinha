@@ -1,11 +1,11 @@
 import { useRef } from 'react';
-import { BATTERY_MAX, createController } from '../../microgrid';
+import { BATTERY_MAX, createController } from './microgridController';
 import DemoFrame from './Frame';
 import { FONT, palette, useDemo } from './shared';
 
 // One day of the battery logic, hour by hour: the demand so far, the forecast for the next hour (dashed),
 // and the battery charging to the target the forecast sets. From 20:00 the target is also multiplied by the
-// chance the battery is still needed. The rule is src/microgrid.js. The loads and the battery's use are sample values.
+// chance the battery is still needed. The rule is in microgridController.js. The loads and the battery's use are sample values.
 
 const HOUR = 1.1; // seconds per hour of the day
 const REST = 2.5; // seconds to hold the finished day

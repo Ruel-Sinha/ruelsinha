@@ -5,7 +5,6 @@ export const LINKS = {
 	github: 'https://github.com/Ruel-Sinha',
 	linkedin: 'https://www.linkedin.com/in/ruel-sinha',
 	resume: '/assets/Ruel - Resume.pdf',
-	media: 'https://drive.google.com/drive/folders/1XbML3RBa6BdaWXGFaCqieOFf1JNRcihN?usp=sharing',
 };
 
 export const EDUCATION = [

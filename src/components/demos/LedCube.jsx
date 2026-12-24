@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { FRAME_MS, LED_FRAMES } from '../../ledFrames';
+import { FRAME_MS, LED_FRAMES } from './ledFrames';
 import DemoFrame from './Frame';
 import { palette, useDemo } from './shared';
 
-// The 4x4x4 LED cube in 3D, replaying its pattern table frame for frame (src/ledFrames.js). Drag to turn it.
+// The 4x4x4 LED cube in 3D, replaying its pattern table frame for frame (ledFrames.js). Drag to turn it.
 // The card can switch between this and the photo of the real cube.
 
 const N = 4;

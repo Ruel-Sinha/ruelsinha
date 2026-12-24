@@ -9,10 +9,12 @@ import { palette, useDemo } from './shared';
 
 const SIZE = 15;
 const TICK = 0.16; // seconds per move
-const MOVE = 0.9; // seconds to draw one move's cells when slowed down
-const BEAT = 0.3; // and the wait before the next move
+const STEP = 0.3; // seconds per cell when slowed down
+const MOVE = 3; // but no longer than this for all of a move's cells: a long snake that dies has a lot of them
+const BEAT = 0.6; // and the wait on the last cell before the next move
 const RESTART = 900; // moves before a fresh game, so the snakes never fill the grid
-const EDGE = 0.5; // at the top of the page, how much of the far side shows beyond each edge, in cells
+const EDGE = 0.5; // how much of the far side shows beyond each edge, in cells
+const LUCK = 3; // how random the bots are: above 2, they sometimes step away from what they are after
 const SOURCE = 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp';
 
 const code = (c) => c.charCodeAt(0);
@@ -45,7 +47,6 @@ const CAPTIONS = {
 };
 
 const MOVES = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
-const BACK = { u: 'd', d: 'u', l: 'r', r: 'l' };
 const KEYS = [
 	{ u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight' },
 	{ u: 'w', d: 's', l: 'a', r: 'd' },
@@ -55,53 +56,40 @@ const wrap = (n) => (n + SIZE) % SIZE;
 // Distance on a grid whose edges join up, as the game's do.
 const gap = (a, b) => Math.min(Math.abs(a - b), SIZE - Math.abs(a - b));
 
-// How many empty cells can be reached from (x, y), up to `limit`: a move into a small pocket is a trap.
-function room(board, x, y, limit) {
-	const seen = new Set([y * SIZE + x]);
-	const queue = [[x, y]];
-	while (queue.length && seen.size < limit) {
-		const [cx, cy] = queue.shift();
-		for (const [dx, dy] of Object.values(MOVES)) {
-			const [nx, ny] = [wrap(cx + dx), wrap(cy + dy)];
-			const i = ny * SIZE + nx;
-			const elem = board[i]?.elem;
-			if (!seen.has(i) && elem !== 1 && elem !== 2) {
-				seen.add(i);
-				queue.push([nx, ny]);
-			}
-		}
-	}
-	return seen.size;
-}
+const headOf = (board, player) => board.find((c) => c.elem === player + 1 && c.dir !== 0);
+// The cell next to `c` in a direction.
+const ahead = (c, dir) => ({ x: wrap(c.x + MOVES[dir][0]), y: wrap(c.y + MOVES[dir][1]) });
 
-// A simple player: head for the nearest apple (or the other snake's weak part), without running
-// into a snake or into a pocket it cannot get out of. Returns 'u', 'd', 'l' or 'r', or null to carry on.
-function choose(board, player) {
-	const head = board.find((c) => c && c.elem === player + 1 && c.dir !== 0);
-	if (!head) return null;
-	const heading = String.fromCharCode(head.dir);
-	const targets = board.filter((c) => c && (APPLES.includes(c.elem) || c.elem === WEAK[1 - player]));
-	const length = board.filter((c) => c && c.elem === player + 1).length;
+// A simple player: goes for the nearest apple or the other snake's weak part, or while the other snake is frozen,
+// for the cell in front of its head. It looks one move ahead, and never picks a cell with a snake in it if it has a choice.
+// Returns 'u', 'd', 'l' or 'r'.
+function choose(board, player, frozen) {
+	const head = headOf(board, player);
+	const other = headOf(board, 1 - player);
+	const targets = frozen[1 - player]
+		? [ahead(other, String.fromCharCode(other.dir))]
+		: board.filter((c) => APPLES.includes(c.elem) || c.elem === WEAK[1 - player]);
 
 	let best = null;
 	let bestScore = -Infinity;
 	for (const dir of Object.keys(MOVES)) {
-		if (dir === BACK[heading]) continue;
-		const [x, y] = [wrap(head.x + MOVES[dir][0]), wrap(head.y + MOVES[dir][1])];
-		const elem = board[y * SIZE + x]?.elem;
-		let score = Math.random() * 0.5 + (dir === heading ? 0.3 : 0);
-		if (elem === 1 || elem === 2 || elem === WEAK[player]) score -= 1000;
-		else if (room(board, x, y, length + 6) < length + 4) score -= 200;
+		const { x, y } = ahead(head, dir);
+		// Chance, with a small preference for going straight on.
+		let score = Math.random() * LUCK + (code(dir) === head.dir ? 0.3 : 0);
+		if ([1, 2, WEAK[player]].includes(board[y * SIZE + x].elem)) score -= 1000;
 		if (targets.length) score -= Math.min(...targets.map((t) => gap(t.x, x) + gap(t.y, y)));
 		if (score > bestScore) [best, bestScore] = [dir, score];
 	}
-	return best === heading ? null : best;
+	return best;
 }
 
-// The board, `side` pixels square. `edge` leaves room around it for a dimmed copy of the far side's cells:
+// The size of a cell on a board `side` pixels square, which has room around it for EDGE.
+const cellSize = (side) => side / (SIZE + 2 * EDGE);
+
+// The board, `side` pixels square, with a dimmed copy of the far side's cells around it:
 // what leaves by one edge comes back in by the other.
-function drawGame(ctx, side, board, frozen, edge = 0) {
-	const cell = side / (SIZE + 2 * edge);
+function drawGame(ctx, side, board, frozen) {
+	const cell = cellSize(side);
 	const square = (c, col, row) => {
 		const [fill, border] = c.elem > 0 && c.elem < 3 && frozen[c.elem - 1] ? FROZEN : (COLORS[c.elem] ?? COLORS[0]);
 		const [x, y] = [col * cell, row * cell];
@@ -122,17 +110,17 @@ function drawGame(ctx, side, board, frozen, edge = 0) {
 	};
 	const beyond = (at) => (at === 0 ? [0, SIZE] : at === SIZE - 1 ? [0, -SIZE] : [0]);
 
+	ctx.save();
+	ctx.beginPath();
+	ctx.rect(0, 0, side, side);
+	ctx.clip();
 	ctx.fillStyle = '#000';
 	ctx.fillRect(0, 0, side, side);
-	ctx.save();
-	ctx.translate(edge * cell, edge * cell);
-	for (const c of board) if (c) square(c, c.x, c.y);
-	if (edge) {
-		ctx.globalAlpha = 0.3;
-		for (const c of board) {
-			if (!c) continue;
-			for (const dx of beyond(c.x)) for (const dy of beyond(c.y)) if (dx || dy) square(c, c.x + dx, c.y + dy);
-		}
+	ctx.translate(EDGE * cell, EDGE * cell);
+	for (const c of board) square(c, c.x, c.y);
+	ctx.globalAlpha = 0.3;
+	for (const c of board) {
+		for (const dx of beyond(c.x)) for (const dy of beyond(c.y)) if (dx || dy) square(c, c.x + dx, c.y + dy);
 	}
 	ctx.restore();
 }
@@ -153,7 +141,7 @@ export default function SnakeLive({ hero = false }) {
 	const start = (g) => {
 		board.current = Array(SIZE * SIZE);
 		for (const cell of g.getUpdated(g.play(SIZE))) put(cell);
-		Object.assign(state.current, { moves: 0, queue: [], at: 0 });
+		Object.assign(state.current, { moves: 0, frozen: [false, false], queue: [], at: 0 });
 	};
 
 	// One move of the game: the bots press their keys, and the C++ hands back the cells it changed, in order.
@@ -163,10 +151,10 @@ export default function SnakeLive({ hero = false }) {
 			g.clean();
 			start(g);
 		}
-		for (const player of [0, 1]) {
-			const dir = choose(board.current, player);
-			if (dir) g.handleEvent(KEYS[player][dir]);
-		}
+		// Only one of the bots, picked at random, turns on the first move. If both did, they would nearly always crash
+		// on the apple in the middle.
+		const players = s.moves ? [0, 1] : [Math.random() < 0.5 ? 0 : 1];
+		for (const player of players) g.handleEvent(KEYS[player][choose(board.current, player, s.frozen)]);
 		const cells = g.getUpdated(g.loop());
 		s.frozen = [g.getState(1) > 0, g.getState(2) > 0];
 		s.moves++;
@@ -178,7 +166,7 @@ export default function SnakeLive({ hero = false }) {
 		const s = state.current;
 		if (g && view === 'game') {
 			// Finish a slowed-down move first. Then one move per tick; after a pause or a hidden tab, don't try to catch up.
-			while (s.at < s.queue.length) put(s.queue[s.at++]);
+			for (const cell of s.queue.splice(0)) put(cell);
 			if (t >= s.due) {
 				s.due = Math.max(s.due + TICK, t - TICK);
 				// In order: when a cell comes twice in one move, the later one is how it ends up.
@@ -188,7 +176,7 @@ export default function SnakeLive({ hero = false }) {
 			if (s.at >= s.queue.length && t >= s.due) {
 				s.queue = move(g);
 				s.at = 0;
-				s.step = Math.min(0.09, MOVE / s.queue.length);
+				s.step = Math.min(STEP, MOVE / s.queue.length);
 				s.stepDue = t;
 			}
 			if (t - s.stepDue > 0.5) s.stepDue = t;
@@ -201,7 +189,7 @@ export default function SnakeLive({ hero = false }) {
 
 		ctx.clearRect(0, 0, width, height);
 		if (hero) {
-			drawGame(ctx, Math.min(width, height), board.current, s.frozen, EDGE);
+			drawGame(ctx, Math.min(width, height), board.current, s.frozen);
 			return;
 		}
 
@@ -212,7 +200,7 @@ export default function SnakeLive({ hero = false }) {
 		drawGame(ctx, side, board.current, s.frozen);
 		if (view === 'steps' && s.queue.length) {
 			const p = palette();
-			const cell = side / SIZE;
+			const cell = cellSize(side);
 			const size = Math.min((height - side) * 0.55, side / Math.max(s.queue.length, 18));
 			const left = (side - size * s.queue.length) / 2;
 			const top = side + (height - side - size) / 2;
@@ -227,12 +215,12 @@ export default function SnakeLive({ hero = false }) {
 			});
 			ctx.globalAlpha = 1;
 			const now = s.queue[s.at - 1];
-			if (now && s.at < s.queue.length) {
+			if (now) {
 				ctx.lineWidth = 2;
 				ctx.strokeStyle = p.ink;
 				ctx.strokeRect(left + (s.at - 1) * size, top - size * 0.1, size, size);
 				ctx.strokeStyle = '#fff';
-				ctx.strokeRect(now.x * cell + 1, now.y * cell + 1, cell - 2, cell - 2);
+				ctx.strokeRect((now.x + EDGE) * cell + 1, (now.y + EDGE) * cell + 1, cell - 2, cell - 2);
 			}
 		}
 		ctx.restore();

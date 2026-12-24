@@ -22,7 +22,7 @@ const HIGHLIGHTS = [
 ];
 
 // On a wide screen the text and the game sit side by side. On a phone, one after the other.
-const AREAS = "[grid-template-areas:'text'_'demo'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'text_demo'_'strip_strip']";
+const AREAS = "[grid-template-areas:'text'_'demo'] lg:grid-cols-[minmax(0,1fr)_auto] lg:[grid-template-areas:'text_demo']";
 
 export default function About({ id }) {
 	// On a wide screen the game's frame is as tall as the text. The board in it is a square, so the frame is made as wide
@@ -59,7 +59,7 @@ export default function About({ id }) {
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.6 }}
-			className={`grid scroll-mt-20 content-center items-start gap-x-12 gap-y-6 pb-4 pt-10 md:min-h-[calc(100dvh-4rem)] ${AREAS} ${WIDTH}`}
+			className={`grid scroll-mt-20 items-start gap-x-12 gap-y-6 pb-4 pt-10 ${AREAS} ${WIDTH}`}
 		>
 			<div ref={text} className="min-w-0 [grid-area:text]">
 				<p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
@@ -105,9 +105,6 @@ export default function About({ id }) {
 			<div ref={demo} style={width ? { width } : undefined} className="mx-auto w-full min-w-0 max-w-sm [grid-area:demo] lg:w-88 lg:max-w-none lg:self-stretch">
 				<SnakeLive hero />
 			</div>
-
-			{/* Nothing is drawn here: the background canvas draws a snake wandering along its dots inside this strip (Background.jsx). */}
-			<div data-dot-snake aria-hidden className="pointer-events-none hidden h-32 [grid-area:strip] lg:block" />
 		</motion.section>
 	);
 }
