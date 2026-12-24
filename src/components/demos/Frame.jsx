@@ -36,7 +36,7 @@ export default function DemoFrame({ tabs, tab, onTab, extra, paused, onToggle, c
 	return (
 		<figure className={`@container min-w-0 ${PANEL} ${className}`}>
 			{tabs && (
-				<div className="flex items-stretch justify-between border-b border-neutral-900/10 bg-neutral-900/[0.04] dark:border-white/10 dark:bg-black/20">
+				<div className="flex items-stretch justify-between border-b border-neutral-900/10 bg-neutral-900/0.04 dark:border-white/10 dark:bg-black/20">
 					<div role="tablist" className="flex">
 						{tabs.map(([id, name]) => (
 							<button key={id} type="button" role="tab" aria-selected={id === tab} onClick={() => onTab(id)} className={`${TAB} ${id === tab ? TAB_ON : TAB_OFF}`}>

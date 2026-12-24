@@ -1,5 +1,4 @@
-// All site content lives here. Keep it in sync with the resume.
-import { Bot, Box, ChartLine, Code, Compass, Cpu, Crosshair, Database, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
+import { Bot, Box, ChartLine, /*Code,*/ Compass, Cpu, Crosshair, Database, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
 
 export const LINKS = {
 	email: 'mailto:ruel.sinha.can@gmail.com',
@@ -14,14 +13,14 @@ export const EDUCATION = [
 		name: 'University of Waterloo',
 		url: 'https://uwaterloo.ca/',
 		degree: 'Bachelor of Software Engineering (Honours, Co-op)',
-		date: 'Sep 2026 – Ongoing',
+		date: 'Sep 2026 – Apr 2031',
 		logo: '/assets/logos/University_of_Waterloo_Seal.jpg',
 		stats: [
 			['96%', '1A average (expected)'],
-			['99.67%', 'admission average'],
+			['99.67%', 'Admission average'],
 			['$2,000', 'President’s Scholarship of Distinction'],
 		],
-		courses: ['Calculus', 'Linear Algebra', 'Abstract Algebra', 'Programming', 'Software Engineering'],
+		courses: ['Calculus', 'Linear Algebra', 'Abstract Algebra', 'Programming', 'Software Engineering', 'Data Abstraction', 'Digital Circuits', 'Linear Circuits'],
 	},
 	{
 		name: 'Vancouver Technical Secondary School',
@@ -43,29 +42,25 @@ export const DESIGN_TEAM = {
 	work: [
 		{ icon: Compass, title: 'Movement function', text: 'Ends the robot facing a target heading, saving time over separate turning moves.' },
 		{ icon: Waves, title: 'Motion profile', text: 'An S-curve acceleration profile that allows for smoother motion.' },
-		{ icon: Cpu, title: 'State Machine', text: 'Stores the state of the robot using internal code and field position and allocates current to corresponding motors.' },
-		{ icon: Crosshair, title: 'Testing and tuning', text: 'Heavy testing and debugging on the robot along with refining odometry and PID.' },
+		{ icon: Cpu, title: 'State Machine', text: 'Stores the state of the robot using internal code and field position; allocates current to corresponding motors.' },
+		{ icon: Crosshair, title: 'Testing and tuning', text: 'Refined odometry and PID through repeated testing down to an end heading error of 5\u00B0' },
 	],
 };
 
-// In page order, the same as on the resume.
-// `id` is the card's link (#snake) and `short` its name in the list under the Projects heading.
-// `links` go to the code or the paper. `demo` puts a demo beside the text (see components/Projects.jsx).
-// `photo` is a photograph of the build, with the file's width and height.
-// `how` is more detail, folded away under "How it works". `studio` puts a card under the Studio heading.
 export const PROJECTS = [
 	{
 		id: 'snake',
 		short: 'Snake',
-		title: 'Multiplayer Snake Game',
+		title: 'Multiplayer Snake',
 		tags: ['C++', 'Emscripten', 'Python', 'Tkinter'],
 		date: 'Apr 2025 / Dec 2026',
 		icon: Gamepad2,
 		demo: 'snake',
 		links: [{ label: 'Source', url: 'https://github.com/Ruel-Sinha/ruelsinha/blob/main/snake/multisnake.cpp' }],
 		text: [
-			'A local two-player Snake game with simultaneous controls and wraparound edges.',
-			'I first built it in Python with Tkinter, then refactored it in C++ and compiled it to WebAssembly with Emscripten, so it runs in the browser.',
+			'A classic game of snake with a twist! There are now two players competing against each other. ',
+      'The game was first programmed in Python using Tkinter, then ported to C++ and refactored. I used Emscripten to compile it into WebAssembly, so you can play it on this website.',
+      'The snakes here are implemented as dynamically allocated linked lists rather than vectors so I can store position data more conveniently. To be more efficient, only updated cells are passed to React every frame.'
 		],
 	},
 	{
@@ -82,13 +77,13 @@ export const PROJECTS = [
 			{ label: 'charge_battery.cpp', url: 'https://github.com/Ruel-Sinha/wec-programming/blob/main/charge_battery.cpp' },
 		],
 		text: [
-			'A controller that supplies simulated campus buildings at the lowest cost, despite random source failures.',
-			'I wrote the battery logic. It predicts energy demand with linear models for the morning rise, mirrored for the evening decline, and uses binomial probability to decide how much energy to reserve.',
-			'Three teammates and I integrated our modules into one solution under the 7-hour time limit.',
+			'The Waterloo Engineering Competition took place over 7 hours. 3 teammates and I were tasked to build a controller that supplies simulated buildings with energy.',
+			'We were given a semi-accurate forecast of random energy source failures. We were also told that energy demand would be highest at noon and given a range for random price fluctuations.',
+      'I wrote the program that decides how much to charge the given battery using binomial probability and by predicting future energy demand.',
 		],
 		how: [
-			'Before noon the forecast is a straight line through the last two readings: next hour ≈ 2 × this hour − last hour. After noon it takes the matching hour of the morning.',
-			'From 20:00 the target is multiplied by the chance that the battery is needed in at least one of the hours left, 1 − (7/15)^(hours left). The battery holds 100 units.',
+			'Before noon, the program assumes a linear increase of energy demand. The actual energy demand is stored in an array, which is used for the predictions after noon',
+			'Near the end, the target is scaled by the chance that the battery is needed at least once before the end. This is to save on the cost of charging the battery',
 		],
 	},
 	{
@@ -101,23 +96,22 @@ export const PROJECTS = [
 		demo: 'trajectory',
 		links: [{ label: 'Paper', url: '/assets/projects/table-tennis-trajectory.pdf' }],
 		text: [
-			'My partner tracked a spinning ping pong ball in slow motion, and I modelled its flight with air resistance and spin-induced (Magnus) force.',
-			'I derived a closed-form solution by reducing the system to second-order non-homogeneous ODEs. It matches the tracked data closely, where a simple quadratic model does not.',
+			'Modelled the trajectory of a spinning ping pong ball with air resistance and spin-induced (Magnus) force.',
+			'I derived a closed-form solution by reducing the system to second-order non-homogeneous ODEs. It closely matches the data tracked by my teammate, where a simple quadratic model does not.',
 		],
 	},
-	{
-		id: 'thumbnet',
-		short: 'Thumbnet',
-		title: 'Thumbnet',
-		tags: ['React', 'Supabase'],
-		date: 'In progress',
-		icon: Code,
-		demo: 'thumbnet',
-		text: [
-      'A freelance marketplace web app I\'m building with a partner.',
-      'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
-    ],
-	},
+	// {
+	// 	id: 'thumbnet',
+	// 	short: 'Thumbnet',
+	// 	title: 'Thumbnet',
+	// 	tags: ['React', 'Supabase'],
+	// 	date: 'In progress',
+	// 	icon: Code,
+	// 	text: [
+  //     'A freelance marketplace web app I\'m building with a teammate.',
+  //     'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
+  //   ],
+	// },
 	{
 		id: 'cube',
 		short: 'LED Cube',
@@ -126,13 +120,11 @@ export const PROJECTS = [
 		date: 'Oct 2024',
 		icon: Box,
 		demo: 'cube',
-		studio: true,
-		text: ['Etched, drilled and soldered a PCB for a 4×4×4 LED cube.\nProgrammed unique light patterns for it in the Arduino IDE.'],
+		text: [
+      'Etched, drilled and soldered a PCB for a 4×4×4 LED cube.',
+      'Programmed unique light patterns for it in the Arduino IDE.'
+    ],
 		photo: { src: '/assets/projects/led-cube.jpg', width: 1200, height: 900, alt: 'The LED cube: 64 LEDs soldered into a 4 by 4 by 4 lattice on a blue circuit board, with a USB cable' },
-		how: [
-			'A pattern is a table of frames. Each frame is 16 rows of four bits, one bit per LED, and the cube plays its 128 frames at 80 ms each, one layer at a time. The animation replays that table.',
-			'The loop that drives the LEDs came from a template our robotics teacher gave us. The PCB and the patterns are mine.',
-		],
 	},
 	{
 		id: 'robot',
@@ -142,7 +134,6 @@ export const PROJECTS = [
 		date: 'Jan 2025',
 		icon: Bot,
 		demo: 'robot',
-		studio: true,
 		text: [
 			'A robot built for sumo-style battles; it\'s a sheet metal shell around a gearbox with two wheels.',
         'The wheels’ rims are attached to two hinged half-ramps in front. This converts the wheels’ torque into lift, lifting opponents into the air.',
@@ -151,27 +142,20 @@ export const PROJECTS = [
 	},
 	{
 		id: 'reaction',
-		short: 'Reaction Time',
+		short: 'Stats Project',
 		title: 'Reaction Time Statistics Project',
 		tags: ['Statistics'],
 		date: 'Jan 2026',
 		icon: ChartLine,
 		demo: 'reaction',
-		studio: true,
 		links: [{ label: 'Poster', url: '/assets/projects/ruel-stats-project.pdf' }],
 		text: [
-			'A partner and I tested whether students’ reaction times slow down over the school day.',
-			'My partner timed randomly sampled students in the morning and afternoon. I ran a paired t-test on the data and made the poster.',
-			'On average, students were 30.3 ms slower in the afternoon (n = 30, one-sided p = 0.00062), so we rejected the hypothesis of no difference.',
+			'A teammate and I tested whether students’ reaction times slow down over the school day.',
+			'My teammate timed randomly sampled students in the morning and afternoon. I ran a paired t-test on the data and made the poster.',
+			'On average, students were 30.3 ms slower in the afternoon. Since p = 0.00062, we reject the null hypothesis, meaning we can not conclude that there is no difference.',
 		],
 	},
 ];
-
-// The heading in the Projects section over the `studio` projects.
-export const STUDIO = {
-	title: 'Studio',
-	intro: 'Older projects from before Waterloo.',
-};
 
 export const SKILLS = {
 	languages: [
@@ -295,10 +279,9 @@ export const AWARDS = {
 	scholarships: [
 		{
 			name: 'President’s Scholarship of Distinction',
-			detail: 'University of Waterloo. For an admission average of 95% or higher.',
+			detail: 'University of Waterloo.',
 			value: '$2,000',
-			date: '2026',
-			url: 'https://uwaterloo.ca/future-students/financing/scholarships',
+			date: 'Sep 2026',
 		},
 		{ name: 'Math Award', detail: 'Vancouver Technical Secondary. Top student across math courses.', value: '$300', date: 'Jun 2026' },
 		{ name: 'Science Award', detail: 'Vancouver Technical Secondary. Top student across science courses.', value: '$300', date: 'Jun 2026' },
@@ -310,24 +293,24 @@ export const AWARDS = {
 		logo: '/assets/logos/CEMC.png',
 		results: [
 			{
-				result: 'Tied for 8th',
+				result: 'Rank 8',
 				contest: 'Fryer Contest',
 				year: '2023',
-				detail: '39 out of 40, among more than 5,500 contestants',
+				detail: 'Score: 39/40  \u00B7 5,500+ contestants',
 				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2023/2023FGHResults.pdf',
 			},
 			{
 				result: 'Top 150',
 				contest: 'Cayley Contest',
 				year: '2024',
-				detail: '142 out of 150, among 17,998 contestants',
+				detail: 'Score: 142/150  \u00B7 17,998 contestants',
 				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2024/2024CayleyResults.pdf',
 			},
 			{
 				result: 'Top 300',
 				contest: 'Fermat Contest',
 				year: '2025',
-				detail: '138 out of 150, among 16,065 contestants',
+				detail: 'Score: 138/150  \u00B7 16,065 contestants',
 				url: 'https://cemc.uwaterloo.ca/sites/default/files/documents/2025/2025FermatResults.pdf',
 			},
 		],
@@ -348,22 +331,18 @@ export const AWARDS = {
 	},
 	music: {
 		items: [
-			{ name: 'BC Provincial Honour Orchestra', detail: '2024 and 2025' },
-			{ name: 'RCM Piano', detail: 'Level 6' },
+			{ name: 'BC Provincial Honour Orchestra', detail: '2024, 2025' },
+			{ name: 'Piano', detail: 'RCM Level 6' },
 			{ name: 'Principal Trombonist', detail: 'School jazz band' },
 		],
+    compositions: "I also like to compose classical-style music:"
 	},
 };
 
 export const MUSIC = {
-	// Shown under the introduction on the Music page.
-	facts: ['BC Provincial Honour Orchestra, 2024 and 2025', 'RCM Piano, Level 6', 'Principal Trombonist, school jazz band'],
-	// The titles are the ones on the YouTube videos.
 	videos: [
 		{ id: 'pan-Vk-0ans', title: 'String Quartet No. 1 in A-flat major' },
 		{ id: 'o6NpJrgMbcg', title: 'Sonata for Violin and Piano in A minor' },
 		{ id: 'Eeb-roGxVk4', title: 'Piano Scherzo No. 1 in C minor' },
-	],
-	// One line for the main page and the Awards section.
-	summary: 'Three compositions so far: a string quartet, a sonata for violin and piano, and a piano scherzo.',
+	]
 };

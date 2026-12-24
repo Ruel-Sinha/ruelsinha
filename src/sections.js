@@ -11,7 +11,7 @@ export const SECTIONS = [
 	{ id: 'about', title: 'About', Component: About },
 	{ id: 'experience', title: 'Experience', Component: Experience },
 	{ id: 'projects', title: 'Projects', Component: Projects },
-	{ id: 'awards', title: 'Awards', Component: Awards },
+	{ id: 'awards', title: 'Awards & Activities', Component: Awards },
 	{ id: 'education', title: 'Education', Component: Education },
 	{ id: 'skills', title: 'Skills', Component: Skills },
 	{ id: 'work', title: 'Work and Volunteering', Component: Work },

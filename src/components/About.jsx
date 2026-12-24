@@ -15,10 +15,10 @@ const BUTTONS = [
 
 // [value, what it is, the id of the section that backs it up]
 const HIGHLIGHTS = [
-	['99.67%', 'admission average', 'education'],
-	['5/5 on five AP exams', 'CS A and both Physics C self-studied', 'awards-exams'],
-	['Tied for 8th', 'CEMC Fryer Contest 2023, 5,500+ contestants', 'awards-contests'],
-	['Honour Orchestra', 'BC Provincial, 2024 and 2025', 'awards-music'],
+	['96%', 'expected 1A term average', 'education'],
+	['5/5 on five AP exams', 'CS A and both Physics C\'s self-studied', 'awards-exams'],
+	['Rank 8', 'out of 5,500+, CEMC Fryer Contest 2023', 'awards-contests'],
+	['BC Honour Orchestra', '2024, 2025', 'awards-music'],
 ];
 
 // On a wide screen the text and the game sit side by side. On a phone, one after the other.
@@ -59,7 +59,7 @@ export default function About({ id }) {
 			initial={{ opacity: 0, y: 20 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.6 }}
-			className={`grid scroll-mt-20 content-center items-start gap-x-12 gap-y-6 pb-4 pt-10 md:min-h-[calc(100dvh_-_4rem)] ${AREAS} ${WIDTH}`}
+			className={`grid scroll-mt-20 content-center items-start gap-x-12 gap-y-6 pb-4 pt-10 md:min-h-[calc(100dvh-4rem)] ${AREAS} ${WIDTH}`}
 		>
 			<div ref={text} className="min-w-0 [grid-area:text]">
 				<p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">

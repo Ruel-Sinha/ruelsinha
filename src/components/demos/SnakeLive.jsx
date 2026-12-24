@@ -41,8 +41,7 @@ const TABS = [
 	['game', 'Game'],
 ];
 const CAPTIONS = {
-	steps: 'Slowed down. Each move, the C++ sends the page a list of cells, and the page draws them in that order.',
-	game: 'My C++ game, running as WebAssembly. Two bots are playing.',
+	steps: 'The ordered array of updated cells passed to React each frame.',
 };
 
 const MOVES = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
@@ -138,8 +137,6 @@ function drawGame(ctx, side, board, frozen, edge = 0) {
 	ctx.restore();
 }
 
-// At the top of the page (`hero`) it is the game alone, and a link to the page where it can be played.
-// On the project card it opens slowed down, with a tab for the game at full speed.
 export default function SnakeLive({ hero = false }) {
 	const canvasRef = useRef(null);
 	const game = useRef(null);
@@ -280,11 +277,9 @@ export default function SnakeLive({ hero = false }) {
 						'The game could not load here.'
 					) : (
 						<>
-							{CAPTIONS.game}
-							<span className="hidden [@media(hover:hover)]:inline"> Click it to play.</span>
-							<span className="mt-1.5 block">
+							<span className="mt-1 block">
 								<a href={SOURCE} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
-									C++ source
+									C++ source file
 									<ArrowUpRight className="h-4 w-4" />
 								</a>
 							</span>
@@ -334,7 +329,7 @@ export default function SnakeLive({ hero = false }) {
 				ref={canvasRef}
 				role="img"
 				aria-label={view === 'game' ? 'A game of two-player Snake in progress' : 'The same game slowed down, with each cell outlined as it is drawn'}
-				className="mx-auto mt-3 block aspect-[10/11] w-full max-w-72"
+				className="mx-auto mt-3 block aspect-10/11 w-full max-w-72"
 			/>
 		</DemoFrame>
 	);

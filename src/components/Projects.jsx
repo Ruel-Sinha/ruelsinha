@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { PROJECTS, STUDIO } from '../data';
+import { PROJECTS } from '../data';
 import LedCube from './demos/LedCube';
 import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
@@ -22,12 +22,7 @@ export default function Projects({ id, title }) {
 					</SectionLink>
 				))}
 			</nav>
-			<Cards projects={PROJECTS.filter((p) => !p.studio)} />
-			<div className={`mb-3 mt-12 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm ${MUTED}`}>
-				<h3 className="font-semibold uppercase tracking-wider">{STUDIO.title}</h3>
-				<p>{STUDIO.intro}</p>
-			</div>
-			<Cards projects={PROJECTS.filter((p) => p.studio)} headed />
+			<Cards projects={PROJECTS.filter((p) => p)} headed />
 		</Section>
 	);
 }

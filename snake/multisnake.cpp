@@ -205,7 +205,7 @@ void handleEvent(std::string key) {
 }
 
 
-// one move, called by Multisnake.jsx every tick. returns how many cells were updated
+// one frame, called by Multisnake.jsx, returns how many cells were updated
 int loop() {
   int u_index = 0;
   int freeze = 0;
@@ -264,12 +264,16 @@ int loop() {
       prev.cell->dir = 0;
       Snake* last = temp;
       temp = temp->next;
+      updated[u_index] = *(temp->cell);
+      u_index++;
       while (temp) {
         Snake next = *temp;
+        if (!temp->next) {
+          updated[u_index] = *(temp->cell);
+          u_index++;
+        }
         temp->cell = prev.cell;
         temp->cell->elem = temp->player;
-        updated[u_index] = *(temp->cell);
-        u_index++;
         prev = next;
         last = temp;
         temp = temp->next;

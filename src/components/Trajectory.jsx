@@ -116,9 +116,7 @@ export default function Trajectory() {
 	const plain = parabolaAt(f);
 
 	return (
-		<DemoFrame
-			caption="Both balls leave together. The one with drag and spin follows the tracked points."
-		>
+		<DemoFrame>
 			<figure ref={ref} className="px-4 py-5">
 				<svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible" role="img" aria-label="The ball's path with drag and spin, through the tracked points, beside the drag-free parabola">
 					<line x1={sx(0)} x2={sx(X_MAX)} y1={sy(0)} y2={sy(0)} className="stroke-neutral-500/30" strokeDasharray="2 4" />
@@ -194,7 +192,7 @@ export function Equations() {
 
 	return (
 		<>
-			<p>Gravity, drag and the spin force on the ball give its equations of motion:</p>
+			<p>Splitting the ball{'\''}s acceleration into x and y components:</p>
 			<div className={box}>
 				<math display="block">
 					<mi>m</mi>
@@ -223,7 +221,7 @@ export function Equations() {
 				</math>
 			</div>
 			<p>
-				With <math><mi>u</mi><mo>=</mo>{first('x')}</math>, they reduce to one second-order ODE:
+				After differnetiating and substituting y{'\''}, they reduce to one second-order ODE where <math><mi>u</mi><mo>=</mo>{first('x')}</math> :
 			</p>
 			<div className={box}>
 				<math display="block">

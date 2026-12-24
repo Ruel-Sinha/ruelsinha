@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { AWARDS, MUSIC } from '../data';
+import { AWARDS } from '../data';
 import Section, { CARD, Chip, ExternalLink, Logo, MUTED } from './Section';
 
 const RULE = 'border-neutral-900/10 dark:border-white/10';
@@ -24,7 +24,7 @@ export default function Awards({ id, title }) {
 // A quarter of the panel, with thin rules between it and its neighbours.
 function Group({ id, title, children }) {
 	return (
-		<div id={id} className={`flex scroll-mt-24 flex-col border-t p-6 first:border-t-0 md:p-8 md:odd:border-r md:[&:nth-child(2)]:border-t-0 ${RULE}`}>
+		<div id={id} className={`flex scroll-mt-24 flex-col border-t p-6 first:border-t-0 md:p-8 md:odd:border-r md:nth-2:border-t-0 ${RULE}`}>
 			<h3 className={`mb-4 text-sm font-semibold uppercase tracking-wider ${MUTED}`}>{title}</h3>
 			{children}
 		</div>
@@ -48,7 +48,7 @@ function Row({ name, url, detail, right }) {
 
 function Scholarships() {
 	return (
-		<Group title="Scholarships and school awards">
+		<Group title="Scholarships & school awards">
 			<ul className={LIST}>
 				{AWARDS.scholarships.map(({ name, url, detail, value, date }) => (
 					<Row key={name} name={name} url={url} detail={detail} right={`${value} · ${date}`} />
@@ -76,15 +76,17 @@ function Contests() {
 					<li key={contest} className="py-3 last:pb-0">
 						<div className="flex items-baseline justify-between gap-4">
 							<p className="text-lg font-bold text-sky-700 dark:text-sky-300">{result}</p>
-							<span className={`shrink-0 text-sm ${MUTED}`}>{year}</span>
+							<span className={`shrink-0 text-sm ${MUTED}`}>{`${contest} · ${year}`}</span>
 						</div>
-						<p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-							{contest}. {detail}.{' '}
-							<a href={url} target="_blank" rel="noopener noreferrer" className={`${LINK} whitespace-nowrap`}>
-								Results
-								<ArrowUpRight className="h-3.5 w-3.5" />
-							</a>
-						</p>
+            <div className="flex">
+              <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+                {detail}.{' '}
+              </p>
+              <a href={url} target="_blank" rel="noopener noreferrer" className={`${LINK} whitespace-nowrap ml-auto`}>
+                Results
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
 					</li>
 				))}
 			</ul>
@@ -104,7 +106,7 @@ function Exams() {
 				</div>
 				<Logo logo={sat.logo} size="h-12 w-12" />
 			</div>
-			<p className="mt-2 text-4xl font-bold tracking-tight">
+			<p className="mt-2 text-3xl font-bold tracking-tight">
 				{sat.score}
 				<span className={`text-lg font-medium ${MUTED}`}> / 1600</span>
 			</p>
@@ -133,7 +135,7 @@ function Exams() {
 					<p className="text-lg font-semibold">AP Exams</p>
 					<span className={`text-sm ${MUTED}`}>{ap.date}</span>
 				</div>
-				<p className="mt-1 text-neutral-700 dark:text-neutral-300">5 out of 5 in each of:</p>
+				<p className="mt-1 text-neutral-700 dark:text-neutral-300">5/5 in each of:</p>
 				<div className="mt-3 flex flex-wrap gap-2">
 					{ap.subjects.map((s) => (
 						<Chip key={s}>{s}</Chip>
@@ -153,7 +155,7 @@ function MusicAwards() {
 					<Row key={name} name={name} right={detail} />
 				))}
 			</ul>
-			<p className="mt-auto pt-6 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{MUSIC.summary}</p>
+			<p className="mt-auto pt-6 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{music.compositions}</p>
 			<p className="mt-2">
 				<a href="/music/" className={LINK}>
 					Hear my compositions

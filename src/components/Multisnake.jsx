@@ -141,7 +141,7 @@ function Game() {
 	return (
 		<section className={SECTION}>
 			<h1 className="sr-only">Multiplayer Snake</h1>
-			<div className="flex w-(--board) flex-col gap-3 [--board:max(16rem,min(40rem,calc(100vw_-_2rem),calc(100dvh_-_21rem)))]">
+			<div className="flex w-(--board) flex-col gap-3 [--board:max(16rem,min(40rem,calc(100vw-2rem),calc(100dvh-21rem)))]">
 				<div className="flex justify-between gap-3">
 					<Score player={2} keys="W A S D" score={scores[1]} />
 					<Score player={1} keys="↑ ← ↓ →" score={scores[0]} mirrored />
@@ -181,7 +181,6 @@ function Game() {
 						</li>
 					))}
 				</ul>
-				<Built />
 			</div>
 		</section>
 	);

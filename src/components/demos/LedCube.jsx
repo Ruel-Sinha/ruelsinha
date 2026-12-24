@@ -138,7 +138,6 @@ export default function LedCube({ photo }) {
 			}
 			paused={paused}
 			onToggle={showPhoto ? undefined : toggle}
-			caption={showPhoto ? 'The real cube.' : '64 LEDs, 128 frames. Drag to turn it.'}
 		>
 			{/* The canvas stays in the page while the photo shows, so the animation carries on from where it was. */}
 			<canvas
@@ -149,9 +148,9 @@ export default function LedCube({ photo }) {
 				onPointerMove={onPointerMove}
 				onPointerUp={onPointerUp}
 				onPointerCancel={onPointerUp}
-				className={`aspect-[4/3] w-full cursor-grab touch-pan-y active:cursor-grabbing ${showPhoto ? 'hidden' : 'block'}`}
+				className={`aspect-4/3 w-full cursor-grab touch-pan-y active:cursor-grabbing ${showPhoto ? 'hidden' : 'block'}`}
 			/>
-			{showPhoto && <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} className="block aspect-[4/3] w-full object-cover" />}
+			{showPhoto && <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} className="block aspect-4/3 w-full object-cover" />}
 		</DemoFrame>
 	);
 }

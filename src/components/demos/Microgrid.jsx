@@ -115,12 +115,10 @@ export default function Microgrid() {
 		ctx.textAlign = 'center';
 		for (const tick of [0, 6, 12, 18]) ctx.fillText(clock(tick), chart.left + (tick + 0.5) * slot, chart.bottom + 15);
 		ctx.textAlign = 'left';
-		ctx.fillText('demand an hour', chart.left, chart.top - 12);
 		ctx.textAlign = 'right';
 		ctx.fillStyle = p.amber;
-		ctx.fillText('× chance', chart.right, chart.top - 12);
+		ctx.fillText('end region', chart.right, chart.top - 12);
 
-		// One bar an hour: lecture halls below, other buildings above. The current hour's bar grows in.
 		const bar = Math.max(3, slot * 0.62);
 		for (const h of hours.slice(0, index + 1)) {
 			const grow = h === current ? ease(part / 0.3) : 1;
@@ -133,7 +131,6 @@ export default function Microgrid() {
 			ctx.fillRect(x, top, bar, lectureTop - top);
 		}
 
-		// The forecast for each next hour: a dashed outline first, then a tick left on the real bar to compare.
 		ctx.strokeStyle = p.amber;
 		ctx.lineWidth = 1.5;
 		for (const h of hours.slice(0, index + 1)) {
@@ -183,7 +180,6 @@ export default function Microgrid() {
 				ctx.setLineDash([]);
 			};
 			ctx.strokeStyle = p.amber;
-			// In the evening: where the forecast alone would put the target (dashed), above where the chance leaves it.
 			if (current.chance !== null) {
 				ctx.lineWidth = 1.5;
 				mark(Math.min(BATTERY_MAX, current.base), [3, 3]);
@@ -197,22 +193,20 @@ export default function Microgrid() {
 		<DemoFrame
 			paused={paused}
 			onToggle={toggle}
-			caption="Each hour the rule forecasts the next hour’s demand (dashed) and charges the battery to cover it. From 20:00 the target is scaled by the binomial chance that the battery is still needed: 95%, 90%, then 78%."
+			caption="The dashed bars are the predicted energy demand. Lecture halls require the battery."
 			note={
 				<span className="flex flex-wrap gap-x-3 gap-y-0.5">
 					<Key className="bg-sky-700 dark:bg-sky-300">lecture halls</Key>
 					<Key className="bg-emerald-600 dark:bg-emerald-300">other buildings</Key>
-					<Key className="border border-dashed border-amber-700 dark:border-amber-400">forecast</Key>
-					<span>Sample loads.</span>
+					<Key className="border border-dashed border-amber-700 dark:border-amber-400">prediction</Key>
 				</span>
 			}
 		>
-			<canvas ref={canvasRef} role="img" aria-label="A day of electricity demand, hour by hour, with each hour's forecast and the battery charging towards its target" className="block aspect-[3/2] w-full" />
+			<canvas ref={canvasRef} role="img" aria-label="A day of electricity demand, hour by hour, with each hour's forecast and the battery charging towards its target" className="block aspect-3/2 w-full" />
 		</DemoFrame>
 	);
 }
 
-// One entry of the key under the chart: a swatch and its name, kept on one line.
 function Key({ className, children }) {
 	return (
 		<span className="inline-flex items-center gap-1.5 whitespace-nowrap">

@@ -191,13 +191,13 @@ export function ReactionTest() {
 		<div className="mt-6 border-t border-neutral-900/10 pt-5 dark:border-white/10">
 			<h4 className="font-semibold">Test your own reaction time</h4>
 			<p className="mt-1 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-				Press Start, wait for green, then click. Your time joins the morning or afternoon plot in orange. Up to {TRIES} count for each, and of {TRIES} the fastest and the slowest are dropped.
+				Press Start, wait for green, then click. Up to {TRIES} tries in the morning and afternoon.
 			</p>
 			<button
 				type="button"
 				onPointerDown={(e) => e.button === 0 && press()}
 				onClick={(e) => e.detail === 0 && press()}
-				className={`mt-3 h-16 w-full max-w-sm cursor-pointer touch-manipulation select-none text-lg font-semibold text-white transition-colors ${colour}`}
+				className={`mt-3 h-10 w-full max-w-sm cursor-pointer touch-manipulation select-none text-lg font-semibold text-white transition-colors ${colour}`}
 			>
 				{label}
 			</button>

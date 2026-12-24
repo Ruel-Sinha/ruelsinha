@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import DemoFrame, { Captions } from './Frame';
+import DemoFrame from './Frame';
 import { FONT, palette, useDemo } from './shared';
 
 // Two drawings from the VEX U work on this card (drawings of the ideas, not the team's code):
@@ -7,8 +7,8 @@ import { FONT, palette, useDemo } from './shared';
 // and an S-curve motion profile beside a plain ramp (same distance, same time, no jumps in acceleration).
 
 const SCENES = [
-	{ id: 'heading', label: 'Heading move', seconds: 8, caption: 'One move that ends on the target heading, against turning, driving and turning again.' },
-	{ id: 'profile', label: 'Motion profile', seconds: 7, caption: 'An S-curve motion profile against a plain ramp: the same distance in the same time.' },
+	{ id: 'heading', label: 'Heading move', seconds: 8 },
+	{ id: 'profile', label: 'Motion profile', seconds: 7 },
 ];
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -259,9 +259,8 @@ export default function VexMotion() {
 			onTab={(id) => pick(SCENES.findIndex((s) => s.id === id))}
 			paused={paused}
 			onToggle={toggle}
-			caption={<Captions texts={Object.fromEntries(SCENES.map(({ id, caption }) => [id, caption]))} show={SCENES[scene].id} />}
 		>
-			<canvas ref={canvasRef} role="img" aria-label={SCENES[scene].caption} className="block aspect-[5/4] w-full" />
+			<canvas ref={canvasRef} role="img" className="block aspect-5/4 w-full" />
 		</DemoFrame>
 	);
 }
