@@ -6,7 +6,6 @@ import Microgrid from './demos/Microgrid';
 import { PANEL } from './demos/shared';
 import { ReactionPlots, ReactionTest, TTest } from './demos/ReactionTest';
 import SnakeLive from './demos/SnakeLive';
-import Thumbnet from './demos/Thumbnet';
 import Trajectory, { Equations } from './demos/Trajectory';
 import useFold from '../useFold';
 import Section, { BODY, CARD, Chip, Fold, FoldButton, HEAD, MORE, MUTED, SPLIT, TEXT_LINK, VISUAL } from './Section';
@@ -66,7 +65,6 @@ function Project({ id, title, context, tags, date, icon: Icon, demo, links, text
 						<p key={t}>{t}</p>
 					))}
 				</div>
-				{demo === 'reaction' && <ReactionTest />}
 
 				{(links || more.length > 0) && (
 					<div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-5">
@@ -98,9 +96,14 @@ function Visual({ demo, photo }) {
 	if (demo === 'snake') return <SnakeLive />;
 	if (demo === 'microgrid') return <Microgrid />;
 	if (demo === 'trajectory') return <Trajectory />;
-	if (demo === 'thumbnet') return <Thumbnet />;
 	if (demo === 'cube') return <LedCube photo={photo} />;
-	if (demo === 'reaction') return <ReactionPlots />;
+	if (demo === 'reaction')
+		return (
+			<>
+				<ReactionPlots />
+				<ReactionTest />
+			</>
+		);
 	if (demo === 'robot') return <Photo {...photo} />;
 	return null;
 }

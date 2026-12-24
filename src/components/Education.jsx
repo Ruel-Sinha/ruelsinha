@@ -19,18 +19,19 @@ export default function Education({ id, title }) {
 				</div>
 
 				<div className="grid border-y border-neutral-900/5 md:grid-cols-3 dark:border-white/10">
+					{/* text-box trims each line to the height of its capitals, so the number and its label line up through their middles. */}
 					{uw.stats.map(([value, label], i) => (
-						<div key={label} className={`flex items-center gap-4 px-6 py-4 md:px-8 ${i > 0 ? 'border-t border-neutral-900/5 md:border-t-0 md:border-l dark:border-white/10' : ''}`}>
-							<p className="shrink-0 bg-linear-to-r from-sky-600 to-emerald-600 bg-clip-text text-2xl font-bold text-transparent sm:text-3xl dark:from-slate-400 dark:to-sky-200">
-								{value}
+						<div key={label} className={`flex items-center gap-4 px-6 py-5.5 md:px-8 ${i > 0 ? 'border-t border-neutral-900/5 md:border-t-0 md:border-l dark:border-white/10' : ''}`}>
+							<p className="shrink-0 text-2xl font-bold [text-box:trim-both_cap_alphabetic] sm:text-3xl">
+								<span className="bg-linear-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent dark:from-slate-300 dark:to-sky-200">{value}</span>
 							</p>
-							<p className={`text-lg leading-snug ${MUTED}`}>{label}</p>
+							<p className={`text-lg leading-snug [text-box:trim-both_cap_alphabetic] ${MUTED}`}>{label}</p>
 						</div>
 					))}
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2 p-6 md:px-8">
-					<span className={`mr-1 text-sm ${MUTED}`}>Relevant first year courses</span>
+					<span className={`mr-1 text-sm ${MUTED}`}>Relevant first-year courses</span>
 					{uw.courses.map((c) => (
 						<Chip key={c}>{c}</Chip>
 					))}

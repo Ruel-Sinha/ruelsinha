@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { BATTERY_MAX, createController } from './microgridController';
 import DemoFrame from './Frame';
-import { FONT, palette, useDemo } from './shared';
+import { FONT, palette, random, useDemo } from './shared';
 
 // One day of the battery logic, hour by hour: the demand so far, the forecast for the next hour (dashed),
 // and the battery charging to the target the forecast sets. From 20:00 the target is also multiplied by the
@@ -23,17 +23,6 @@ const Y_MAX = 420;
 
 const clock = (hour) => `${String(hour).padStart(2, '0')}:00`;
 const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
-
-// Random numbers from a seed, so the same day can be played again under other conditions.
-function random(seed) {
-	let a = seed;
-	return () => {
-		a = (a + 0x6d2b79f5) | 0;
-		let t = Math.imul(a ^ (a >>> 15), 1 | a);
-		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-	};
-}
 
 // A sample day: demand climbs until late morning and falls away again, with a little noise.
 const shape = (hour) => (hour <= 11 ? 15 + (50 * hour) / 11 : shape(23 - hour));
@@ -114,7 +103,6 @@ export default function Microgrid() {
 		}
 		ctx.textAlign = 'center';
 		for (const tick of [0, 6, 12, 18]) ctx.fillText(clock(tick), chart.left + (tick + 0.5) * slot, chart.bottom + 15);
-		ctx.textAlign = 'left';
 		ctx.textAlign = 'right';
 		ctx.fillStyle = p.amber;
 		ctx.fillText('end region', chart.right, chart.top - 12);
@@ -165,6 +153,8 @@ export default function Microgrid() {
 		ctx.strokeStyle = p.faint;
 		ctx.lineWidth = 1;
 		ctx.strokeRect(cell.x, battery.top, cell.width, battery.bottom - battery.top);
+		// The tip is green only while the battery is full.
+		ctx.fillStyle = stored >= BATTERY_MAX ? p.green : p.faint;
 		ctx.fillRect(cell.x + cell.width * 0.3, battery.top - 5, cell.width * 0.4, 5);
 		ctx.fillStyle = p.muted;
 		ctx.textAlign = 'center';

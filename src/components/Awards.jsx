@@ -7,14 +7,14 @@ const RULE = 'border-neutral-900/10 dark:border-white/10';
 const LIST = 'divide-y divide-neutral-900/5 dark:divide-white/10';
 const LINK = 'inline-flex items-center gap-1 font-medium text-sky-800 underline decoration-sky-700/30 underline-offset-4 hover:decoration-current dark:text-sky-200';
 
-// One panel, four groups: scholarships and school awards, math contests, exams, music.
+// One panel, four groups: exams, math contests, scholarships and school awards, music.
 export default function Awards({ id, title }) {
 	return (
 		<Section id={id} title={title}>
 			<div className={`grid md:grid-cols-2 ${CARD}`}>
-				<Scholarships />
-				<Contests />
 				<Exams />
+				<Contests />
+				<Scholarships />
 				<MusicAwards />
 			</div>
 		</Section>
@@ -62,14 +62,14 @@ function Contests() {
 	const { contests } = AWARDS;
 	return (
 		<Group id="awards-contests" title="Math contests">
-			<div className="flex items-center gap-4">
-				<Logo logo={contests.logo} size="h-12 w-12" />
+			<div className="flex items-start justify-between">
 				<div>
 					<p className="text-lg font-semibold">
 						<ExternalLink href={contests.url}>{contests.name}</ExternalLink>
 					</p>
 					<p className={`text-sm ${MUTED}`}>{contests.org}</p>
 				</div>
+				<Logo logo={contests.logo} size="h-12 w-12" />
 			</div>
 			<ul className={`mt-4 ${LIST}`}>
 				{contests.results.map(({ result, contest, year, detail, url }) => (

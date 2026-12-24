@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { TRACKED } from './trajectoryData';
 import DemoFrame from './Frame';
-import { useTurn } from './shared';
+import { random, useTurn } from './shared';
 
 // The trajectory paper's model, with the constants from its fit to the tracked ball (metres and seconds).
 // Drag k_D and Magnus lift k_L act on a ball of mass m; α, β, C_x and C_y come from the launch.
@@ -62,19 +62,18 @@ const [FLIGHT, GAP] = [2.1, 0.7]; // seconds for one flight, and the wait before
 const SPIN = 2; // turns per flight. Topspin: clockwise when going left to right. The real rate isn't measured yet.
 const STILL = 0.55; // where the balls sit when nothing is moving
 
-// The orange ball's surface: specks at fixed places, so the spin can be seen, and three dots near its edge.
-// [x, y, radius, light or dark], with x and y as fractions of the ball's radius.
-const SPECKS = [
-	[-0.35, -0.5, 0.13, 1],
-	[0.3, -0.25, 0.1, 0],
-	[-0.6, 0.1, 0.1, 0],
-	[0.1, 0.2, 0.14, 1],
-	[0.5, 0.45, 0.1, 1],
-	[-0.25, 0.6, 0.11, 0],
-	[0.62, -0.5, 0.09, 0],
-	[-0.05, -0.15, 0.08, 0],
-];
-const DOTS = [0, 120, 240].map((degrees) => [0.72 * Math.cos((degrees * Math.PI) / 180), 0.72 * Math.sin((degrees * Math.PI) / 180)]);
+// A ball's surface: light and dark specks at random, so its spin can be seen.
+function texture(seed) {
+	const next = random(seed);
+	return Array.from({ length: 18 }, (_, i) => {
+		const r = BALL * (0.06 + 0.1 * next());
+		const angle = 2 * Math.PI * next();
+		const from = (BALL - r) * Math.sqrt(next()); // the square root spreads them evenly over the ball
+		return <circle key={i} cx={(from * Math.cos(angle)).toFixed(1)} cy={(from * Math.sin(angle)).toFixed(1)} r={r.toFixed(1)} className={next() < 0.5 ? 'fill-white/40' : 'fill-black/25'} />;
+	});
+}
+const GREY_TEXTURE = texture(1);
+const ORANGE_TEXTURE = texture(2);
 
 const KEY = [
 	['with drag and spin', <span key="line" className="w-5 border-t-2 border-sky-600 dark:border-sky-400" />, <span key="ball" className="size-2.5 rounded-full bg-orange-500" />],
@@ -126,15 +125,15 @@ export default function Trajectory() {
 						<circle key={x} cx={sx(x)} cy={sy(y)} r="1.4" className="fill-rose-600 dark:fill-rose-400" />
 					))}
 
-					{plain && <circle cx={plain[0]} cy={plain[1]} r={BALL} className="fill-neutral-400 dark:fill-neutral-500" />}
+					{plain && (
+						<g transform={`translate(${plain[0]} ${plain[1]})`}>
+							<circle r={BALL} className="fill-neutral-400 dark:fill-neutral-500" />
+							{GREY_TEXTURE}
+						</g>
+					)}
 					<g transform={`translate(${ball[0]} ${ball[1]}) rotate(${360 * SPIN * f})`}>
 						<circle r={BALL} className="fill-orange-500" />
-						{SPECKS.map(([x, y, r, light]) => (
-							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={r * BALL} className={light ? 'fill-orange-200/80' : 'fill-orange-800/60'} />
-						))}
-						{DOTS.map(([x, y]) => (
-							<circle key={`${x},${y}`} cx={x * BALL} cy={y * BALL} r={BALL * 0.16} className="fill-orange-800" />
-						))}
+						{ORANGE_TEXTURE}
 					</g>
 					<g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-neutral-500/70 dark:stroke-neutral-300/50">
 						<Arrow at={ball} dir={DOWN} />
@@ -221,7 +220,7 @@ export function Equations() {
 				</math>
 			</div>
 			<p>
-				After differnetiating and substituting y{'\''}, they reduce to one second-order ODE where <math><mi>u</mi><mo>=</mo>{first('x')}</math> :
+				After differentiating and substituting y{'\''}, they reduce to one second-order ODE where <math><mi>u</mi><mo>=</mo>{first('x')}</math> :
 			</p>
 			<div className={box}>
 				<math display="block">

@@ -85,7 +85,7 @@ export default function App() {
 			<section data-music-notes className={`pb-4 pt-10 ${WIDTH}`}>
 				<div className="flex flex-col items-center gap-4 text-center">
 					<h2 className="text-3xl font-bold sm:text-4xl">Music</h2>
-          <div className="flex gap-5 items-center">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <p className="max-w-xl text-lg text-neutral-700 dark:text-neutral-300">
               Along with playing, I sometimes compose music:
             </p>

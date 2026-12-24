@@ -37,7 +37,7 @@ export default function Header({ page, active, theme, toggleTheme }) {
 
 	// The resume button appears once the buttons at the top of the main page have scrolled up out of view.
 	// The other pages have no such buttons, so there it always shows.
-	const [pastTop, setPastTop] = useState(page !== 'main');
+	const [pastTop, setPastTop] = useState(page !== 'home');
 	useEffect(() => {
 		const links = document.getElementById('top-links');
 		if (!links) return undefined;

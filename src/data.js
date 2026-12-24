@@ -1,4 +1,4 @@
-import { Bot, Box, ChartLine, /*Code,*/ Compass, Cpu, Crosshair, Database, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
+import { Bot, Box, ChartLine, Code, Compass, Cpu, Crosshair, Database, Gamepad2, HeartPulse, Sigma, Vote, Waves, Zap } from 'lucide-react';
 
 export const LINKS = {
 	email: 'mailto:ruel.sinha.can@gmail.com',
@@ -41,8 +41,8 @@ export const DESIGN_TEAM = {
 	work: [
 		{ icon: Compass, title: 'Movement function', text: 'Ends the robot facing a target heading, saving time over separate turning moves.' },
 		{ icon: Waves, title: 'Motion profile', text: 'An S-curve acceleration profile that allows for smoother motion.' },
-		{ icon: Cpu, title: 'State Machine', text: 'Stores the state of the robot using internal code and field position; allocates current to corresponding motors.' },
-		{ icon: Crosshair, title: 'Testing and tuning', text: 'Refined odometry and PID through repeated testing down to an end heading error of 5\u00B0' },
+		{ icon: Cpu, title: 'State machine', text: 'Stores the state of the robot using internal code and field position; allocates current to corresponding motors.' },
+		{ icon: Crosshair, title: 'Testing and tuning', text: 'Refined odometry and PID through repeated testing down to an end heading error of 5\u00B0.' },
 	],
 };
 
@@ -76,13 +76,13 @@ export const PROJECTS = [
 			{ label: 'charge_battery.cpp', url: 'https://github.com/Ruel-Sinha/wec-programming/blob/main/charge_battery.cpp' },
 		],
 		text: [
-			'The Waterloo Engineering Competition took place over 7 hours. 3 teammates and I were tasked to build a controller that supplies simulated buildings with energy.',
+			'The Waterloo Engineering Competition took place over 7 hours. Three teammates and I were tasked with building a controller that supplies simulated buildings with energy.',
 			'We were given a semi-accurate forecast of random energy source failures. We were also told that energy demand would be highest at noon and given a range for random price fluctuations.',
       'I wrote the program that decides how much to charge the given battery using binomial probability and by predicting future energy demand.',
 		],
 		how: [
-			'Before noon, the program assumes a linear increase of energy demand. The actual energy demand is stored in an array, which is used for the predictions after noon',
-			'Near the end, the target is scaled by the chance that the battery is needed at least once before the end. This is to save on the cost of charging the battery',
+			'Before noon, the program assumes a linear increase of energy demand. The actual energy demand is stored in an array, which is used for the predictions after noon.',
+			'Near the end, the target is scaled by the chance that the battery is needed at least once before the end. This is to save on the cost of charging the battery.',
 		],
 	},
 	{
@@ -99,18 +99,19 @@ export const PROJECTS = [
 			'I derived a closed-form solution by reducing the system to second-order non-homogeneous ODEs. It closely matches the data tracked by my teammate, where a simple quadratic model does not.',
 		],
 	},
-	// {
-	// 	id: 'thumbnet',
-	// 	short: 'Thumbnet',
-	// 	title: 'Thumbnet',
-	// 	tags: ['React', 'Supabase'],
-	// 	date: 'In progress',
-	// 	icon: Code,
-	// 	text: [
-  //     'A freelance marketplace web app I\'m building with a teammate.',
-  //     'I’ve implemented frontend pages and features, as well as backend functions for database handling.',
-  //   ],
-	// },
+	{
+		id: 'thumbnet',
+		short: 'Thumbnet',
+		title: 'Thumbnet',
+		tags: ['React', 'Supabase'],
+		date: 'In progress',
+		icon: Code,
+		text: [
+			'A freelance marketplace that I’m developing with a teammate as a full-stack web app.',
+			'I designed the software architecture and built the login modals. I’m now working on user profile pages.',
+			'I also wrote backend functions that fetch profile data and update user statistics using a Google API.',
+		],
+	},
 	{
 		id: 'cube',
 		short: 'LED Cube',
@@ -151,7 +152,7 @@ export const PROJECTS = [
 		text: [
 			'A teammate and I tested whether students’ reaction times slow down over the school day.',
 			'My teammate timed randomly sampled students in the morning and afternoon. I ran a paired t-test on the data and made the poster.',
-			'On average, students were 30.3 ms slower in the afternoon. Since p = 0.00062, we reject the null hypothesis, meaning we can not conclude that there is no difference.',
+			'On average, students were 30.3 ms slower in the afternoon. Since p = 0.00062, we reject the null hypothesis: there is strong evidence that students react more slowly in the afternoon.',
 		],
 	},
 ];
@@ -242,8 +243,10 @@ export const SKILLS = {
 	tools: [
 		{ name: 'Git', icon: 'git' },
 		{ name: 'Linux (Ubuntu on WSL)', icon: 'ubuntu' },
+		{ name: 'Emscripten', icon: 'emscripten' },
 		{ name: 'SSH (PuTTY)', icon: 'putty' },
-		// { name: 'PROS', icon: Bot },
+		{ name: 'PROS', icon: 'pros' },
+		{ name: 'Arduino', icon: 'arduino' },
 		// { name: 'Eclipse', icon: 'eclipse' },
 		{ name: 'LaTeX', icon: 'latex' },
 	],

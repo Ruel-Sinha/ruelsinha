@@ -202,7 +202,7 @@ function Group({ heading, items, beside, onShow, hint }) {
 				{beside}
 			</div>
 			{/* Languages leave extra room on wide screens for the code beside the heading. */}
-			<div className={`mt-8 flex flex-wrap justify-center gap-x-10 gap-y-8 sm:gap-x-14 ${onShow ? 'lg:mt-14' : ''}`}>
+			<div className={`mt-8 flex flex-wrap justify-center gap-x-10 gap-y-10 sm:gap-x-14 ${onShow ? 'lg:mt-14' : ''}`}>
 				{items.map((item, i) => (
 					<Skill key={item.name} {...item} index={i} onShow={onShow} hint={hint && i === 0} />
 				))}
