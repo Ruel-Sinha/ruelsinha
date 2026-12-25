@@ -104,7 +104,7 @@ export const PROJECTS = [
 		short: 'Thumbnet',
 		title: 'Thumbnet',
 		tags: ['React', 'Supabase'],
-		date: 'In progress',
+		status: 'In progress',
 		icon: Code,
 		text: [
 			'A freelance marketplace that I’m developing with a teammate as a full-stack web app.',

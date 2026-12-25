@@ -32,25 +32,34 @@ export default function Projects({ id, title }) {
 }
 
 // Left: the heading, the tags, the text and the links. Right: a demo or a photo.
+// A project with a status instead of a date has it in a small panel at the top right.
 // The fold ("How it works") opens under both, across the whole card.
-function Project({ id, title, context, tags, date, icon: Icon, demo, links, text, photo, how, underHeading }) {
+function Project({ id, title, context, tags, date, status, icon: Icon, demo, links, text, photo, how, underHeading }) {
 	const card = useRef(null);
 	const { open, instant, toggle } = useFold(card);
 	const more = [how?.map((t) => <p key={t}>{t}</p>), demo === 'trajectory' && <Equations key="equations" />, demo === 'reaction' && <TTest key="t-test" />].flat().filter(Boolean);
 
 	return (
 		<article ref={card} id={id} className={`p-6 md:p-8 ${underHeading ? 'scroll-mt-36' : 'scroll-mt-24'} ${CARD} ${demo ? SPLIT : ''}`}>
-			<header className={HEAD}>
-				<h3 className="flex items-start gap-2.5 text-2xl font-semibold">
-					<Icon aria-hidden className="mt-1 h-6 w-6 shrink-0 text-sky-700 dark:text-sky-300" />
-					{title}
-				</h3>
-				<p className={`mt-1 ${MUTED}`}>{[context, date].filter(Boolean).join(' · ')}</p>
-				<div className="mt-3 flex flex-wrap gap-2">
-					{tags.map((t) => (
-						<Chip key={t}>{t}</Chip>
-					))}
+			<header className={`flex flex-wrap items-start justify-between gap-x-2 gap-y-4 ${HEAD}`}>
+				<div className="min-w-0">
+					<h3 className="flex items-start gap-2.5 text-2xl font-semibold">
+						<Icon aria-hidden className="mt-1 h-6 w-6 shrink-0 text-sky-700 dark:text-sky-300" />
+						{title}
+					</h3>
+					{(context || date) && <p className={`mt-1 ${MUTED}`}>{[context, date].filter(Boolean).join(' · ')}</p>}
+					<div className="mt-3 flex flex-wrap gap-2">
+						{tags.map((t) => (
+							<Chip key={t}>{t}</Chip>
+						))}
+					</div>
 				</div>
+				{status && (
+					<p className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold text-sky-900 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-base dark:text-sky-100 ${PANEL}`}>
+						<span aria-hidden className="h-2 w-2 rounded-full bg-sky-500" />
+						{status}
+					</p>
+				)}
 			</header>
 
 			{demo && (
