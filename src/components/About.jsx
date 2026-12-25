@@ -15,7 +15,7 @@ const BUTTONS = [
 
 // [value, what it is, the id of the section that backs it up]
 const HIGHLIGHTS = [
-	['96%', 'expected 1A term average', 'education'],
+	['95%', 'Term 1 average', 'education'],
 	['5/5 on five AP exams', 'CS A and both Physics C\'s self-studied', 'awards-exams'],
 	['Rank 8', 'out of 5,500+, CEMC Fryer Contest 2023', 'awards-contests'],
 	['BC Honour Orchestra', '2024, 2025', 'awards-music'],

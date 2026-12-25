@@ -15,7 +15,7 @@ export const EDUCATION = [
 		date: 'Sep 2026 – Apr 2031',
 		logo: '/assets/logos/University_of_Waterloo_Seal.jpg',
 		stats: [
-			['96%', '1A average (expected)'],
+			['95%', 'Term 1 average'],
 			['99.67%', 'Admission average'],
 			['$2,000', 'President’s Scholarship of Distinction'],
 		],
